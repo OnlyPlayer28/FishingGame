@@ -10,6 +10,7 @@ using Core.Debug;
 using Core;
 using Microsoft.Xna.Framework.Input;
 using Core.Components;
+using Fishing.Core.Components;
 
 namespace Fishing.Scripts.UI
 {
@@ -33,8 +34,10 @@ namespace Fishing.Scripts.UI
 
         private bool isClosing = false;
         private Text titleText;
+        private ArrowButtons pageSelectionArrows;
 
         private int currentPage = 0;
+        private int objectsPerPage = 7;
         private const float timeUntilClose = .25f;
         public MenuItemSelectionScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
@@ -43,9 +46,14 @@ namespace Fishing.Scripts.UI
             selectionButtons = new List<Button>();
             backdrop = new Image(new Rect(position, size+new Vector2(0,-11), Helper.HexToRgb("#542424"), true, layer).SetFillColor(Helper.HexToRgb("#6e3b34")), isActive: false);
             titleText = new Text(position + new Vector2(1, 1), "choose an item:", Color.White, Game1.Font_24, layer:layer);
+            pageSelectionArrows = new ArrowButtons(new Vector2(12,size.Y-3), 97, new Sprite(Vector2.Zero, new Rectangle(7, 37, 4, 7),"Art/UI/UI",layer:layer), false, canvas, "click", "pageSelectionButtons", Color.White);
+            pageSelectionArrows.SetActive(false);
 
             canvas.AddUIELement(backdrop);
             canvas.AddTextElement(titleText);
+            canvas.AddUIELement(pageSelectionArrows);
+
+            pageSelectionArrows.OnValueChangedEvent += OnPageChanged;
             int i = 0;
             foreach (var item in Game1.itemRegistry)
             {
@@ -58,27 +66,39 @@ namespace Fishing.Scripts.UI
                     );
 
                     i++;
+                    if(i == objectsPerPage)
+                    {
+                        i = 0;
+                    }
                 }
             }
             foreach (var button in selectionButtons)
             {
                 button.isActive = false;
-                button.OnButtonClickEvent += OnSelectionMade;
+                button.OnButtonClickEvent += OnButtonClick;
                 canvas.AddClickableElement(button);
             }
-            foreach (var item in selectionButtons)
-            {
-                if (item.isActive)
-                {
-                    System.Diagnostics.Debug.WriteLine("selection buttons are  active");
-                }
-            }
+
+            pageSelectionArrows.SetMinAndMaxValues(0,(int)Math.Round((float)(selectionButtons.Count/objectsPerPage),MidpointRounding.AwayFromZero));
         }
-        public void OnSelectionMade(Object o, ButtonEventArgs e)
+        private void OnPageChanged(Object o,ArrowButtonsEventArgs e)
+        {
+            currentPage = (int)e.value;
+            SetActiveCurrentPage();
+        }
+        private void OnButtonClick(Object o, ButtonEventArgs e)
         {
             if (!isActive) { return; }
-            OnItemChooseEvent?.Invoke(this, new MenuItemSelectionEventArgs { ID=Convert.ToInt16(e.buttonRef.name)});
-            isClosing = true;
+                OnItemChooseEvent?.Invoke(this, new MenuItemSelectionEventArgs { ID = Convert.ToInt16(e.buttonRef.name) });
+                isClosing = true;
+        }
+        private void SetActiveCurrentPage()
+        {
+            for (int i = 0; i < selectionButtons.Count; i++)
+            {
+                if (i >= (currentPage * objectsPerPage) && i < (currentPage * objectsPerPage) + objectsPerPage) { selectionButtons[i].SetActive(true); }
+                else {  selectionButtons[i].SetActive(false); }
+            }
         }
         public override IActive SetActive(bool active)
         {
@@ -86,7 +106,18 @@ namespace Fishing.Scripts.UI
 
             titleText.isActive = active;
             backdrop.isActive = active;
-            selectionButtons.ForEach(p=>p.isActive = active);
+            pageSelectionArrows.SetActive(active);
+            if (active)
+            {
+                for (int i = currentPage; i < objectsPerPage; i++)
+                {
+                    selectionButtons[i].SetActive(true);
+                }
+            }
+            else
+            {
+                selectionButtons.ForEach(p => p.SetActive(false));
+            }
             return base.SetActive(active);
         }
 
@@ -104,7 +135,6 @@ namespace Fishing.Scripts.UI
                 }
             }
 
-            if (InputManager.AreKeysBeingPressedDown(keys: Keys.J)) { SetActive(false);}
             base.Update(gameTime);
         }
 

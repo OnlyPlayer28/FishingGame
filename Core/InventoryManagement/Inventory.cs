@@ -17,8 +17,9 @@ namespace Core.InventoryManagement
     public class Inventory :INameable
     {
         public string name { get; set ; }
-
-        //Item1 = amount; Item2 = item
+        /// <summary>
+        /// <see cref="int"/> is item amount; <see cref="IAddableToInventory"/> is the item reference
+        /// </summary>
         public List<Tuple<int,IAddableToInventory>> inventory { get; set; }
 
         public int maxStackSize { get; private set; } 
@@ -50,6 +51,11 @@ namespace Core.InventoryManagement
         {
             return inventory.Any(p=>p.Item2.ID == ID)?inventory.Find(p=>p.Item2.ID ==ID).Item1:-1;
 
+        }
+
+        public IAddableToInventory GetItem(int ID)
+        {
+            return inventory.Where(p=>p.Item2.ID == ID).FirstOrDefault().Item2;
         }
         public void AddItem( IAddableToInventory @object,int amount=1)
         {

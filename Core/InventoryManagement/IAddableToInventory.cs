@@ -1,5 +1,5 @@
 ﻿using Core.Components;
-using Fishing.Scripts;
+using Fishing.Core.Components;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;

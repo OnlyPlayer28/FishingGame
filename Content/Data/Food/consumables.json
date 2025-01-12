@@ -40,7 +40,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 0.0,
-      "tags": "None"
+      "tags": "AddableToMenu"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",

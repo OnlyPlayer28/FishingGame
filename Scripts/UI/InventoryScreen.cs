@@ -54,7 +54,6 @@ namespace Fishing.Scripts.UI
 
         public override IActive SetActive(bool active)
         {
-            AudioManager.PlayCue("fridge_opening_and_closing");
             foreach (var item in itemAmountsText)
             {
                 item.isActive = active;

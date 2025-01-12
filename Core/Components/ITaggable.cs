@@ -6,15 +6,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Fishing.Scripts
+namespace Fishing.Core.Components
 {
     [Flags]
     public enum Tags
     {
-        None = 0,
-        AddableToMenu = 1<<0,
-        DisplayableOnCounter = 1<<1
-
+        None = -1,
+        AddableToMenu = 1 << 0,
+        DisplayableOnCounter = 1 << 1,
+        Cuttable = 1 << 2
     }
     public interface ITaggable
     {

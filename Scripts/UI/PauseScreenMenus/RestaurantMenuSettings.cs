@@ -39,7 +39,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             {
                 menuItemContainers[i].SetMenuItem(Game1.player.restaurantManager.currentRestaurantMenu.menuItems[i]);
             }
-            addNewItemButton = new Button(menuItemContainers[firstEmptyContainerID].position + new Vector2((size.X - 2) / 2, 2), new Vector2(8), layer: layer - .0000001f, "", false, "click").SetButtonName("newItemButton").SetSimpleSprite(Color.Red, Color.Black);
+            addNewItemButton = new Button(new Sprite(menuItemContainers[firstEmptyContainerID].position + new Vector2((size.X - 2) / 2, 2), new Rectangle(16,37,8,8),"Art/UI/UI", layer: layer - .0000001f).SetColor(Helper.HexToRgb("#a06f51")), false, "click").SetButtonName("newItemButton");
             addNewItemButton.OnButtonClickEvent += OnButtonCLick;
             canvas.AddClickableElement(addNewItemButton);
 
@@ -69,7 +69,6 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 }
 
 
-                //if(firstEmptyContainerID == menuItemContainers.Length) { addNewItemButton.isActive = false; }
             }
         }
         private void OnSelectionScreenTurnedOn(Object o,SelectScreenActiveEventArgs e)

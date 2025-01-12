@@ -23,7 +23,6 @@ namespace Fishing.Scripts.Restaurant
         public MenuItem(int ID)
         {
             this.ID = ID;
-            
             this.price = this.ID >=0?((ISellable)Game1.GetItem(this.ID)).price:0;
         }
 
@@ -59,9 +58,10 @@ namespace Fishing.Scripts.Restaurant
         }
         public void ModifyItemPrice(int ID,int newPrice)
         {
-            MenuItem @object = menuItems.Where(p => p.ID == ID).FirstOrDefault();
-            @object.price = newPrice;
+            int index = menuItems.IndexOf(menuItems.Where(p => p.ID == ID).FirstOrDefault());
+            menuItems[index] = new MenuItem (ID,newPrice);
         }
+
 
         public void PrintMenuToConsole()
         {

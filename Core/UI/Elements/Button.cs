@@ -1,5 +1,6 @@
 ﻿using Core;
 using Core.Audio;
+using Core.Cameras;
 using Core.Components;
 using Core.Debug;
 using Core.UI;
@@ -83,6 +84,7 @@ namespace Core.UI.Elements
             //originalColor = buttonSprite.color;
             return this;
         }
+
         public Button SetButtonName(string name)
         {
             this.name = name;
@@ -91,6 +93,17 @@ namespace Core.UI.Elements
         public Button SetHighlightColor(Color color)
         {
             highlightColor = color;
+            return this;
+        }
+
+        /// <summary>
+        /// Sets a new position for buttonText by adding  newPos to it's current position
+        /// </summary>
+        /// <param name="newPos"></param>
+        /// <returns></returns>
+        public Button ModifyButonTextPosition(Vector2 newPos)
+        {
+            buttonText.setPosition( (buttonText.position/CameraManager.GetCurrentCamera().zoom) + newPos);
             return this;
         }
         public Button SetButtonText(string text,Color color,SpriteFont font)
@@ -149,13 +162,28 @@ namespace Core.UI.Elements
             onButtonClickAction?.Invoke();
             OnButtonClickEvent?.Invoke(this, new ButtonEventArgs { buttonRef = this }) ;
         }
+        public void AddPosition(Vector2 positionToAdd)
+        {
+            this.position += positionToAdd;
+            buttonText.setPosition(buttonText.GetWorldPosition() + positionToAdd);
+            if (buttonSprite != null)
+            {
+                buttonSprite.position += positionToAdd;
+            }
+            else
+            {
+                buttonSpriteSimple.position += positionToAdd;
+            }
 
+        }
         public  void SetPosition(Vector2 position)
         {
             this.position = position;
+            buttonText.setPosition(position);
             if(buttonSprite != null)
             {
                 buttonSprite.position = position;
+
             }
             else
             {

@@ -43,6 +43,10 @@ namespace Core.UI
             this.isActive = active;
             return this;
         }
+        public Vector2 GetWorldPosition()
+        {
+            return this.position/CameraManager.GetCurrentCamera().zoom;
+        }
         public Text setPosition(Vector2 position)
         {
             this.position = position*CameraManager.GetCurrentCamera().zoom;

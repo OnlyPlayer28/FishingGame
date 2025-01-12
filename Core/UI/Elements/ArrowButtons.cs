@@ -20,6 +20,7 @@ namespace Core.UI.Elements
     public class ArrowButtons : ICLickable, IUIElement
     {
         public float value { get;private set; }
+        private bool loopValueOnBoundaryReached = true;
         public float valueIncrement { get; private set; } = 1f;
         private Button[] arrows = new Button[2];
 
@@ -51,7 +52,11 @@ namespace Core.UI.Elements
             this.name = name;
             this.color = color;
         }
-        
+        public ArrowButtons SetloopingValue(bool loopingValue)
+        {
+            loopValueOnBoundaryReached = loopingValue;
+            return this;
+        }
         public ArrowButtons SetMinAndMaxValues (float min, float max)
         {
             minAndMaxValues = new Vector2 (min,max);
@@ -84,8 +89,8 @@ namespace Core.UI.Elements
         }
         private void OnArrowsClick(object o,ButtonEventArgs e)
         {
-            if (e.buttonRef.name == "left") { value = minAndMaxValues is null ? value-valueIncrement : value == minAndMaxValues.Value.X?minAndMaxValues.Value.Y:value-valueIncrement; }
-            else { value = minAndMaxValues is null ? value + valueIncrement : value == minAndMaxValues.Value.Y ? minAndMaxValues.Value.X : value + valueIncrement; }
+            if (e.buttonRef.name == "left") { value = minAndMaxValues is null ? value - valueIncrement : (value == minAndMaxValues.Value.X ? (loopValueOnBoundaryReached? minAndMaxValues.Value.Y:minAndMaxValues.Value.X ): value - valueIncrement); }
+            else { value = minAndMaxValues is null ? value + valueIncrement : value == minAndMaxValues.Value.Y ? loopValueOnBoundaryReached? minAndMaxValues.Value.X:minAndMaxValues.Value.Y : value + valueIncrement; }
             OnValueChangedEvent?.Invoke(this,new ArrowButtonsEventArgs { value = value ,name=name});
         }
         public override void OnMouseClick()
