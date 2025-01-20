@@ -193,9 +193,18 @@ namespace Core.Components
         {
             return position - origin;
         }
+        public Rectangle GetCollisionRect()
+        {
+            return new Rectangle((int)position.X,(int)position.Y,(int)size.X,(int)size.Y);
+        }
         public Sprite setPosition(Vector2 position)
         {
             this.position = position-origin;
+            return this;
+        }
+        public Sprite SetScale(float scale)
+        {
+            this.scale = scale;
             return this;
         }
         public Sprite SetSpriteEffects(SpriteEffects spriteEffects)
@@ -252,7 +261,7 @@ namespace Core.Components
                 }
             }catch(Exception e)
             {
-                System.Diagnostics.Debug.WriteLine(e.ToString());
+                System.Diagnostics.Debug.WriteLine($"Error drawing sprite: Missing texture; sprite: {name}");
             }
         }
 

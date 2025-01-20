@@ -19,6 +19,7 @@ using Core.Effects;
 using Fishing.Core;
 using System.Reflection;
 using System.Reflection.Metadata;
+using Fishing.Core.Components;
 
 namespace Fishing.Scripts.Scenes
 {
@@ -70,8 +71,9 @@ namespace Fishing.Scripts.Scenes
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent+= OnHUDEnable;
 
-            inputField = new InputField(Vector2.One, new Vector2(25, 10), 0, uiCanvas, true,Game1.Font_24);
+            inputField = new InputField(Vector2.One+new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true,Game1.Font_24);
             uiCanvas.AddClickableElement(inputField);
+
         }
         public override IScene SetActive(bool active)
         {
@@ -180,7 +182,7 @@ namespace Fishing.Scripts.Scenes
             components.ForEach(p=>p.LoadContent(contentManager));
             goToRestaurantButton.LoadContent(contentManager);
             scrollingWaves = contentManager.Load<Texture2D>("Art/Backdrops/waves");
-
+            uiCanvas.LoadContent(contentManager);
         }
 
         public override void Update(GameTime gameTime)

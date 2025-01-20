@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Core.Components;
 using Microsoft.Xna.Framework;
 using Newtonsoft.Json;
+using Fishing.Core.Components;
 
 namespace Fishing.Scripts.Food
 {
@@ -25,8 +26,8 @@ namespace Fishing.Scripts.Food
         public FishSpecies species { get; set; }
 
         [JsonConstructor]
-        public Fish(int ID, string name, Sprite sprite, int price, FishSpecies species,float rarity,float difficulty,Vector2 minAndMaxDepth)
-            :base(ID, name,sprite,rarity)
+        public Fish(int ID, string name, Sprite sprite, int price, FishSpecies species,float rarity,float difficulty,Vector2 minAndMaxDepth,Tags tags)
+            :base(ID, name,sprite,rarity,tags)
         {
             this.price = price;
             this.species = species;
@@ -35,7 +36,7 @@ namespace Fishing.Scripts.Food
         }
 
         public Fish(Fish fish) 
-            : base(fish.ID,fish.name,fish.sprite,fish.rarity)
+            : base(fish.ID,fish.name,fish.sprite,fish.rarity,fish.tags)
         {
             this.price = fish.price;
             this.species = fish.species;
@@ -45,7 +46,7 @@ namespace Fishing.Scripts.Food
 
         public override Fish Clone()
         {
-            return new Fish(this.ID, this.name, this.sprite, this.price, this.species, this.rarity, this.difficulty, this.minAndMaxDepth);
+            return new Fish(this.ID, this.name, this.sprite, this.price, this.species, this.rarity, this.difficulty, this.minAndMaxDepth,this.tags);
         }
     }
 }

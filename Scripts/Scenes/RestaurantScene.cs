@@ -47,7 +47,7 @@ namespace Fishing.Scripts.Scenes
             //menus
             inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas,"inventoryScreen");
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas,"cuttingBoardScreen");
-            displayCounterScreen = new DisplayCounterScreen(new Vector2(20), new Vector2(88,50), Layer.UI, uiCanvas, "displayCounterScreen");
+            displayCounterScreen = new DisplayCounterScreen(new Vector2(19,20), new Vector2(90,50), Layer.UI, uiCanvas, "displayCounterScreen");
             //sprites
             backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant",layer:Layer.Backdrop);
             windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows",layer:Layer.Backdrop);

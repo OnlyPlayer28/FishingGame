@@ -41,10 +41,13 @@ namespace Core.UI.Elements
 
         public Sprite buttonSprite { get; set; }
 
+        public Sprite buttonIcon { get; set; }
+
         private Color originalColor { get; set; } = Color.White;
         private Color highlightColor { get; set; } = Color.LightGray;
         private string onClickSound { get; set; } = "";
         public bool ignoreMouseInput { get; set; }
+
         public Button(Vector2 position, Vector2 size, float layer, string name = "defaultButton", bool isActive = true, string onClickSound = "")
             : base(position, size, isActive)
         {
@@ -66,6 +69,11 @@ namespace Core.UI.Elements
 
             originalColor = buttonSprite.color;
         }
+        public override IActive SetActive(bool active)
+        {
+
+            return base.SetActive(active);
+        }
         public Button SetOnButtonCLickAction(Action onButtonClickAction)
         {
             this.onButtonClickAction = onButtonClickAction;
@@ -84,7 +92,19 @@ namespace Core.UI.Elements
             //originalColor = buttonSprite.color;
             return this;
         }
-
+        public Button SetButtonIcon(Sprite icon,ContentManager contentManager,Vector2 iconOffset = default,bool scaleToFitButton=false)
+        {
+            buttonIcon = icon;
+            buttonIcon.position = position+iconOffset;
+            buttonIcon.LoadContent(contentManager);
+            if (scaleToFitButton) buttonIcon.scale = Helper.FitSizeIntoBounds(buttonIcon.size, size -( new Vector2(1)+iconOffset)).X;
+            return this;
+        }
+        public Button RemoveButtonIcon()
+        {
+            buttonIcon = null;
+            return this;
+        }
         public Button SetButtonName(string name)
         {
             this.name = name;
@@ -111,7 +131,6 @@ namespace Core.UI.Elements
   
             float _layer = layer - .00000001f;
             _layer = Math.Clamp(_layer, 0, 1);
-            Console.WriteLine(_layer);
             buttonText = new Text(position+Vector2.One, text, color, font,layer:_layer);
             return this;
         }
@@ -119,10 +138,9 @@ namespace Core.UI.Elements
         public override void Draw(SpriteBatch spriteBatch)
         {
             if (!isActive) { return; }
-            if(buttonSpriteSimple != null)
-                buttonSpriteSimple.Draw(spriteBatch);
-            if (buttonSprite != null) { 
-                buttonSprite.Draw(spriteBatch);}
+            buttonSpriteSimple?.Draw(spriteBatch);
+            buttonSprite?.Draw(spriteBatch);
+            buttonIcon?.Draw(spriteBatch);
         }
 
         public void DrawText(SpriteBatch spriteBatch)
@@ -166,6 +184,8 @@ namespace Core.UI.Elements
         {
             this.position += positionToAdd;
             buttonText.setPosition(buttonText.GetWorldPosition() + positionToAdd);
+            if(buttonIcon is not null)
+                buttonIcon.position += positionToAdd;
             if (buttonSprite != null)
             {
                 buttonSprite.position += positionToAdd;
@@ -179,8 +199,10 @@ namespace Core.UI.Elements
         public  void SetPosition(Vector2 position)
         {
             this.position = position;
-            buttonText.setPosition(position);
-            if(buttonSprite != null)
+            buttonText?.setPosition(position);
+            if (buttonIcon is not null)
+                buttonIcon.position = position;
+            if (buttonSprite != null)
             {
                 buttonSprite.position = position;
 

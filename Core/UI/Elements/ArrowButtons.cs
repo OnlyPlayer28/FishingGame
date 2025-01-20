@@ -38,10 +38,12 @@ namespace Core.UI.Elements
         public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default)
             : base(position, new Vector2((arrowSprite.size.X * 2) + spacing, arrowSprite.size.Y), isActive)
         {
+            this.color = color==default?Color.White:color;
+
             ignoreMouseInput = true;
             arrows = new Button[2] {
-                new Button(new Sprite(arrowSprite).setPosition(position).SetColor(color),true,onCLickSound).SetButtonName("left"),
-                new Button(new Sprite(arrowSprite).SetSpriteEffects(SpriteEffects.FlipHorizontally).SetColor(color).setPosition(new Vector2(position.X+arrowSprite.size.X+spacing,position.Y)),true,onCLickSound).SetButtonName("right")
+                new Button(new Sprite(arrowSprite).setPosition(position).SetColor(this.color),true,onCLickSound).SetButtonName("left"),
+                new Button(new Sprite(arrowSprite).SetSpriteEffects(SpriteEffects.FlipHorizontally).SetColor(this.color).setPosition(new Vector2(position.X+arrowSprite.size.X+spacing,position.Y)),true,onCLickSound).SetButtonName("right")
             };
 
             arrows[0].OnButtonClickEvent += OnArrowsClick;
@@ -50,7 +52,6 @@ namespace Core.UI.Elements
             canvas.AddClickableElement(arrows[1]);
 
             this.name = name;
-            this.color = color;
         }
         public ArrowButtons SetloopingValue(bool loopingValue)
         {
@@ -67,7 +68,7 @@ namespace Core.UI.Elements
             this.value = value;
             return this;
         }
-        public IActive SetActive(bool active)
+        public override IActive SetActive(bool active)
         {
             this.isActive = active;
             arrows[0].isActive = active;
@@ -89,6 +90,7 @@ namespace Core.UI.Elements
         }
         private void OnArrowsClick(object o,ButtonEventArgs e)
         {
+            if (loopValueOnBoundaryReached&&minAndMaxValues.Value.X ==minAndMaxValues.Value.Y) { return; }
             if (e.buttonRef.name == "left") { value = minAndMaxValues is null ? value - valueIncrement : (value == minAndMaxValues.Value.X ? (loopValueOnBoundaryReached? minAndMaxValues.Value.Y:minAndMaxValues.Value.X ): value - valueIncrement); }
             else { value = minAndMaxValues is null ? value + valueIncrement : value == minAndMaxValues.Value.Y ? loopValueOnBoundaryReached? minAndMaxValues.Value.X:minAndMaxValues.Value.Y : value + valueIncrement; }
             OnValueChangedEvent?.Invoke(this,new ArrowButtonsEventArgs { value = value ,name=name});

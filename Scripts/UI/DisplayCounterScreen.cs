@@ -1,8 +1,10 @@
 ﻿using Core;
+using Core.Audio;
 using Core.Components;
 using Core.Debug;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Core.Components;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -18,22 +20,56 @@ namespace Fishing.Scripts.UI
         private Image backdrop;
         private Button[] itemSlots;
         private int slotSpacing = 7;
+        private ItemSelectionBar inventoryBar;
         public DisplayCounterScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+            ignoreMouseInput = false;
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#d1d9e5"), true, layer).SetFillColor(Helper.HexToRgb("#edeff7")), isActive : false);
             itemSlots = new Button[3];
+            inventoryBar = new ItemSelectionBar(position+new Vector2(11,size.Y-15), "bar", layer-.001f, 5, 2, Tags.DisplayableOnCounter, Game1.player.inventory,
+                new Sprite(position,new Rectangle(56,17,12,12),"Art/UI/UI","",layer-.001f), Game1.contentManager, Game1.Font_24, canvas, false);
+
             for (int i = 0; i < 3; i++)
             {
-                itemSlots[i] = new Button(new Sprite(position +new Vector2(10)+ Vector2.One+new Vector2((17+slotSpacing)*i,0), new Rectangle(67, 34, 17, 17), "Art/UI/UI", i.ToString(), layer - .00001f), false, "click");
+                itemSlots[i] = new Button(new Sprite(position +new Vector2(10)+ Vector2.One+new Vector2((17+slotSpacing)*i,0), new Rectangle(67, 34, 17, 17), "Art/UI/UI", "", layer - .00001f), false, "");
                 canvas.AddClickableElement(itemSlots[i]);
+                itemSlots[i].OnButtonClickEvent += OnDisplayCounterSlotsClick;
             }
             canvas.AddUIELement(backdrop);
+            canvas.AddUIELement(inventoryBar);
+            inventoryBar.OnSelectionMadeEvent += OnInventoryBarSelection;
+
+        }
+        public void OnDisplayCounterSlotsClick(Object o,ButtonEventArgs e)
+        {
+            if (e.buttonRef.name.Length !=0)
+            {
+                Game1.player.inventory.AddItem(Game1.GetItem(Convert.ToInt16(e.buttonRef.name)), 1);
+                itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().RemoveButtonIcon();
+                itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().name = "";
+                AudioManager.PlayCue("error");
+            }
+        }
+
+        public void OnInventoryBarSelection(Object o,ItemSelectionBarEventArgs e)
+        {
+            for (int i = 0; i < itemSlots.Length; i++)
+            {
+                if (itemSlots[i].name == "")
+                {
+                    itemSlots[i].name = e.ID.ToString();
+                    itemSlots[i].SetButtonIcon(Game1.GetItem(e.ID).sprite,Game1.contentManager,Vector2.One,true);
+                    Game1.player.inventory.AddItem(Game1.GetItem(e.ID), -1);
+                    break;
+                }
+            }
         }
 
         public override IActive SetActive(bool active)
         {
             backdrop.SetActive(active);
+            inventoryBar.SetActive(active);
             itemSlots[0].SetActive(active); itemSlots[1].SetActive(active); itemSlots[2].SetActive(active);
             return base.SetActive(active);
         }

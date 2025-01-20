@@ -154,6 +154,15 @@ namespace Core
         {
             return new Rectangle((int)position.X,(int)position.Y,(int)size.X, (int)size.Y);
         }
+        /// <summary>
+        /// Returns a new size that fits into the defined area.The X and Y coordinates of <see cref="Vector2"/> are the same.
+        /// </summary>
+        /// <param name="size"></param>
+        /// <param name="bounds"></param>
+        /// <param name="canUpscale"></param>
+        /// <param name="limitUpscaleSize"></param>
+        /// <returns><see cref="Vector2"/></returns>
+        
         public static Vector2 FitSizeIntoBounds(Vector2 size,Vector2 bounds,bool canUpscale = false,float limitUpscaleSize = 5)
         {
             float xOverBounds = size.X - bounds.X;
@@ -173,6 +182,7 @@ namespace Core
 
             return (scaleCorrection.X > 1) ? canUpscale?scaleCorrection.X>limitUpscaleSize?new Vector2(limitUpscaleSize):scaleCorrection:Vector2.One : scaleCorrection;
         }
+
 
         public static Color MultiplyColors(Color color1,Color color2)
         {

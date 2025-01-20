@@ -22,6 +22,9 @@ using Core.Audio;
 using Core.Animations;
 using Fishing.Scripts.Crafting;
 using System.Diagnostics;
+using Core.UI.Elements;
+using Fishing.Core.Components;
+using System.Reflection.Emit;
 
 
 namespace Fishing
@@ -72,13 +75,14 @@ namespace Fishing
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
+
         /// <summary>
         /// Returns a new instance of an inventory item.
         /// </summary>
         /// <returns></returns>
         public static IAddableToInventory GetItem(int ID)
         {
-            return ID == -1?new IAddableToInventory(-1,default,new Sprite(),0):(IAddableToInventory)itemRegistry.Where(p=>p.ID == ID).FirstOrDefault().Clone();
+            return ID == -1?new IAddableToInventory(-1,default,new Sprite(),0,Tags.None):(IAddableToInventory)itemRegistry.Where(p=>p.ID == ID).FirstOrDefault().Clone();
         }
         public Game1()
         {
@@ -171,7 +175,9 @@ namespace Fishing
             player.inventory.AddItem(GetItem(10), 5);
             player.inventory.AddItem(GetItem(11), 5);
 
+     
 
+            
         }
 
         public void OnInput(Object o,KeyboardInputEventArgs e)
@@ -193,19 +199,19 @@ namespace Fishing
             
             if (InputManager.AreKeysBeingPressedDown(false, Keys.L))
             {
-                player.restaurantManager.currentRestaurantMenu.PrintMenuToConsole();
-                //player.inventory.AddItem(GetItem(1),1);
+                //player.restaurantManager.currentRestaurantMenu.PrintMenuToConsole();
+                player.inventory.AddItem(GetItem(3),1);
             }
-            if (InputManager.AreKeysBeingPressedDown(false, Keys.I))
+            if (InputManager.AreKeysBeingPressedDown(false, Keys.P))
             {
 
                 player.inventory.AddItem(GetItem(1), -1);
+
             }
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
             debugText = "";
-
             base.Update(gameTime);
         }
         DepthStencilState depthStencilState = new DepthStencilState

@@ -42,7 +42,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 55.0,
-      "tags": "AddableToMenu"
+      "tags": "DisplayableOnCounter"
     },
     {
       "$type": "Fishing.Scripts.Food.Fish, Fishing",
@@ -85,7 +85,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 45.0,
-      "tags": "None"
+      "tags": "DisplayableOnCounter"
     },
     {
       "$type": "Fishing.Scripts.Food.Fish, Fishing",
@@ -128,7 +128,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 40.0,
-      "tags": "None"
+      "tags": "DisplayableOnCounter"
     },
     {
       "$type": "Fishing.Scripts.Food.Fish, Fishing",
@@ -171,7 +171,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 30.0,
-      "tags": "None"
+      "tags": "DisplayableOnCounter"
     }
   ]
 }
