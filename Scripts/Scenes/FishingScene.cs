@@ -77,8 +77,14 @@ namespace Fishing.Scripts.Scenes
         }
         public override IScene SetActive(bool active)
         {
+            uiCanvas.SetActive(active);
             if (active) { AudioManager.PlaySong("ocean_waves", true); ; }
             return base.SetActive(active);
+        }
+        public override IScene SetDrawing(bool drawing)
+        {
+            uiCanvas.SetDrawing(drawing);
+            return base.SetDrawing(drawing);
         }
         public void OnRestaurantButtonClick()
         {

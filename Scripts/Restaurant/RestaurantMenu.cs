@@ -10,8 +10,8 @@ namespace Fishing.Scripts.Restaurant
 {
     public struct MenuItem
     {
-        public int ID;
-        public int price;
+        public int ID { get; set; }
+        public int price { get; set; } = -1;
 
         public override string ToString() => $"{Game1.GetItem(ID).name}: {price}";
 
@@ -24,6 +24,11 @@ namespace Fishing.Scripts.Restaurant
         {
             this.ID = ID;
             this.price = this.ID >=0?((ISellable)Game1.GetItem(this.ID)).price:0;
+        }
+        public MenuItem(MenuItem menuItem)
+        {
+            this.ID = menuItem.ID;
+            this.price = menuItem.price;
         }
 
     }
@@ -70,13 +75,15 @@ namespace Fishing.Scripts.Restaurant
 
             System.Diagnostics.Debug.WriteLine(textToReturn);
         }
-
+        public bool HasMenuItem(int ID)=>menuItems.Any(p=>p.ID == ID);
+        public MenuItem GetMenuItem(int ID)=>menuItems.FirstOrDefault(p=>p.ID == ID);
+        public bool IsEmpty() => menuItems.Count() == 0;
         public MenuItem GetRandomMenuItem(int maxPrice = -1)
         {
-            if (menuItems.Count == 0 || menuItems.All(p => p.price > maxPrice)) { return new MenuItem {ID=-1,price=-1 }; }
+            if (menuItems.Count == 0 || (maxPrice!=-1 &&menuItems.All(p => p.price > maxPrice))) { return new MenuItem {ID=-1,price=-1 }; }
             else
             {
-                MenuItem[] objects = menuItems.Where(p=>p.price <= maxPrice).ToArray();
+                MenuItem[] objects = menuItems.Where(p=>p.price <=( maxPrice==-1?999999999999999:maxPrice)).ToArray();
                 return objects[ReferenceHolder.random.Next(0,objects.Length)];
             }
         }

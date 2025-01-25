@@ -1,4 +1,6 @@
 ﻿using Core;
+using Core.UI.Elements;
+using Fishing.Scripts.Restaurant.Customers;
 using Fishing.Scripts.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -58,7 +60,8 @@ namespace Fishing.Scripts.Restaurant
         private int maxItemsPerMenu { get; set; } = 6;
         [JsonIgnore]
         public RestaurantState restaurantState { get; set; }
-        private Vector2 customerSpawnPosition { get; set; } = new Vector2(50, 45);
+        private Vector2 customerSpawnPosition= new Vector2(50, 45);
+        private CustomerPersonality[] customerPersonalities;
         public RestaurantManager(string name)
         {
             currentRestaurantMenu = new RestaurantMenu(maxItemsPerMenu);
@@ -66,6 +69,8 @@ namespace Fishing.Scripts.Restaurant
             restaurantName = name;
             DayNightSystem.OnHourPassEvent += OnHourPass;
             OnCustomerSpawnEvent+= OnCustomerSpawn;
+
+            customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
         }
         public RestaurantManager SetRestaurantName (string name)
         {
@@ -87,10 +92,13 @@ namespace Fishing.Scripts.Restaurant
         private void OnCustomerSpawn(Object o,EventArgs e)
         {
             GenerateNextCustomerWaitTime();
+            if (currentRestaurantMenu.IsEmpty()) { return; }
+            ItemSelectionBar displayCounter = ((RestaurantScene)Game1.stateManager.currentScene).displayCounterScreen.inventoryBar;
+
             if(currentCustomerCountPerHour>=(isPeakHour?maxCostumersPerHour*(1+peakHourMultiplier):maxCostumersPerHour)) { return; }
             currentCustomerCountPerHour++;
             restaurantState = RestaurantState.CustomerWaiting;
-            currentCustomer = new Customer(customerSpawnPosition, currentRestaurantMenu.GetRandomMenuItem());
+            currentCustomer = new Customer(customerSpawnPosition, customerPersonalities[0],currentRestaurantMenu,displayCounter);
         }
         private void GenerateNextCustomerWaitTime()
         {
@@ -108,7 +116,7 @@ namespace Fishing.Scripts.Restaurant
         }
         public void Update(GameTime gameTime)
         {
-            if (Game1.stateManager.GetActiveGameState().GetType() == typeof(RestaurantScene)&&isOpen) 
+            if (Game1.stateManager.currentScene.GetType() == typeof(RestaurantScene)&&isOpen) 
             {
                 if (restaurantState == RestaurantState.NoCustomer)
                 {
@@ -116,6 +124,7 @@ namespace Fishing.Scripts.Restaurant
                     if (customerTimer <= 0)
                     {
                         customerTimer = 100;
+                        
                         OnCustomerSpawnEvent?.Invoke(this, EventArgs.Empty);
                     }
                 }else

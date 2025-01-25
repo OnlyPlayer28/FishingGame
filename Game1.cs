@@ -25,6 +25,7 @@ using System.Diagnostics;
 using Core.UI.Elements;
 using Fishing.Core.Components;
 using System.Reflection.Emit;
+using Fishing.Scripts.Restaurant.Customers;
 
 
 namespace Fishing
@@ -86,7 +87,6 @@ namespace Fishing
         }
         public Game1()
         {
-
             itemRegistry = new List<IAddableToInventory>();
 
             _graphics = new GraphicsDeviceManager(this);
@@ -199,8 +199,8 @@ namespace Fishing
             
             if (InputManager.AreKeysBeingPressedDown(false, Keys.L))
             {
-                //player.restaurantManager.currentRestaurantMenu.PrintMenuToConsole();
-                player.inventory.AddItem(GetItem(3),1);
+                player.restaurantManager.currentRestaurantMenu.PrintMenuToConsole();
+                //player.inventory.AddItem(GetItem(3),1);
             }
             if (InputManager.AreKeysBeingPressedDown(false, Keys.P))
             {
@@ -211,7 +211,8 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = "";
+            debugText = stateManager.currentScene.name;
+            
             base.Update(gameTime);
         }
         DepthStencilState depthStencilState = new DepthStencilState

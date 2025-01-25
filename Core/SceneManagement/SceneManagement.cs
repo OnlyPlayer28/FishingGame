@@ -16,6 +16,8 @@ namespace Core.SceneManagement
         private string? lastActiveScene = "";
         public List<IScene> gameStates { get; private set; }
 
+        public IScene currentScene { get; private set; }
+
         public SceneManagement(params IScene[] gameStates)
         {
             this.gameStates = gameStates.ToList();
@@ -30,6 +32,7 @@ namespace Core.SceneManagement
         {
             gameStates.ForEach(p => p.SetActive(false));
             gameStates.First(p => p.name == sceneToSet).SetActive(active);
+            currentScene = gameStates.First(p => p.isActive);
             return this;
         }
         /// <summary>

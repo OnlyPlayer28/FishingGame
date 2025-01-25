@@ -16,9 +16,9 @@ namespace Core.UI
 {
     public class Canvas:INameable,IComponent,IActive
     {
-        public List<IUIElement> elements { get; set; }
-        public List<ICLickable> clickableUI { get; set; }
-        public List<Text> textElements { get; set; }
+        public List<IUIElement> elements { get; private set; }
+        public List<ICLickable> clickableUI { get; private set; }
+        public List<Text> textElements { get; private set; }
         public string name { get; set; }
         public bool isActive { get; set ; }
         public bool isDrawing { get; set ; }
@@ -37,21 +37,32 @@ namespace Core.UI
             this.isActive = active;
             return this;
         }
+        public void SetDrawing(bool drawing)
+        {
+            isDrawing = drawing;
+        }
         public void OnMouseClick(Object sender,MouseInputEventArgs e)
         {
 
             if (InputManager.inputState == GameInputState.Gameplay||!isActive) {  return; }
+            if(isDrawing) { return; }
             foreach (var item in clickableUI)
             {
-                if(item.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position,item.size)))
+                if (item.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position,item.size)))
                 {
-                    if(elements.Any(p=>p.isActive&& !p.ignoreMouseInput&&p!=item&&p.layer < item.layer && Helper.GetRectFromVector2(p.position, p.size).Intersects(InputManager.GetMouseRect())))
+                    if(elements.Any(
+                        p=>p.isActive
+                        && !p.ignoreMouseInput
+                        &&p.layer < item.layer 
+                        && Helper.GetRectFromVector2(p.position, p.size).Intersects(InputManager.GetMouseRect())))
                     {
                         break;
                     }
-                    item.OnMouseClick();
-                    //InputManager.inputState = GameInputState.UI;
-                    break;
+                    else
+                    {
+                        item.OnMouseClick();
+                        break;
+                    }
                 }
             }
 
@@ -71,6 +82,22 @@ namespace Core.UI
         {
             elements.Add(uIElement);
             elements = elements.OrderBy(p => p.layer).ToList();
+        }
+        public void RemoveElement<T>(T element)
+        {
+            if(element is ICLickable)
+            {
+                clickableUI.Remove(element as ICLickable);
+                clickableUI = clickableUI.OrderBy(p => p.layer).ToList();
+            }
+            else if(element is Text)
+            {
+                textElements.Remove(element as Text);
+            }else if(element is IUIElement)
+            {
+                elements.Remove(element as IUIElement);
+                elements = elements.OrderBy(p => p.layer).ToList();
+            }
         }
         public void AddClickableElement (ICLickable clickable)
         {

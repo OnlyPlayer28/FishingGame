@@ -6,9 +6,22 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Restaurant.Customers
 {
-    internal class CustomerPersonality
+    internal struct CustomerPersonality
     {
-        //max tolerable wait time, tipping amount, food preferences
-        //all of this should 
+        public string personalityName;
+        public int minTipAmount;
+        public int maxTipAmount;
+        public int[] foodPreferences;
+        public int maxWaitTimeBeforeLeave;
+        public float chanceToSpawn;
+
+        public CustomerPersonality(string personalityName,int minTipAmount,int maxTipAmount, int[] foodPreferences,int maxWaitTimeBeforeLeave,float chanceToSpawn)
+        {
+            this.personalityName = personalityName;
+            this.minTipAmount = minTipAmount;
+            this.maxTipAmount = maxTipAmount;
+            this.foodPreferences = foodPreferences;
+            this.maxWaitTimeBeforeLeave = maxWaitTimeBeforeLeave;
+        }
     }
 }

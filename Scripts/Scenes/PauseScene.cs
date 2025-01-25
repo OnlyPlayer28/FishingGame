@@ -82,6 +82,11 @@ namespace Fishing.Scripts.Scenes
 
 
         }
+        public override IScene SetDrawing(bool drawing)
+        {
+            canvas.SetDrawing(drawing);
+            return base.SetDrawing(drawing);
+        }
         public override IScene SetActive(bool active)
         {
             canvas.isActive = active;

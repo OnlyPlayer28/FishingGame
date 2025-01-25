@@ -22,14 +22,14 @@ namespace Fishing.Scripts.Scenes
         private Sprite backdrop {  get; set; }   
         private Sprite window { get; set; }
         private Sprite windowView { get; set;    }
-        public Canvas uiCanvas { get; set; }
+        public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton { get; set; }
         private Button inventoryButton { get; set; }
         private Button cuttingBoardButton { get; set; }
-        private Button displayCounterButton { get; set; }
-        public InventoryScreen inventoryScreen { get; set; }
-        public CuttingBoardScreen cuttingBoardScreen {  get; set; }
-        private DisplayCounterScreen displayCounterScreen { get; set; }
+        private Button displayCounterButton { get;  set; }
+        public InventoryScreen inventoryScreen { get; private set; }
+        public CuttingBoardScreen cuttingBoardScreen {  get;private set; }
+        public DisplayCounterScreen displayCounterScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
 
         private string[] restaurantTracks { get; set; }
@@ -39,7 +39,7 @@ namespace Fishing.Scripts.Scenes
         public RestaurantScene(string name, bool isActive = false, bool isDrawing = false) 
             : base(name, isActive, isDrawing)
         {
-            uiCanvas = new Canvas("uiCanvas", isActive);
+            uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
             hud  = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
             restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
             AudioManager.LoadSongs(Game1.contentManager, "Audio/Songs/", restaurantTracks);
@@ -63,7 +63,7 @@ namespace Fishing.Scripts.Scenes
             displayCounterButton = new Button(new Sprite(new Vector2(24, 68), new Rectangle(27, 37, 40, 17), "Art/UI/UI", "", layer: Layer.Overlay),true,"click")
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
 
-            uiCanvas.isActive = true;
+            //uiCanvas.isActive = true;
             uiCanvas.AddClickableElement(goToOceanButton);
             uiCanvas.AddClickableElement(inventoryButton);
             uiCanvas.AddClickableElement(cuttingBoardButton);
@@ -82,6 +82,8 @@ namespace Fishing.Scripts.Scenes
 
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent += OnHUDEnable;
+
+            InputManager.OnKeyboardPressEvent+= OnKeyboardPress;
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -92,14 +94,31 @@ namespace Fishing.Scripts.Scenes
         }
         public override IScene SetActive(bool active)
         {
+             uiCanvas.SetActive(active);
             if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)],true,.06f); }
             return base.SetActive(active);
+        }
+        public override IScene SetDrawing(bool drawing)
+        {
+            uiCanvas.SetDrawing(drawing);
+            return base.SetDrawing(drawing);
         }
         public void OnHUDDisable(Object o, EventArgs e) => hud.SetActive(false);
         public void OnHUDEnable(Object o, EventArgs e) => hud.SetActive(true);
         private bool CanOpenMenu(string menuName)
         {
             return !openableMenus.Any(p => p.name != menuName && p.isActive)&&this.isActive;
+        }
+        private void OnKeyboardPress(Object o,KeyboardInputEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine("===============layers============");
+            if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
+            {
+                foreach (var item in uiCanvas.clickableUI)
+                {
+                    System.Diagnostics.Debug.WriteLine(item.layer);
+                }
+            }
         }
         public void GoToOcean()
         {

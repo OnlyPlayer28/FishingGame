@@ -20,7 +20,7 @@ namespace Fishing.Scripts.UI
         private Image backdrop;
         private Button[] itemSlots;
         private int slotSpacing = 7;
-        private ItemSelectionBar inventoryBar;
+        internal ItemSelectionBar inventoryBar{ get; private set; }
         public DisplayCounterScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {

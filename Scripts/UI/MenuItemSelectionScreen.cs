@@ -57,7 +57,7 @@ namespace Fishing.Scripts.UI
             int i = 0;
             foreach (var item in Game1.itemRegistry)
             {
-                if (item.tags.HasFlag(Tags.AddableToMenu)) {
+                if (item.tags.HasTag(Tags.AddableToMenu)) {
                     selectionButtons.Add(
                     new Button(position + new Vector2(1, 10)+new Vector2(0,i*10), new Vector2(size.X - 1, 10), layer - .0000001f, item.ID.ToString(),isActive: false, "")
                     .SetButtonText(item.name,Color.Wheat,Game1.Font_24)

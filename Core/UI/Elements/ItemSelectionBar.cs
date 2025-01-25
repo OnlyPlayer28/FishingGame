@@ -74,8 +74,8 @@ namespace Core.UI.Elements
        
         private void OnInventoryModified(Object o,InventoryEventArgs e)
         {
-
-            if (e.item.tags.HasFlag(this.acceptedTags))
+            
+            if (e.item.tags.HasTag(this.acceptedTags))
             {
 
                 if (itemIDs.Exists(p => p == e.ID))
@@ -99,7 +99,7 @@ namespace Core.UI.Elements
                 else
                 {
                     itemIDs.Add(e.ID);
-                    slots.Add(new Button(new Sprite(slotSprite).setPosition(CalculatePositionForLastButton()),onClickSound: "click")
+                    slots.Add(new Button(new Sprite(slotSprite).setPosition(CalculatePositionForLastButton()),onClickSound: "click",isActive:false)
                         .SetButtonIcon(new Sprite(inventory.GetItem(e.ID).sprite), content, new Vector2(2), true)
                         .SetButtonText(e.totalItemAmount.ToString(), Color.White, font)
                         .SetButtonName(e.ID.ToString())
@@ -108,8 +108,8 @@ namespace Core.UI.Elements
                     canvas.AddClickableElement(slots.Last());
                     arrows.SetMinAndMaxValues(0, (float)Math.Round((float)((float)itemIDs.Count / (float)slotCountPerPage), MidpointRounding.AwayFromZero));
                     slots.Last().OnButtonClickEvent += OnSlotButtonsClick;
-                    if(isActive) {SetActive(true);}
-                    else { SetActive(false);}
+                    if (isActive) { SetActive(true); }
+                    else { SetActive(false); }
 
                 }
             }
@@ -158,6 +158,12 @@ namespace Core.UI.Elements
         {
             SetCurrentPageActive();
         }
+        public bool HasItem(int ID) => itemIDs.Contains(ID);
+        public bool HasAnyOfItems(int[] IDs)=>itemIDs.Any(p=>IDs.Contains(p));
+        public Button GetSlot(string name)=>slots.FirstOrDefault(p=>p.name==name);  
+
+        public bool IsEmpty()=>itemIDs.Count==0;
+        
         private void SetCurrentPageActive()
         {
             for (int i = 0; i < slots.Count; i++)
@@ -182,7 +188,7 @@ namespace Core.UI.Elements
 
         public IActive SetActive(bool active)
         {
-            this.isActive = active;
+
             arrows.SetActive(active);
             if (active)
             {
@@ -192,6 +198,7 @@ namespace Core.UI.Elements
             {
                 slots.ForEach(p=>p.SetActive(false));
             }
+            this.isActive = active;
             return this;
         }
 

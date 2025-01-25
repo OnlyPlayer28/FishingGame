@@ -1,6 +1,9 @@
 ﻿using Core;
 using Core.Components;
 using Core.Debug;
+using Core.InventoryManagement;
+using Core.UI;
+using Core.UI.Elements;
 using Fishing.Scripts.Restaurant.Customers;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -28,10 +31,44 @@ namespace Fishing.Scripts.Restaurant
 
         public EventHandler OnCustomerLeaveEvent { get; set; }
         private bool hasReceivedFood { get; set; } = false;
-        public Customer(Vector2 customerSpawnPosition,MenuItem foodWanted)
+        public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,ItemSelectionBar displayCounterToChooseFrom)
         {
+
             customerSprite = new Rect(customerSpawnPosition, new Vector2(28, 29), Color.Red, true, Layer.Entity);
-            this.foodWanted = foodWanted;
+            this.personality = personality;
+
+            Order(menuToChooseFrom,displayCounterToChooseFrom);
+            waitTime = this.personality.maxWaitTimeBeforeLeave;
+
+    
+
+        }
+        private void Order(RestaurantMenu menuToChooseFrom, ItemSelectionBar displayCounterToChooseFrom)
+        {
+            if (personality.foodPreferences.Length>0&&!displayCounterToChooseFrom.IsEmpty())
+            {
+                foreach (var item in personality.foodPreferences)
+                {
+                    if (displayCounterToChooseFrom.HasItem(item)&&menuToChooseFrom.GetMenuItem(item).price>=(Game1.GetItem(item) as ISellable).price)
+                    {
+                        foodWanted = new MenuItem(item);
+                        return;
+                    }
+                }
+            }
+            if (personality.foodPreferences.Length > 0)
+            {
+                foreach (var item in personality.foodPreferences)
+                {
+                    if (menuToChooseFrom.HasMenuItem(item))
+                    {
+                        foodWanted = menuToChooseFrom.GetMenuItem(item);
+                        return;
+                    }
+                }
+            }
+            foodWanted =new MenuItem(menuToChooseFrom.GetRandomMenuItem());
+            System.Diagnostics.Debug.WriteLine("->Ordered food: " + Game1.GetItem(menuToChooseFrom.GetRandomMenuItem().ID).name + " price: " + foodWanted.price);
         }
         public void Draw(SpriteBatch spriteBatch)
         {
@@ -50,11 +87,12 @@ namespace Fishing.Scripts.Restaurant
         private void Pay()
         {
 
+
         }
         public void Update(GameTime gameTime)
         {
             waitTime -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if(!hasReceivedFood&&waitTime < 0)
+            if(waitTime < 0&&!hasReceivedFood)
             {
                 OnCustomerLeaveEvent?.Invoke(this,new CustomerReportEventArgs() { satisfaction = 0,foodOrderedID = foodWanted.ID});
             }

@@ -11,7 +11,7 @@ namespace Fishing.Core.Components
     [Flags]
     public enum Tags
     {
-        None = 1<<0,
+        None = 0,
         AddableToMenu = 1 << 1,
         DisplayableOnCounter = 1 << 2,
         Cuttable = 1 << 3
@@ -20,5 +20,12 @@ namespace Fishing.Core.Components
     {
         [JsonConverter(typeof(StringEnumConverter))]
         public Tags tags { get; set; }
+    }
+    public static class TagsHelper
+    {
+        public static bool HasTag(this Tags tags, Tags tagToCheckFor)
+        {
+            return (tags & tagToCheckFor) == tagToCheckFor;
+        }
     }
 }

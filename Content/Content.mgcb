@@ -199,6 +199,9 @@
 #begin Data/Settings/controls.json
 /copy:Data/Settings/controls.json
 
+#begin Data/Settings/personalities.json
+/copy:Data/Settings/personalities.json
+
 #begin Fonts/Font_Pixel.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
