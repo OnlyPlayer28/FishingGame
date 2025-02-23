@@ -166,6 +166,7 @@ namespace Core.UI.Elements
         
         private void SetCurrentPageActive()
         {
+            if (!isActive) { return; }
             for (int i = 0; i < slots.Count; i++)
             {
                 if(i >= slotCountPerPage*arrows.value&&i < (slotCountPerPage * arrows.value) + slotCountPerPage) { slots[i].SetActive(true); }

@@ -148,6 +148,7 @@ namespace Core.Components
             this.transparency = transparency;
             return this;
         }
+        public bool HasEffectsPlaying()=>effects.Count > 0;
         public Sprite SetOrigin(Vector2 origin)
         {
             this.origin = origin;

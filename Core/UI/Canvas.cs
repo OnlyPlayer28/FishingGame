@@ -89,14 +89,19 @@ namespace Core.UI
             {
                 clickableUI.Remove(element as ICLickable);
                 clickableUI = clickableUI.OrderBy(p => p.layer).ToList();
+                return;
             }
-            else if(element is Text)
+            if(element is Text)
             {
                 textElements.Remove(element as Text);
-            }else if(element is IUIElement)
+                return;
+            }
+            if(element is IUIElement)
             {
+                
                 elements.Remove(element as IUIElement);
                 elements = elements.OrderBy(p => p.layer).ToList();
+                return;
             }
         }
         public void AddClickableElement (ICLickable clickable)

@@ -47,20 +47,24 @@ namespace Core.Debug
 
         public Rect SetFillColor(Color color)
         {
+            originalColor = color;
             lines[4].originalColor = color;
+            
             return this;
         }
+        public Color GetColor() => lines[4].originalColor;
         public Rect SetSize(Vector2 size)
         {
+
             lines[0] = new Line(Vector2.Zero, new Vector2(1, 1), originalColor, layer);
-            lines[1] = new Line(Vector2.Zero + new Vector2(1, 0), new Vector2(size.X - 2, 1), originalColor, layer);
-            lines[2] = new Line(Vector2.Zero + new Vector2(size.X - 1, 0), new Vector2(1, 1), originalColor, layer);
-            lines[3] = new Line(Vector2.Zero + new Vector2(0, 1), new Vector2(1, size.Y - 2), originalColor, layer);
-            lines[4] = new Line(Vector2.Zero + new Vector2(1, 1), this.fillCenter ? new Vector2(size.X - 2, size.Y - 2) : Vector2.Zero, originalColor, layer);
-            lines[5] = new Line(Vector2.Zero + new Vector2(size.X - 1, 1), new Vector2(1, size.Y - 2), originalColor, layer);
-            lines[6] = new Line(Vector2.Zero + new Vector2(0, size.Y - 1), new Vector2(1, 1), originalColor, layer);
-            lines[7] = new Line(Vector2.Zero + new Vector2(1, size.Y - 1), new Vector2(size.X - 2, 1), originalColor, layer);
-            lines[8] = new Line(Vector2.Zero + new Vector2(size.X - 1, size.Y - 1), new Vector2(1, 1), originalColor, layer);
+            lines[1] = new Line(Vector2.Zero + new Vector2(1, 0), new Vector2(size.X - 2<0?0:size.X-2, 1), originalColor, layer);
+            lines[2] = new Line(Vector2.Zero + new Vector2(size.X - 1<0?0:size.X-1, 0), new Vector2(1, 1), originalColor, layer);
+            lines[3] = new Line(Vector2.Zero + new Vector2(0, 1), new Vector2(1, size.Y - 2 < 0 ? 0 : size.Y - 2), originalColor, layer);
+            lines[4] = new Line(Vector2.Zero + new Vector2(1, 1), this.fillCenter ? new Vector2(size.X - 2<0?0:size.X-2, size.Y - 2<0?0:size.Y-2) : Vector2.Zero, originalColor, layer);
+            lines[5] = new Line(Vector2.Zero + new Vector2(size.X - 1<0?0:size.X-1, 1), new Vector2(1, size.Y - 2 < 0 ? 0 : size.Y - 2), originalColor, layer);
+            lines[6] = new Line(Vector2.Zero + new Vector2(0, size.Y - 1 < 0 ? 0 : size.Y - 1), new Vector2(1, 1), originalColor, layer);
+            lines[7] = new Line(Vector2.Zero + new Vector2(1, size.Y - 1< 0 ? 0 : size.Y - 1), new Vector2(size.X - 2 < 0 ? 0 : size.X - 2, 1), originalColor, layer);
+            lines[8] = new Line(Vector2.Zero + new Vector2(size.X - 1 < 0 ? 0 : size.X - 1, size.Y - 1), new Vector2(1, 1), originalColor, layer);
             return this;
         }
         public override void Draw(SpriteBatch spriteBatch)

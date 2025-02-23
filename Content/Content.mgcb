@@ -142,9 +142,6 @@
 #begin Audio/fishingSounds.xgs
 /copy:Audio/fishingSounds.xgs
 
-#begin Audio/Music Bank.xwb
-/copy:Audio/Music Bank.xwb
-
 #begin Audio/Songs/Barista Ballad.wav
 /importer:WavImporter
 /processor:SongProcessor

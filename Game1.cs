@@ -26,6 +26,7 @@ using Core.UI.Elements;
 using Fishing.Core.Components;
 using System.Reflection.Emit;
 using Fishing.Scripts.Restaurant.Customers;
+using Core.UI;
 
 
 namespace Fishing
@@ -76,6 +77,7 @@ namespace Fishing
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
+
 
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -175,8 +177,8 @@ namespace Fishing
             player.inventory.AddItem(GetItem(10), 5);
             player.inventory.AddItem(GetItem(11), 5);
 
-     
 
+            player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
             
         }
 
@@ -199,8 +201,7 @@ namespace Fishing
             
             if (InputManager.AreKeysBeingPressedDown(false, Keys.L))
             {
-                player.restaurantManager.currentRestaurantMenu.PrintMenuToConsole();
-                //player.inventory.AddItem(GetItem(3),1);
+                player.inventory.AddItem(GetItem(4),1);
             }
             if (InputManager.AreKeysBeingPressedDown(false, Keys.P))
             {
@@ -211,10 +212,10 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = stateManager.currentScene.name;
-            
+            debugText = "";
             base.Update(gameTime);
         }
+
         DepthStencilState depthStencilState = new DepthStencilState
         {
             DepthBufferEnable = true,
@@ -240,7 +241,7 @@ namespace Fishing
             //========== Text rendering ==========
             _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().textMatrix, samplerState: SamplerState.PointClamp, depthStencilState:depthStencilState);
             stateManager.DrawText(_spriteBatch);
-            _spriteBatch.DrawString(Font_24, debugText, new Vector2(2, 2), Color.Black);
+            _spriteBatch.DrawString(Font_24, debugText is null?"":debugText, new Vector2(2, 2), Color.Black);
             _spriteBatch.End();
 
             base.Draw(gameTime);

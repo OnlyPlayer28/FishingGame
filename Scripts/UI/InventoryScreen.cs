@@ -86,7 +86,7 @@ namespace Fishing.Scripts.UI
             if (e.totalItemAmount <= 0&&icons.Count >0)
             {
 
-                removedIndex = icons.IndexOf(icons.Where(p => p.name == e.ID.ToString()).First());
+                removedIndex = icons.IndexOf(icons.Where(p => p.name == e.ID.ToString()).FirstOrDefault());
                 if (icons[(int)removedIndex].position.X == (size.X / 2) + this.position.X)
                 {
                     ySizeSecondColumn = icons[(int)removedIndex].position.Y - this.position.Y;

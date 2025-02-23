@@ -24,9 +24,11 @@ namespace Core.Effects
 
         internal IAffectableByEffects itemAffectedByEffectRef {  get; set; }
         internal IAffectableByEffects originalItemState { get; private set; }
+        internal bool goBackToOriginalState { get;private set; }
 
-        public IEffect(float length,IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0f,bool isLooping= false) 
+        public IEffect(float length,IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0f,bool isLooping= false,bool goBackToOriginalState=true) 
         {
+            this.goBackToOriginalState = goBackToOriginalState;
             this.length = length;
             this.startDelay = startDelay;
             this.isLooping = isLooping;
@@ -41,7 +43,7 @@ namespace Core.Effects
         }
         internal virtual void OnDestroy(Object o,EventArgs e)
         {
-
+            if(goBackToOriginalState) { itemAffectedByEffectRef=originalItemState; }
         }
 
         internal virtual void OnLoop(Object o,EventArgs e)

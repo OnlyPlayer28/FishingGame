@@ -20,7 +20,7 @@ namespace Fishing.Scripts
         public float fishHookReactionTime { get; private set; } = 1.5f;
         Random random = new Random();
 
-        public int money { get; set; } = 0;
+        public int money { get;private set; } = 0;
         public Inventory inventory { get; set; }
 
         public RestaurantManager restaurantManager { get; set; }
@@ -34,7 +34,7 @@ namespace Fishing.Scripts
         {
             return (float)random.Next((int)minAndMax.X,(int)minAndMax.Y);
         }
-
+        public void GiveMoney(int amount)=>money += amount;
         public void OnFishCatch(Object sender,FishingMinigameEventArgs e)
         {
             ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.FishingResults;

@@ -1,6 +1,8 @@
 ﻿using Core;
+using Core.Audio;
 using Core.Components;
 using Core.Debug;
+using Core.Effects;
 using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
@@ -23,25 +25,42 @@ namespace Fishing.Scripts.Restaurant
     }
     internal class Customer : IComponent
     {
-        private float waitTime { get; set; }
+        public float waitTime { get; set; }
         private MenuItem foodWanted { get; set; }
         private Rect customerSprite;
 
         private CustomerPersonality personality;
 
-        public EventHandler OnCustomerLeaveEvent { get; set; }
+        public EventHandler<CustomerReportEventArgs> OnCustomerLeaveEvent { get; set; }
         private bool hasReceivedFood { get; set; } = false;
-        public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,ItemSelectionBar displayCounterToChooseFrom)
+        private bool isHoveringOverCharacter = false;
+        private Sprite thoughtBubble;
+        private Sprite thoughtBubbleFoodIcon;
+        private ProgressBar progressBar;
+        private Canvas canvas;
+        public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,ItemSelectionBar displayCounterToChooseFrom,Canvas canvas)
         {
+            AudioManager.PlayCue("bell");
 
             customerSprite = new Rect(customerSpawnPosition, new Vector2(28, 29), Color.Red, true, Layer.Entity);
+            thoughtBubble = new Sprite(customerSpawnPosition+new Vector2(customerSprite.size.X,-customerSprite.size.Y), new Rectangle(0, 54, 20, 25), "Art/UI/UI", layer: Layer.EntityOverlay).SetTransparency(0);
             this.personality = personality;
 
             Order(menuToChooseFrom,displayCounterToChooseFrom);
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
-    
+            InputManager.OnMouseClickEvent += OnMouseClick;
 
+            LoadContent(Game1.contentManager);
+            progressBar = new ProgressBar(customerSpawnPosition + new Vector2(0, -7), new Vector2(20, 6), new Color(185,137,102), new Color(110,59,52), new Color(116,156,86), true, layer: Layer.EntityOverlay)
+                .SetMaxAndMinValues(0, waitTime)
+                .SetColorGradient(new ColorPerPercentage(new Color(116, 156, 86),1),new ColorPerPercentage(new Color(209, 140, 83),.5f),new ColorPerPercentage(new Color(162,75,58),.2f))
+                ;
+
+            this.canvas = canvas;
+            this.canvas.AddUIELement(progressBar);
+
+            OnCustomerLeaveEvent += OnLeave;
         }
         private void Order(RestaurantMenu menuToChooseFrom, ItemSelectionBar displayCounterToChooseFrom)
         {
@@ -68,33 +87,98 @@ namespace Fishing.Scripts.Restaurant
                 }
             }
             foodWanted =new MenuItem(menuToChooseFrom.GetRandomMenuItem());
+            thoughtBubbleFoodIcon = new Sprite(Game1.GetItem(foodWanted.ID).sprite).setPosition(thoughtBubble.position + new Vector2(2)).SetTransparency(0);
+            //thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
+            thoughtBubbleFoodIcon.LoadContent(Game1.contentManager);
             System.Diagnostics.Debug.WriteLine("->Ordered food: " + Game1.GetItem(menuToChooseFrom.GetRandomMenuItem().ID).name + " price: " + foodWanted.price);
         }
         public void Draw(SpriteBatch spriteBatch)
         {
             customerSprite.Draw(spriteBatch);
+            if (isHoveringOverCharacter||thoughtBubble.HasEffectsPlaying())
+            {
+                thoughtBubble.Draw(spriteBatch);
+                thoughtBubbleFoodIcon.Draw(spriteBatch);
+            }
         }
 
         public void LoadContent(ContentManager contentManager)
         {
+            thoughtBubble.LoadContent(contentManager);
         }
-        public void ReceiveOrderedFood()
+        private void OnMouseClick(Object o,MouseInputEventArgs e)
         {
+            //if (e.inputState != GameInputState.Gameplay) { return; }
+            if(this == null) return;
+
+            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(customerSprite.GetCollision()))
+            {
+
+                if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
+                else { }
+            }
+
+        }
+        private void OnHoverOver()
+        {
+            if (thoughtBubble.transparency == 0)
+            {
+                thoughtBubble.AddEffect(new FadeIn(.1f, thoughtBubble));
+                thoughtBubbleFoodIcon.AddEffect(new FadeIn(.1f, thoughtBubbleFoodIcon));
+            }
+            else
+            {
+                thoughtBubble.AddEffect(new Fade(.1f, thoughtBubble));
+                thoughtBubbleFoodIcon.AddEffect(new Fade(.1f, thoughtBubbleFoodIcon));
+            }
+        }
+        private void ReceiveOrderedFood()
+        {
+            Game1.player.inventory.AddItem(Game1.GetItem(foodWanted.ID),-1);
             hasReceivedFood = true;
             Pay();
-            OnCustomerLeaveEvent?.Invoke(this, new CustomerReportEventArgs() { satisfaction = 1/*CALCULATE SATISFACTION PROPERLY*/,foodOrderedID = foodWanted.ID});
+            OnCustomerLeaveEvent?.Invoke(this, new CustomerReportEventArgs() { satisfaction = CalculateSatisfaction(),foodOrderedID = foodWanted.ID});
+
+
         }
+        private float CalculateSatisfaction() => waitTime / personality.maxWaitTimeBeforeLeave;
+        private void OnLeave(Object o,CustomerReportEventArgs e)
+        {
+            canvas.RemoveElement(progressBar);
+            InputManager.OnMouseClickEvent -= OnMouseClick;
+        }
+        private void NotEnoughItemsToSell() { }
         private void Pay()
         {
-
-
+            Game1.player.GiveMoney(foodWanted.price);
+            Game1.player.restaurantManager.GiveTip(ReferenceHolder.random.Next(personality.minTipAmount, personality.maxTipAmount-(int)(personality.minTipAmount*(1-CalculateSatisfaction()))));
+            AudioManager.PlayCue("purchase");
         }
         public void Update(GameTime gameTime)
         {
+            bool wasHoveringOverCharacter = isHoveringOverCharacter;
+            thoughtBubble.Update(gameTime);
+            thoughtBubbleFoodIcon.Update(gameTime);
             waitTime -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            progressBar.SetValue(waitTime);
             if(waitTime < 0&&!hasReceivedFood)
             {
                 OnCustomerLeaveEvent?.Invoke(this,new CustomerReportEventArgs() { satisfaction = 0,foodOrderedID = foodWanted.ID});
+            }
+            
+
+            if (InputManager.GetMouseRect().Intersects(customerSprite.GetCollision()))
+            {
+                isHoveringOverCharacter = true;
+            }else
+            {
+
+                isHoveringOverCharacter = false;
+            }
+
+            if (wasHoveringOverCharacter!=isHoveringOverCharacter)
+            {
+                OnHoverOver();
             }
         }
     }

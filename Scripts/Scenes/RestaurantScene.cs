@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.Audio;
 using Core.Components;
+using Core.Effects;
 using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
@@ -27,12 +28,15 @@ namespace Fishing.Scripts.Scenes
         private Button inventoryButton { get; set; }
         private Button cuttingBoardButton { get; set; }
         private Button displayCounterButton { get;  set; }
+        private Sprite tippingJar { get; set; }
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen {  get;private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
 
         private string[] restaurantTracks { get; set; }
+
+        private ProgressBar testBar { get; set; }
 
         public HUD hud { get; set; }
 
@@ -49,6 +53,7 @@ namespace Fishing.Scripts.Scenes
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas,"cuttingBoardScreen");
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19,20), new Vector2(90,50), Layer.UI, uiCanvas, "displayCounterScreen");
             //sprites
+            tippingJar = new Sprite(new Vector2(117+4,76+5), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center);
             backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant",layer:Layer.Backdrop);
             windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows",layer:Layer.Backdrop);
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay",layer:Layer.Backdrop-.00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
@@ -74,6 +79,7 @@ namespace Fishing.Scripts.Scenes
             components.Add(backdrop);
             components.Add(window);
             components.Add(windowView);
+            components.Add(tippingJar);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
@@ -84,6 +90,8 @@ namespace Fishing.Scripts.Scenes
             Game1.enableHUDGloballyEvent += OnHUDEnable;
 
             InputManager.OnKeyboardPressEvent+= OnKeyboardPress;
+            InputManager.OnMouseClickEvent += OnMouseButtonPress;
+            Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -111,13 +119,21 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnKeyboardPress(Object o,KeyboardInputEventArgs e)
         {
-            System.Diagnostics.Debug.WriteLine("===============layers============");
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
             {
-                foreach (var item in uiCanvas.clickableUI)
-                {
-                    System.Diagnostics.Debug.WriteLine(item.layer);
-                }
+            }
+        }
+        private void OnTip(Object o,EventArgs e)
+        {
+            tippingJar.AddEffect(new Scale(1.3f, .15f, tippingJar));
+
+        }
+        private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
+        {
+            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(tippingJar.GetCollisionRect()))
+            {
+                Game1.player.restaurantManager.EmptyTippingJar();
+                AudioManager.PlayCue("tip");
             }
         }
         public void GoToOcean()

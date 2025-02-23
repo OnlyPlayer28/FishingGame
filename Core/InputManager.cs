@@ -104,6 +104,10 @@ namespace Core
             return new Vector2(Mouse.GetState().X / CameraManager.GetCurrentCamera().zoom, Mouse.GetState().Y / CameraManager.GetCurrentCamera().zoom);
         }
 
+        /// <summary>
+        /// Returns a scaled mouse <see cref="Rectangle"/> accoding to the current <see cref="Camera.zoom"/>
+        /// </summary>
+        /// <returns></returns>
         public static Rectangle GetMouseRect()
         {
 
