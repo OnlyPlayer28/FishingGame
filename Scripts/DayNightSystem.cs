@@ -80,6 +80,8 @@ namespace Fishing.Scripts
         private  float timer { get;  set; }
         private float minuteLength { get; set; }
         private float hourLength { get; set; }
+
+        public float speedMultiplier { get; set; } = 20f;
          
         public static EventHandler<DateEventArgs> OnNewDayEvent { get; set; }
         public static EventHandler<DateEventArgs> OnHourPassEvent { get; set; }
@@ -90,6 +92,7 @@ namespace Fishing.Scripts
             currentWeek = 1;
             currentMonth = 1;
             currentYear = 1;
+
         }
         public DayNightSystem(int oneDayLength= 10,int oneWeekLength=7,int oneMonthLength=30,int oneYearLength = 12)
         {
@@ -98,6 +101,8 @@ namespace Fishing.Scripts
             this.oneMonthLength = oneMonthLength;
             this.oneYearLength = oneYearLength;
             hourLength = this.oneDayLength *60/24;
+
+            OnHourPassEvent?.Invoke(this, new DateEventArgs { date = new DateHolder(currentDay, currentWeek,currentMonth, currentYear, currentHour, currentMinutes) });
         }
         public static DateHolder GetCurrentDate() => new DateHolder(currentDay,currentWeek, currentMonth, currentYear, currentHour, currentMinutes);
 
@@ -124,8 +129,9 @@ namespace Fishing.Scripts
         }
         public  void Update(GameTime gameTime)
         {
+            if(Game1.stateManager.isAnyScenePaused) { return; }
             HandleChanges();
-            timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            timer += speedMultiplier*(float)gameTime.ElapsedGameTime.TotalSeconds;
             currentMinutes = (int)Math.Round(timer / hourLength*60,MidpointRounding.ToZero);
             if(timer >= hourLength)
             {

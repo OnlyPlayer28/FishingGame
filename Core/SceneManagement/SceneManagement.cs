@@ -13,10 +13,11 @@ namespace Core.SceneManagement
 {
     internal class SceneManagement : IComponent
     {
-        private string? lastActiveScene = "";
+        public string? lastActiveScene { get; private set; } = "";
         public List<IScene> gameStates { get; private set; }
 
         public IScene currentScene { get; private set; }
+        public bool isAnyScenePaused { get; private set; }
 
         public SceneManagement(params IScene[] gameStates)
         {
@@ -48,12 +49,14 @@ namespace Core.SceneManagement
 
                 lastActiveScene = gameStates.Where(p => p.isActive).First().name;
                 gameStates.Where(p => p.isActive).First().SetDrawing(true);
+                isAnyScenePaused = true;
                 SetActive(true, sceneToSet);
             }
             else
             {
                 gameStates.Where(p => p.name==lastActiveScene).First().SetDrawing(false);
                 SetActive(true, lastActiveScene== null ?gameStates.First().name:lastActiveScene);
+                isAnyScenePaused = false;
                 lastActiveScene= null;
             }
             return this;

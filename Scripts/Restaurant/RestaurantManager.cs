@@ -25,12 +25,12 @@ namespace Fishing.Scripts.Restaurant
         #region General_Settings
         public string restaurantName { get; private set; }
         public int openingHour { get; set; }
-        public int openingMinute { get; set; }
         public int closingHour { get; set; }
-        public int closingMinute { get; set; }
         public int peakHour { get; private set; } = 7;
         public float peakHourMultiplier { get; private set; } = .2f;
         private int maxItemsPerMenu { get; set; } = 6;
+        public int? openingHourTemporary { get; private set; }
+        public int? closingHourTemporary { get; private set; }
         #endregion General_Settings
         #region Customer_Settings
         private int maxCostumersPerHour { get; set; } = 5;
@@ -40,14 +40,20 @@ namespace Fishing.Scripts.Restaurant
         private Vector2 customerSpawnPosition = new Vector2(50, 45);
         #endregion Customer_Settings
         #region Restaurant_Stats
-        public Dictionary<int, int> itemsSoldThisWeek { get; private set; }
-        public int numberOfCustomersThisWeek { get; private set; }
-        public float averageSatisfactionThisWeek { get; private set; } = 0f;
+        public Dictionary<int, int> itemsSoldToday { get; private set; }
+        public int numberOfCustomersToday{ get; private set; }
+        public float averageSatisfactionToday { get; private set; } = 0f;
+        public int profitsToday { get; private set; }
+        public int tipsToday { get; private set; }
         #endregion Restaurant_Stats
-        
+        #region GameSettings
+        public int taxPerCustomer { get; private set; } = 2;
+        public int rent { get; private set; } = 41;
+        #endregion GameSettings
+
         public bool isPeakHour { get; private set; } = false;
         private float customerTimer { get; set; }
-        public bool isOpen { get; private set; } = true;
+        public bool isOpen { get; private set; } = false;
         private int moneyInTippingJar;
         private Customer currentCustomer { get; set; }
         public RestaurantMenu currentRestaurantMenu { get;private set; }
@@ -58,18 +64,19 @@ namespace Fishing.Scripts.Restaurant
         public EventHandler OnCustomerSpawnEvent { get; private set; }
         public EventHandler OnTipGivenEvent { get;  set; }
         public EventHandler OnRestaurantStatChangeEvent { get;set; }
-
+        public EventHandler OnShiftEndEvent { get; set; }
         public RestaurantManager(string name)
         {
-            itemsSoldThisWeek = new Dictionary<int, int>();
+            itemsSoldToday = new Dictionary<int, int>();
             currentRestaurantMenu = new RestaurantMenu(maxItemsPerMenu);
             customerTimer = minTimeBetweenCustumers;
             restaurantName = name;
             DayNightSystem.OnHourPassEvent += OnHourPass;
+            OnShiftEndEvent += OnShiftEnd;
             OnCustomerSpawnEvent+= OnCustomerSpawn;
 
             customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
-            itemsSoldThisWeek.Add(-1, 1);
+            itemsSoldToday.Add(-1, 1);
         }
         public RestaurantManager SetRestaurantName (string name)
         {
@@ -77,23 +84,22 @@ namespace Fishing.Scripts.Restaurant
             OnRestaurantStatChangeEvent?.Invoke(this, EventArgs.Empty);
             return this;
         }
-        public RestaurantManager SetOpeningHours(int hour,int minute)
+        public RestaurantManager SetOpeningHours(int hour)
         {
-            openingHour = hour;
-            openingMinute = minute;
+            if (isOpen) { openingHourTemporary = hour; } else { openingHour = hour; }
             OnRestaurantStatChangeEvent?.Invoke(this, EventArgs.Empty);
             return this;
         }
-        public RestaurantManager SetClosingHours(int hour, int minute)
+        public RestaurantManager SetClosingHours(int hour)
         {
-            closingHour = hour;
-            closingMinute = minute;
+            if (isOpen) { closingHourTemporary = hour; } else { closingHour = hour; }
             OnRestaurantStatChangeEvent?.Invoke(this, EventArgs.Empty);
             return this;
         }
         public void GiveTip(int amount)
         {
             moneyInTippingJar += amount;
+            tipsToday += amount;
             OnTipGivenEvent?.Invoke(this, EventArgs.Empty);
         }
         public void EmptyTippingJar()
@@ -104,9 +110,10 @@ namespace Fishing.Scripts.Restaurant
         public string GetBestSellingStatsAsString()
         {
             string stats = "best selling:";
-            for (int i = 0; i < Math.Clamp(itemsSoldThisWeek.Count,0,3); i++)
+            if(itemsSoldToday.Count == 0) { return stats; }
+            for (int i = 0; i < Math.Clamp(itemsSoldToday.Count,0,3); i++)
             {
-                stats += $"\n {i + 1}. {Game1.GetItem(itemsSoldThisWeek.Keys.ToArray()[i]).name}";
+                stats += $"\n {i + 1}. {Game1.GetItem(itemsSoldToday.Keys.ToArray()[i]).name}";
             }
             return stats;
         }
@@ -125,18 +132,39 @@ namespace Fishing.Scripts.Restaurant
         private void OnCustomerLeave(Object o,CustomerReportEventArgs e)
         {
 
-            if (itemsSoldThisWeek.ContainsKey(-1)) itemsSoldThisWeek.Remove(-1);
-            if (itemsSoldThisWeek.ContainsKey(e.foodOrderedID)) { itemsSoldThisWeek[e.foodOrderedID]++; } else { itemsSoldThisWeek.Add(e.foodOrderedID, 1);}
-            averageSatisfactionThisWeek =numberOfCustomersThisWeek==0?e.satisfaction: (averageSatisfactionThisWeek+e.satisfaction)/2;
-            itemsSoldThisWeek.OrderBy(p => p.Value);
+            if (itemsSoldToday.ContainsKey(-1)) itemsSoldToday.Remove(-1);
+            if (itemsSoldToday.ContainsKey(e.foodOrderedID)) { itemsSoldToday[e.foodOrderedID]++; } else { itemsSoldToday.Add(e.foodOrderedID, 1);}
+            averageSatisfactionToday =numberOfCustomersToday==0?e.satisfaction: (numberOfCustomersToday+e.satisfaction)/2;
+            itemsSoldToday.OrderBy(p => p.Value);
             restaurantState = RestaurantState.NoCustomer;
             currentCustomer = null;
-            numberOfCustomersThisWeek++;
+            numberOfCustomersToday++;
+            if(e.satisfaction != 0) { profitsToday += currentRestaurantMenu.GetMenuItem(e.foodOrderedID).price; }
             OnRestaurantStatChangeEvent?.Invoke(this, e);
         }
         private void GenerateNextCustomerWaitTime()
         {
             customerTimer = (isPeakHour?(1 - peakHourMultiplier):1) * (minTimeBetweenCustumers+( (float)currentCustomerCountPerHour/2)+ReferenceHolder.random.Next(1,4));
+        }
+
+        private void OnShiftEnd(Object o,EventArgs e)
+        {
+            openingHour = openingHourTemporary is null ? openingHour : (int)openingHourTemporary;
+            closingHour = closingHourTemporary is null ? closingHour : (int)closingHourTemporary;
+
+            openingHourTemporary = null;
+            closingHourTemporary = null;
+
+            Game1.player.GiveMoney(-(taxPerCustomer * numberOfCustomersToday));
+            Game1.player.GiveMoney(-rent);
+
+            Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");
+
+            averageSatisfactionToday = 0;
+            itemsSoldToday.Clear();
+            numberOfCustomersToday = 0;
+            tipsToday = 0;
+            profitsToday = 0;
         }
         public void OnHourPass(Object o,DateEventArgs e)
         {
@@ -146,6 +174,8 @@ namespace Fishing.Scripts.Restaurant
 
             if((openingHour < closingHour&&(e.date.hours>= openingHour && e.date.hours<closingHour))||(openingHour>closingHour&&(e.date.hours>=openingHour||e.date.hours<closingHour))) { isOpen = true; }
             else {  isOpen = false; }
+
+            if(e.date.hours == closingHour) { OnShiftEndEvent?.Invoke(this, EventArgs.Empty); }
 
         }
         public void Update(GameTime gameTime)

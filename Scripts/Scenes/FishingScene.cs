@@ -194,10 +194,6 @@ namespace Fishing.Scripts.Scenes
         public override void Update(GameTime gameTime)
         {
             waveScrollX += 11f * (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (InputManager.AreKeysBeingPressedDown(keys: Microsoft.Xna.Framework.Input.Keys.M))
-            {
-                GenerateSeafloor();
-            }
                 fishingResultsScreen.Update(gameTime);
                 uiCanvas.Update(gameTime);
                 hud.Update(gameTime);

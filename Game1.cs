@@ -44,6 +44,7 @@ namespace Fishing
         private RestaurantScene restaurantScene;
         internal static SceneManagement stateManager;
         private PauseScene pauseScene;
+        private ShiftEndScene shiftEndScene;
 
         internal static CameraManager cameraManager;
         internal static Vector2 resolution = new Vector2(128*5, 128*5);
@@ -158,8 +159,9 @@ namespace Fishing
             mainMenuState = new MainMenuState("mainMenuScene");
             restaurantScene = new RestaurantScene("restaurantScene");
             pauseScene = new PauseScene("pauseScene");
+            shiftEndScene = new ShiftEndScene("shiftEndScene");
 
-            stateManager = new SceneManagement(mainMenuState, fishingState, restaurantScene,pauseScene).SetActive(true, devMode?"fishingScene":"mainMenuScene");
+            stateManager = new SceneManagement(mainMenuState, fishingState, restaurantScene,pauseScene,shiftEndScene).SetActive(true, devMode?"fishingScene":"mainMenuScene");
 
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -212,7 +214,7 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = "";
+            debugText = player.restaurantManager.isOpen.ToString();
             base.Update(gameTime);
         }
 
