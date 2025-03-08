@@ -68,7 +68,6 @@ namespace Core.UI.Elements
             inventory.OnInventoryModifyEvent += OnInventoryModified;
             arrows.OnValueChangedEvent += OnPageChanged;
             
-            InputManager.OnKeyboardPressEvent += OnKeyboardPress;
             SetActive(false);
         }
        
@@ -102,14 +101,16 @@ namespace Core.UI.Elements
                     slots.Add(new Button(new Sprite(slotSprite).setPosition(CalculatePositionForLastButton()),onClickSound: "click",isActive:false)
                         .SetButtonIcon(new Sprite(inventory.GetItem(e.ID).sprite), content, new Vector2(2), true)
                         .SetButtonText(e.totalItemAmount.ToString(), Color.White, font)
+                        .ModifyButonTextPosition(new Vector2(5))
                         .SetButtonName(e.ID.ToString())
                         );
                     slots.Last().LoadContent(content);
                     canvas.AddClickableElement(slots.Last());
                     arrows.SetMinAndMaxValues(0, (float)Math.Round((float)((float)itemIDs.Count / (float)slotCountPerPage), MidpointRounding.AwayFromZero));
                     slots.Last().OnButtonClickEvent += OnSlotButtonsClick;
-                    if (isActive) { SetActive(true); }
-                    else { SetActive(false); }
+                    /*if (isActive) { SetActive(true); }
+                    else { SetActive(false); }*/
+                    SetCurrentPageActive();
 
                 }
             }
@@ -136,20 +137,6 @@ namespace Core.UI.Elements
             SetCurrentPageActive();
 
         }
-        private void OnKeyboardPress(Object o, KeyboardInputEventArgs e)
-        {
-            if(e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.Space))
-            {
-                foreach (var item in slots)
-                {
-                    item.AddPosition(new Vector2(-(slotSprite.size.X+ slotSpacing), 0));
-                    if (item.position.X < position.X)
-                    {
-                        item.SetPosition(new Vector2(position.X +(slotCountPerPage-1)*(slotSprite.size.X+slotSpacing),position.Y));
-                    }
-                }
-            }
-        }
         private void OnSlotButtonsClick(Object o,ButtonEventArgs e)
         {
             OnSelectionMadeEvent?.Invoke(this, new ItemSelectionBarEventArgs { ID =Convert.ToInt16(e.buttonRef.name)});
@@ -166,6 +153,7 @@ namespace Core.UI.Elements
         
         private void SetCurrentPageActive()
         {
+
             if (!isActive) { return; }
             for (int i = 0; i < slots.Count; i++)
             {
@@ -189,17 +177,18 @@ namespace Core.UI.Elements
 
         public IActive SetActive(bool active)
         {
-
+            this.isActive = active;
             arrows.SetActive(active);
             if (active)
             {
+
                 SetCurrentPageActive();
             }
             else
             {
                 slots.ForEach(p=>p.SetActive(false));
             }
-            this.isActive = active;
+
             return this;
         }
 

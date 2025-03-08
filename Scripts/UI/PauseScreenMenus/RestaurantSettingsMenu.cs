@@ -22,7 +22,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private ArrowButtons arrowButtons { get; set; }
         private ArrowButtons closingArrows { get; set; }
 
-        private ColorPerPercentage[] satisfactionColorGradient = { new ColorPerPercentage(new Color(116, 156, 86), 1), new ColorPerPercentage(new Color(209, 140, 83), .5f), new ColorPerPercentage(new Color(162, 75, 58), .2f) };
+        private ColorPerPercentage[] satisfactionColorGradient = {  new ColorPerPercentage(new Color(162, 75, 58), .2f), new ColorPerPercentage(new Color(116, 156, 86), 1), new ColorPerPercentage(new Color(209, 140, 83), .5f) };
         public RestaurantSettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -76,11 +76,11 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         {
             restaurantOpeningHoursText.text = $"open from:    {(Game1.player.restaurantManager.openingHourTemporary?? Game1.player.restaurantManager.openingHour).ToString().PadRight(3)}    to:{(Game1.player.restaurantManager.closingHourTemporary?? Game1.player.restaurantManager.closingHour).ToString().PadLeft(6)}";
             bestSellingItemsText.text = Game1.player.restaurantManager.GetBestSellingStatsAsString();
-            customersThisWeekText.text = $"customers this week: {Game1.player.restaurantManager.averageSatisfactionToday}";
+            customersThisWeekText.text = $"customers this week: {Game1.player.restaurantManager.numberOfCustomersToday}";
             averageCustomerSatisfactionText.text = $"average satisfaction: {Game1.player.restaurantManager.averageSatisfactionToday}";
             for (int i = 0; i < satisfactionColorGradient.Length; i++)
             {
-                if (Game1.player.restaurantManager.averageSatisfactionToday >= satisfactionColorGradient[i].percentage)
+                if (Game1.player.restaurantManager.averageSatisfactionToday <= satisfactionColorGradient[i].percentage)
                 {
                     averageCustomerSatisfactionText.color = satisfactionColorGradient [i].color;
                     return;

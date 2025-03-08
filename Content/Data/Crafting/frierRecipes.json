@@ -1,0 +1,15 @@
+{
+  "$type": "Fishing.Scripts.UI.FryingRecipe[], Fishing",
+  "$values": [
+    {
+      "$type": "Fishing.Scripts.UI.FryingRecipe, Fishing",
+      "input": 4,
+      "output": 6
+    },
+	{
+      "$type": "Fishing.Scripts.UI.FryingRecipe, Fishing",
+      "input": 9,
+      "output": 11
+    }
+  ]
+}

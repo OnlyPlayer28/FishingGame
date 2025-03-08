@@ -69,6 +69,7 @@ namespace Core.Debug
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
+            if (!isActive) { return; }
             foreach (var item in lines)
             {
                 item.offset = position;
@@ -77,6 +78,7 @@ namespace Core.Debug
         }
         public void SetOverlayColor(Color color)
         {
+            if (!isActive) { return; }
             if (lines[0].color == color) { return; }
             foreach (var item in lines)
             {
@@ -86,7 +88,7 @@ namespace Core.Debug
         }
 
     }
-    public class DebugShape : IComponent
+    public class DebugShape : IComponent,IActive
     {
         public Vector2 position { get; set; }
         public Vector2 size { get; set; }
@@ -99,6 +101,8 @@ namespace Core.Debug
         public float layer { get; set; } = 0f;
         public Vector2 offset { get; set; }
         public Vector2 origin { get; internal set; }
+        public bool isActive { get; set; } = true;
+
         public DebugShape(Vector2 position, Vector2 size, Color color, float layer = 0f)
         {
             this.position = position;
@@ -114,7 +118,8 @@ namespace Core.Debug
         }
         public virtual void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(texture, position+offset, new Rectangle(0,0,texture.Width,texture.Height), Helper.MultiplyColors(originalColor,color), rotation, origin, size, SpriteEffects.None, layer);
+            if(isActive)
+                spriteBatch.Draw(texture, position+offset, new Rectangle(0,0,texture.Width,texture.Height), Helper.MultiplyColors(originalColor,color), rotation, origin, size, SpriteEffects.None, layer);
         }
 
         public void LoadContent(ContentManager contentManager)
@@ -123,6 +128,12 @@ namespace Core.Debug
 
         public void Update(GameTime gameTime)
         {
+        }
+
+        public IActive SetActive(bool active)
+        {
+            isActive = active;
+            return default;
         }
     }
 }

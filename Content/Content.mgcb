@@ -184,6 +184,9 @@
 #begin Data/Crafting/cuttableFoodCrafting.json
 /copy:Data/Crafting/cuttableFoodCrafting.json
 
+#begin Data/Crafting/frierRecipes.json
+/copy:Data/Crafting/frierRecipes.json
+
 #begin Data/credits.txt
 /copy:Data/credits.txt
 

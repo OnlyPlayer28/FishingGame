@@ -40,7 +40,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 0.0,
-      "tags": "AddableToMenu,DisplayableOnCounter"
+      "tags": "AddableToMenu,DisplayableOnCounter,Friable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -245,7 +245,7 @@
         "posOffset": "0, 0"
       },
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "AddableToMenu,Friable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",

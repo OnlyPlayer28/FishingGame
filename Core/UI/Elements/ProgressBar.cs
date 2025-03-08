@@ -84,7 +84,8 @@ namespace Core.UI.Elements
         }
         public ProgressBar DecreaseValue(float value)
         {
-            this.value -=this.value-value<minValue?0:value;
+            this.value -= value;
+            if (this.value < minValue) { this.value = minValue; }
             return this;
         }
 
@@ -117,6 +118,7 @@ namespace Core.UI.Elements
         public void Update(GameTime gameTime)
         {
             if (!isActive) { return ; }
+
             if(colorGradient != null)
             {
                 for (int i = 0; i < colorGradient.Length; i++)

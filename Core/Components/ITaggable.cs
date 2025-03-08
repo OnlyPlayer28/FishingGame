@@ -14,7 +14,8 @@ namespace Fishing.Core.Components
         None = 0,
         AddableToMenu = 1 << 1,
         DisplayableOnCounter = 1 << 2,
-        Cuttable = 1 << 3
+        Cuttable = 1 << 3,
+        Friable = 1<<4
     }
     public interface ITaggable
     {

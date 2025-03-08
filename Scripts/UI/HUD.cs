@@ -52,7 +52,7 @@ namespace Fishing.Scripts.UI
         public override void Update(GameTime gameTime)
         {
             dateText.text = DayNightSystem.GetCurrentDate().ToString("EUDHR",CultureInfo.InvariantCulture);
-            moneyText.text = Game1.player.money.ToString("D6");
+            moneyText.text = Game1.player.money.ToString("D5");
         }
 
     }

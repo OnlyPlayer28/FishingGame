@@ -134,7 +134,7 @@ namespace Fishing.Scripts.Restaurant
 
             if (itemsSoldToday.ContainsKey(-1)) itemsSoldToday.Remove(-1);
             if (itemsSoldToday.ContainsKey(e.foodOrderedID)) { itemsSoldToday[e.foodOrderedID]++; } else { itemsSoldToday.Add(e.foodOrderedID, 1);}
-            averageSatisfactionToday =numberOfCustomersToday==0?e.satisfaction: (numberOfCustomersToday+e.satisfaction)/2;
+            averageSatisfactionToday =numberOfCustomersToday==0?e.satisfaction: (averageSatisfactionToday+e.satisfaction)/2;
             itemsSoldToday.OrderBy(p => p.Value);
             restaurantState = RestaurantState.NoCustomer;
             currentCustomer = null;

@@ -6,6 +6,7 @@ using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core;
+using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -20,18 +21,23 @@ namespace Fishing.Scripts.Scenes
 {
     internal class RestaurantScene : IScene
     {
-        private Sprite backdrop {  get; set; }   
-        private Sprite window { get; set; }
-        private Sprite windowView { get; set;    }
+        private Sprite backdrop;
+        private Sprite window;
+        private Sprite windowView;
+        private Plant cactus;
+        private Plant tallPlant;
+        private Sprite displayCounterWindow;
         public Canvas uiCanvas { get; private set; }
-        private Button goToOceanButton { get; set; }
-        private Button inventoryButton { get; set; }
-        private Button cuttingBoardButton { get; set; }
-        private Button displayCounterButton { get;  set; }
+        private Button goToOceanButton;
+        private Button inventoryButton;
+        private Button cuttingBoardButton;
+        private Button displayCounterButton;
+        private Button frierButton;
         private Sprite tippingJar { get; set; }
         public InventoryScreen inventoryScreen { get; private set; }
-        public CuttingBoardScreen cuttingBoardScreen {  get;private set; }
+        public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
+        public FrierScreen frierScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
 
         private string[] restaurantTracks { get; set; }
@@ -40,56 +46,67 @@ namespace Fishing.Scripts.Scenes
 
         public HUD hud { get; set; }
 
-        public RestaurantScene(string name, bool isActive = false, bool isDrawing = false) 
+        public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
             uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
-            hud  = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
+            hud = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
             restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
             AudioManager.LoadSongs(Game1.contentManager, "Audio/Songs/", restaurantTracks);
             openableMenus = new List<IMenu>();
             //menus
-            inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas,"inventoryScreen");
-            cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas,"cuttingBoardScreen");
-            displayCounterScreen = new DisplayCounterScreen(new Vector2(19,20), new Vector2(90,50), Layer.UI, uiCanvas, "displayCounterScreen");
+            inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
+            cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
+            displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
+            frierScreen = new FrierScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
             //sprites
-            tippingJar = new Sprite(new Vector2(117+4,76+5), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center);
-            backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant",layer:Layer.Backdrop);
-            windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows",layer:Layer.Backdrop);
-            window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay",layer:Layer.Backdrop-.00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
+            cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
+            tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
+            tippingJar = new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center);
+            backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop);
+            windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop);
+            window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
+            displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             //UI
-            goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer:Layer.Overlay, onClickSound: "click")
-                .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"),Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
-            inventoryButton = new Button(new Sprite(new Vector2(91, 89), new Vector2(30, 34), new Vector2(70, 0), "Art/UI/UI", layer: Layer.Overlay),onClickSound: "fridge_opening_and_closing")
+            goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
+                .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
+            inventoryButton = new Button(new Sprite(new Vector2(91, 89), new Vector2(30, 34), new Vector2(70, 0), "Art/UI/UI", layer: Layer.Overlay), onClickSound: "fridge_opening_and_closing")
                 .SetOnButtonCLickAction(() => { OpenMenu("inventoryScreen"); });
-            cuttingBoardButton = new Button(new Vector2(87, 75), new Vector2(27, 10), layer:Layer.Overlay, onClickSound: "click")
-                .SetButtonSprite(new Sprite(new Vector2(87, 75), new Vector2(27, 10), new Vector2(100, 0), "Art/UI/UI",layer: Layer.Overlay), Game1.contentManager)
+            cuttingBoardButton = new Button(new Vector2(87, 75), new Vector2(27, 10), layer: Layer.Overlay, onClickSound: "click")
+                .SetButtonSprite(new Sprite(new Vector2(87, 75), new Vector2(27, 10), new Vector2(100, 0), "Art/UI/UI", layer: Layer.Overlay), Game1.contentManager)
                 .SetOnButtonCLickAction(() => { OpenMenu("cuttingBoardScreen"); });
-            displayCounterButton = new Button(new Sprite(new Vector2(24, 68), new Rectangle(27, 37, 40, 17), "Art/UI/UI", "", layer: Layer.Overlay),true,"click")
+            displayCounterButton = new Button(new Sprite(new Vector2(24, 68), new Rectangle(27, 37, 40, 17), "Art/UI/UI", "", layer: Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
+            frierButton = new Button(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
+                .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
 
             //uiCanvas.isActive = true;
             uiCanvas.AddClickableElement(goToOceanButton);
             uiCanvas.AddClickableElement(inventoryButton);
             uiCanvas.AddClickableElement(cuttingBoardButton);
             uiCanvas.AddClickableElement(displayCounterButton);
+            uiCanvas.AddClickableElement(frierButton);
 
             uiCanvas.AddUIELement(hud);
-            
+
             components.Add(backdrop);
             components.Add(window);
             components.Add(windowView);
             components.Add(tippingJar);
+            components.Add(cactus);
+            components.Add(tallPlant);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
+            openableMenus.Add(frierScreen);
+            components.Add(displayCounterWindow);
 
             LoadContent(Game1.contentManager);
 
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent += OnHUDEnable;
 
-            InputManager.OnKeyboardPressEvent+= OnKeyboardPress;
+            InputManager.OnKeyboardPressEvent += OnKeyboardPress;
             InputManager.OnMouseClickEvent += OnMouseButtonPress;
             Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
         }
@@ -97,13 +114,14 @@ namespace Fishing.Scripts.Scenes
         {
             inventoryScreen.LoadContent(contentManager);
             cuttingBoardScreen.LoadContent(contentManager);
+            frierScreen.LoadContent(contentManager);
             components.ForEach(p => p.LoadContent(contentManager));
             uiCanvas.LoadContent(contentManager);
         }
         public override IScene SetActive(bool active)
         {
-             uiCanvas.SetActive(active);
-            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)],true,.06f); }
+            uiCanvas.SetActive(active);
+            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], true, .06f); }
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)
@@ -111,7 +129,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.SetDrawing(drawing);
             return base.SetDrawing(drawing);
         }
-        public void OnHUDDisable(Object o, EventArgs e) => hud.SetActive(false);
+        public void OnHUDDisable(Object o, EventArgs e) { hud.SetActive(false); openableMenus.ForEach(p => p.SetActive(false)); }
         public void OnHUDEnable(Object o, EventArgs e) => hud.SetActive(true);
         private bool CanOpenMenu(string menuName)
         {
@@ -134,6 +152,10 @@ namespace Fishing.Scripts.Scenes
             {
                 Game1.player.restaurantManager.EmptyTippingJar();
                 AudioManager.PlayCue("tip");
+            }
+            if (e.mouseButton == MouseButton.Right)
+            {
+                openableMenus.ForEach(p => p.SetActive(false));
             }
         }
         public void GoToOcean()

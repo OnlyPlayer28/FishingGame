@@ -81,7 +81,7 @@ namespace Fishing.Scripts
         private float minuteLength { get; set; }
         private float hourLength { get; set; }
 
-        public float speedMultiplier { get; set; } = 20f;
+        public float speedMultiplier { get; set; } = 5f;
          
         public static EventHandler<DateEventArgs> OnNewDayEvent { get; set; }
         public static EventHandler<DateEventArgs> OnHourPassEvent { get; set; }
