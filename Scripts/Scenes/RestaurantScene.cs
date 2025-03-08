@@ -24,6 +24,7 @@ namespace Fishing.Scripts.Scenes
         private Sprite backdrop;
         private Sprite window;
         private Sprite windowView;
+        private Sprite warningSign;
         private Plant cactus;
         private Plant tallPlant;
         private Sprite displayCounterWindow;
@@ -32,12 +33,12 @@ namespace Fishing.Scripts.Scenes
         private Button inventoryButton;
         private Button cuttingBoardButton;
         private Button displayCounterButton;
-        private Button frierButton;
+        private Button fryerButton;
         private Sprite tippingJar { get; set; }
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
-        public FrierScreen frierScreen { get; private set; }
+        public FryerScreen fryerScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
 
         private string[] restaurantTracks { get; set; }
@@ -58,7 +59,7 @@ namespace Fishing.Scripts.Scenes
             inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
-            frierScreen = new FrierScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
+            fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
             //sprites
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
             tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
@@ -67,6 +68,7 @@ namespace Fishing.Scripts.Scenes
             windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop);
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
+            warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             //UI
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
@@ -77,7 +79,7 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("cuttingBoardScreen"); });
             displayCounterButton = new Button(new Sprite(new Vector2(24, 68), new Rectangle(27, 37, 40, 17), "Art/UI/UI", "", layer: Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
-            frierButton = new Button(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
+            fryerButton = new Button(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
 
             //uiCanvas.isActive = true;
@@ -85,7 +87,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(inventoryButton);
             uiCanvas.AddClickableElement(cuttingBoardButton);
             uiCanvas.AddClickableElement(displayCounterButton);
-            uiCanvas.AddClickableElement(frierButton);
+            uiCanvas.AddClickableElement(fryerButton);
 
             uiCanvas.AddUIELement(hud);
 
@@ -95,10 +97,11 @@ namespace Fishing.Scripts.Scenes
             components.Add(tippingJar);
             components.Add(cactus);
             components.Add(tallPlant);
+            components.Add(warningSign);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
-            openableMenus.Add(frierScreen);
+            openableMenus.Add(fryerScreen);
             components.Add(displayCounterWindow);
 
             LoadContent(Game1.contentManager);
@@ -109,12 +112,15 @@ namespace Fishing.Scripts.Scenes
             InputManager.OnKeyboardPressEvent += OnKeyboardPress;
             InputManager.OnMouseClickEvent += OnMouseButtonPress;
             Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
+            fryerScreen.OnBurningStartEvent += OnBurningStart;
+            fryerScreen.OnFryingEndEvent += OnFryingEnd;
+            fryerScreen.OnFryingStartEvent += OnFryingStart;
         }
         public override void LoadContent(ContentManager contentManager)
         {
             inventoryScreen.LoadContent(contentManager);
             cuttingBoardScreen.LoadContent(contentManager);
-            frierScreen.LoadContent(contentManager);
+            fryerScreen.LoadContent(contentManager);
             components.ForEach(p => p.LoadContent(contentManager));
             uiCanvas.LoadContent(contentManager);
         }
@@ -141,6 +147,21 @@ namespace Fishing.Scripts.Scenes
             {
             }
         }
+        private void OnBurningStart(Object o,EventArgs e)
+        {
+            warningSign.transparency = 1f;
+            warningSign.AddEffect(new Shake(.05f,10,warningSign));
+            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), Game1.contentManager);
+        }
+        private void OnFryingEnd(Object o,EventArgs e)
+        {
+            warningSign.StopAllEffects();
+            warningSign.transparency = 0f;
+        }
+        private void OnFryingStart(Object o,EventArgs e)
+        {
+            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 75), new Rectangle(100, 10, 11, 13), "Art/UI/UI", "frierButton", Layer.Overlay),Game1.contentManager);
+        }
         private void OnTip(Object o,EventArgs e)
         {
             tippingJar.AddEffect(new Scale(1.3f, .15f, tippingJar));
@@ -148,6 +169,7 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
         {
+            if(!isActive) { return; }
             if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(tippingJar.GetCollisionRect()))
             {
                 Game1.player.restaurantManager.EmptyTippingJar();

@@ -29,9 +29,10 @@ namespace Core.Audio
 
         public static float musicVolume = 1f;
 
-
+        public static List<Cue> cuesPlaying;
         static AudioManager()
         {
+            cuesPlaying = new List<Cue>();
             songCollection = new List<Song>();
             audioEngine = new AudioEngine("Content/Audio/fishingSounds.xgs");
             waveBank = new WaveBank(audioEngine,"Content/Audio/Wave Bank.xwb");
@@ -53,16 +54,7 @@ namespace Core.Audio
             audioEngine.Update();
     
 
-            if(isStoringPreviousSong)
-            {
-                
-                timeSinceNewSongStartedPlaying += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                if (timeSinceNewSongStartedPlaying > maxTimeToForgetLastSong)
-                {
-                    timeSinceNewSongStartedPlaying = 0;
-                    isStoringPreviousSong = false;
-                }
-            }
+            
 
         }
         public static void Dispose()
@@ -73,10 +65,17 @@ namespace Core.Audio
         }
         public static void PlayCue(string cueName)
         {
+            foreach (var item in cuesPlaying.ToArray())
+            {
+                if (!item.IsPlaying)
+                {
+                    cuesPlaying.Remove(item);
+                }
+            }
             try
             {
-
-                soundBank.PlayCue(cueName);
+                cuesPlaying.Add( soundBank.GetCue(cueName));
+                cuesPlaying.Last().Play();
             }
             catch (Exception)
             {
@@ -84,6 +83,22 @@ namespace Core.Audio
                 throw;
             }
 
+        }
+        public static void StopAllCues()
+        {
+            cuesPlaying.ForEach(p => p.Stop(AudioStopOptions.Immediate));
+            cuesPlaying.Clear();
+        }
+        public static void StopCue(string cueName)
+        {
+            try
+            {
+                cuesPlaying.Where(p => p.Name == cueName).First().Stop(AudioStopOptions.Immediate);
+            }
+            catch(Exception)
+            {
+
+            }
         }
         /// <summary>
         /// Volume parameter is a modifier that modifies the master volume-> volume=.5f means it's gonna be half the master volume

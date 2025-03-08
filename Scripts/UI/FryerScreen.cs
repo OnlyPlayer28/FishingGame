@@ -11,6 +11,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Content;
 using Core.Debug;
 using Core;
+using Core.Effects;
+using Core.Audio;
 namespace Fishing.Scripts.UI
 {
      struct FryingRecipe
@@ -23,21 +25,31 @@ namespace Fishing.Scripts.UI
         public int input;
         public int output;
     }
-    internal class FrierScreen : IMenu
+    enum FryingStage
+    {
+        None,
+        Frying,
+        Burning
+    }
+    internal class FryerScreen : IMenu
     {
         private ItemSelectionBar inventoryBar;
         private Image backdrop;
         private Image mesh;
         private ProgressBar fryingProgress;
 
-        private float fryingTime = 5f;
-
+        private float fryingTime = 6.5f;
+        private float timeUntilBurned = 4f;
+        private FryingStage fryingStage;
         public bool isFrying { get; private set; }
+
         public EventHandler OnFryingEndEvent { get; set; }
+        public EventHandler OnBurningStartEvent { get; set; }
+        public EventHandler OnFryingStartEvent { get; set; }
 
         private int? currentItemBeingFried=null;
         public FryingRecipe[] recipes;
-        public FrierScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
+        public FryerScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#a8b5b2"), true, layer).SetFillColor(Helper.HexToRgb("#c7cfcc")),isActive=false);
@@ -47,15 +59,17 @@ namespace Fishing.Scripts.UI
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
 
             fryingProgress = new ProgressBar(position+new Vector2((size.X/4)+6,45), new Vector2(34, 7), Helper.HexToRgb("#c09473"), Helper.HexToRgb("#ad7757"), Helper.HexToRgb("#e8c170"), false, layer: layer - .001f);
-            fryingProgress.SetMaxAndMinValues(0, 5);
-            fryingProgress.SetValue(5);
+            fryingProgress.SetMaxAndMinValues(0, fryingTime);
+            fryingProgress.SetValue(fryingTime);
             canvas.AddUIELement(inventoryBar);
             canvas.AddUIELement(mesh);
             canvas.AddUIELement(backdrop);
             canvas.AddUIELement(fryingProgress);
 
-            inventoryBar.OnSelectionMadeEvent += OnFrierTurnedOn;
+            inventoryBar.OnSelectionMadeEvent += OnFryerTurnedOn;
             OnFryingEndEvent += OnFryingEnd;
+            OnBurningStartEvent += OnBurningStart;
+            InputManager.OnMouseClickEvent += OnMouseButtonClicked;
 
         }
         public override void LoadContent(ContentManager contentManager)
@@ -65,20 +79,52 @@ namespace Fishing.Scripts.UI
             inventoryBar.LoadContent(contentManager);
             base.LoadContent(contentManager);
         }
-        public void OnFrierTurnedOn(Object o,ItemSelectionBarEventArgs e)
+
+        private void OnMouseButtonClicked(Object o,MouseInputEventArgs e)
         {
-            if (!isFrying)
+            if (!isActive) { return; }
+            if(e.mouseButton == MouseButton.Left&&InputManager.GetMouseRect().Intersects(mesh.image.GetCollisionRect()))
             {
+                if (fryingStage == FryingStage.Burning)
+                {
+                    mesh.image.StopAllEffects();
+                    Game1.player.inventory.AddItem(Game1.GetItem(recipes.Where(p => p.input == currentItemBeingFried).First().output));
+                    OnFryingEndEvent?.Invoke(this, EventArgs.Empty);
+                }
+            }
+        }
+        public void OnFryerTurnedOn(Object o,ItemSelectionBarEventArgs e)
+        {
+            if (fryingStage ==FryingStage.None)
+            {
+                AudioManager.PlayCue("sizzle");
+                mesh.image.AddEffect(new Shake(.02f,fryingTime, mesh.image));
                 currentItemBeingFried = e.ID;
                 Game1.player.inventory.AddItem(Game1.GetItem((int)currentItemBeingFried), -1);
-                isFrying = true;
+                fryingStage = FryingStage.Frying;
+
+                OnFryingStartEvent?.Invoke(this, EventArgs.Empty);
             }
         }
         private void OnFryingEnd(Object o,EventArgs e)
         {
+            mesh.image.StopAllEffects();
+            AudioManager.StopCue("sizzle");
+            fryingProgress.SetMaxAndMinValues(0, fryingTime);
             fryingProgress.SetValue(fryingTime);
-            isFrying = false;
-            Game1.player.inventory.AddItem(Game1.GetItem(recipes.Where(p => p.input == currentItemBeingFried).First().output));
+            fryingStage = FryingStage.None;
+            fryingProgress.SetFillColor(Helper.HexToRgb("#e8c170"));
+        }
+        private void OnBurningStart(Object o,EventArgs e)
+        {
+            AudioManager.StopCue("sizzle");
+            AudioManager.PlayCue("frying_ended");
+            AudioManager.PlayCue("sizzle");
+            mesh.image.AddEffect(new Shake(.02f, timeUntilBurned, mesh.image));
+            fryingProgress.SetMaxAndMinValues(0, timeUntilBurned);
+            fryingProgress.SetValue(timeUntilBurned);
+            fryingStage = FryingStage.Burning;
+            fryingProgress.SetFillColor(Helper.HexToRgb("#a53030"));
         }
         public override IActive SetActive(bool active)
         {
@@ -98,12 +144,16 @@ namespace Fishing.Scripts.UI
         {
             backdrop.Update(gameTime);
             inventoryBar.Update(gameTime);
-            if (isFrying)
+            if (fryingStage == FryingStage.Frying)
             {
                 fryingProgress.DecreaseValue((float)gameTime.ElapsedGameTime.TotalSeconds);
-                if (fryingProgress.GetValue()<=0) {OnFryingEndEvent?.Invoke(this,EventArgs.Empty); }
+                if (fryingProgress.GetValue()<=0) {OnBurningStartEvent?.Invoke(this,EventArgs.Empty); }
+            }else if(fryingStage == FryingStage.Burning)
+            {
+                fryingProgress.DecreaseValue((float)gameTime.ElapsedGameTime.TotalSeconds);
+                if (fryingProgress.GetValue() <= 0) { OnFryingEndEvent?.Invoke(this, EventArgs.Empty); }
             }
-            base.Update(gameTime);
+                base.Update(gameTime);
         }
     }
 }

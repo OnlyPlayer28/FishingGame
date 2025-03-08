@@ -196,7 +196,7 @@ namespace Core.Components
         }
         public Rectangle GetCollisionRect()
         {
-            return new Rectangle((int)position.X,(int)position.Y,(int)size.X,(int)size.Y);
+            return new Rectangle((int)position.X-(int)origin.X,(int)position.Y-(int)origin.Y,(int)size.X,(int)size.Y);
         }
         public Sprite setPosition(Vector2 position)
         {
@@ -243,6 +243,10 @@ namespace Core.Components
         {
             effectToAdd.OnDestroyEvent += OnEffectDestroy;
             effects.Add(effectToAdd);
+        }
+        public void StopAllEffects()
+        {
+            effects.ToList().ForEach(p => p.OnDestroyEvent?.Invoke(p, EventArgs.Empty));
         }
         private void OnEffectDestroy(Object o,EventArgs e)
         {

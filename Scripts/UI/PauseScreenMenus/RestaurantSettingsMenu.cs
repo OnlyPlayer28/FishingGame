@@ -77,7 +77,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             restaurantOpeningHoursText.text = $"open from:    {(Game1.player.restaurantManager.openingHourTemporary?? Game1.player.restaurantManager.openingHour).ToString().PadRight(3)}    to:{(Game1.player.restaurantManager.closingHourTemporary?? Game1.player.restaurantManager.closingHour).ToString().PadLeft(6)}";
             bestSellingItemsText.text = Game1.player.restaurantManager.GetBestSellingStatsAsString();
             customersThisWeekText.text = $"customers this week: {Game1.player.restaurantManager.numberOfCustomersToday}";
-            averageCustomerSatisfactionText.text = $"average satisfaction: {Game1.player.restaurantManager.averageSatisfactionToday}";
+            averageCustomerSatisfactionText.text = $"average satisfaction: {(int)(Game1.player.restaurantManager.averageSatisfactionToday*100)}";
             for (int i = 0; i < satisfactionColorGradient.Length; i++)
             {
                 if (Game1.player.restaurantManager.averageSatisfactionToday <= satisfactionColorGradient[i].percentage)
