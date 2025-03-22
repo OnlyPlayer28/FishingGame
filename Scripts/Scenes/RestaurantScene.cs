@@ -6,6 +6,7 @@ using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core;
+using Fishing.Core.UI.Elements;
 using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
@@ -28,6 +29,7 @@ namespace Fishing.Scripts.Scenes
         private Plant cactus;
         private Plant tallPlant;
         private Sprite displayCounterWindow;
+        private Sprite[] displayCounterSlots;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
         private Button inventoryButton;
@@ -46,7 +48,7 @@ namespace Fishing.Scripts.Scenes
         private ProgressBar testBar { get; set; }
 
         public HUD hud { get; set; }
-
+        private Toggle testToggle { get; set; }
         public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
@@ -69,6 +71,7 @@ namespace Fishing.Scripts.Scenes
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
+            displayCounterSlots = new Sprite[1];
             //UI
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
@@ -88,7 +91,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(cuttingBoardButton);
             uiCanvas.AddClickableElement(displayCounterButton);
             uiCanvas.AddClickableElement(fryerButton);
-
+            //
             uiCanvas.AddUIELement(hud);
 
             components.Add(backdrop);
@@ -115,6 +118,8 @@ namespace Fishing.Scripts.Scenes
             fryerScreen.OnBurningStartEvent += OnBurningStart;
             fryerScreen.OnFryingEndEvent += OnFryingEnd;
             fryerScreen.OnFryingStartEvent += OnFryingStart;
+            displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
+
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -145,6 +150,22 @@ namespace Fishing.Scripts.Scenes
         {
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
             {
+            }
+        }
+        private void OnDisplayCounterUpdate(Object o,DisplayCounterScreenEventArgs e)
+        {
+            foreach (var item in displayCounterSlots)
+            {
+                components.Remove(item);
+            }
+            displayCounterSlots = e.slots;
+            for (int i = 0; i < displayCounterSlots.Length; i++)
+            {
+                if (displayCounterSlots[i] != null)
+                {
+                    displayCounterSlots[i].LoadContent(Game1.contentManager);
+                    components.Add(displayCounterSlots[i].setPosition(new Vector2(24+5+(12*i),77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6,5)).X).SetLayer(Layer.Overlay-.000001f));
+                }
             }
         }
         private void OnBurningStart(Object o,EventArgs e)
@@ -197,6 +218,7 @@ namespace Fishing.Scripts.Scenes
         public override void Draw(SpriteBatch spriteBatch)
         {
                 components.ForEach(p => p.Draw(spriteBatch));
+
         }
 
         public override void DrawUI(SpriteBatch spriteBatch)

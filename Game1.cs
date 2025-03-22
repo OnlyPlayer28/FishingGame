@@ -214,7 +214,7 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = AudioManager.cuesPlaying.Count.ToString();
+            debugText = "";
             base.Update(gameTime);
         }
 

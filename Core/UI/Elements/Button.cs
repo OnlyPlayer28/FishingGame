@@ -100,6 +100,7 @@ namespace Core.UI.Elements
             if (scaleToFitButton) buttonIcon.scale = Helper.FitSizeIntoBounds(buttonIcon.size, size -( new Vector2(1)+iconOffset)).X;
             return this;
         }
+
         public Button RemoveButtonIcon()
         {
             buttonIcon = null;

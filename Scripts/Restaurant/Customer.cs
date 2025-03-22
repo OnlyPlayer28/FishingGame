@@ -7,6 +7,8 @@ using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.Restaurant.Customers;
+using Fishing.Scripts.Scenes;
+using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -34,11 +36,13 @@ namespace Fishing.Scripts.Restaurant
         public EventHandler<CustomerReportEventArgs> OnCustomerLeaveEvent { get; set; }
         private bool hasReceivedFood { get; set; } = false;
         private bool isHoveringOverCharacter = false;
+        private bool orderedFromDisplayCounter = false;
         private Sprite thoughtBubble;
         private Sprite thoughtBubbleFoodIcon;
         private ProgressBar progressBar;
         private Canvas canvas;
-        public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,ItemSelectionBar displayCounterToChooseFrom,Canvas canvas)
+
+        public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom,Canvas canvas)
         {
             AudioManager.PlayCue("bell");
 
@@ -62,35 +66,34 @@ namespace Fishing.Scripts.Restaurant
 
             OnCustomerLeaveEvent += OnLeave;
         }
-        private void Order(RestaurantMenu menuToChooseFrom, ItemSelectionBar displayCounterToChooseFrom)
+        private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
         {
             if (personality.foodPreferences.Length>0&&!displayCounterToChooseFrom.IsEmpty())
             {
                 foreach (var item in personality.foodPreferences)
                 {
-                    if (displayCounterToChooseFrom.HasItem(item)&&menuToChooseFrom.GetMenuItem(item).price>=(Game1.GetItem(item) as ISellable).price)
+                    if (displayCounterToChooseFrom.CounterContainsItemWithID(item)&&menuToChooseFrom.GetMenuItem(item).price<=(Game1.GetItem(item) as ISellable).price)
                     {
                         foodWanted = new MenuItem(item);
-                        return;
+                        orderedFromDisplayCounter = true;
+                        break;
                     }
                 }
             }
-            if (personality.foodPreferences.Length > 0)
+            else if (personality.foodPreferences.Length > 0)
             {
                 foreach (var item in personality.foodPreferences)
                 {
                     if (menuToChooseFrom.HasMenuItem(item))
                     {
                         foodWanted = menuToChooseFrom.GetMenuItem(item);
-                        return;
+                        break;
                     }
                 }
             }
-            foodWanted =new MenuItem(menuToChooseFrom.GetRandomMenuItem());
             thoughtBubbleFoodIcon = new Sprite(Game1.GetItem(foodWanted.ID).sprite).setPosition(thoughtBubble.position + new Vector2(2)).SetTransparency(0);
-            //thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
+            thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
             thoughtBubbleFoodIcon.LoadContent(Game1.contentManager);
-            System.Diagnostics.Debug.WriteLine("->Ordered food: " + Game1.GetItem(menuToChooseFrom.GetRandomMenuItem().ID).name + " price: " + foodWanted.price);
         }
         public void Draw(SpriteBatch spriteBatch)
         {
@@ -113,8 +116,8 @@ namespace Fishing.Scripts.Restaurant
 
             if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(customerSprite.GetCollision()))
             {
-
-                if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
+                if (orderedFromDisplayCounter) { ReceiveOrderedFood();  }
+                else if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
                 else { }
             }
 
@@ -134,7 +137,21 @@ namespace Fishing.Scripts.Restaurant
         }
         private void ReceiveOrderedFood()
         {
-            Game1.player.inventory.AddItem(Game1.GetItem(foodWanted.ID),-1);
+            if (!orderedFromDisplayCounter)
+            {
+                Game1.player.inventory.AddItem(Game1.GetItem(foodWanted.ID), -1);
+            }
+            else
+            {
+                try
+                {
+                    ((RestaurantScene)Game1.stateManager.GetGameState("restaurantScene")).displayCounterScreen.RemoveItemWithID(foodWanted.ID);
+                }
+                catch
+                {
+                    return;
+                }
+            }
             hasReceivedFood = true;
             Pay();
             OnCustomerLeaveEvent?.Invoke(this, new CustomerReportEventArgs() { satisfaction = CalculateSatisfaction(),foodOrderedID = foodWanted.ID});
@@ -158,7 +175,13 @@ namespace Fishing.Scripts.Restaurant
         {
             bool wasHoveringOverCharacter = isHoveringOverCharacter;
             thoughtBubble.Update(gameTime);
-            thoughtBubbleFoodIcon.Update(gameTime);
+            try
+            {
+                thoughtBubbleFoodIcon.Update(gameTime);
+            }catch(Exception e)
+            {
+
+            }
             waitTime -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             progressBar.SetValue(waitTime);
             if(waitTime < 0&&!hasReceivedFood)

@@ -2,6 +2,7 @@
 using Core.UI.Elements;
 using Fishing.Scripts.Restaurant.Customers;
 using Fishing.Scripts.Scenes;
+using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json;
@@ -121,7 +122,7 @@ namespace Fishing.Scripts.Restaurant
         {
             GenerateNextCustomerWaitTime();
             if (currentRestaurantMenu.IsEmpty()) { return; }
-            ItemSelectionBar displayCounter = ((RestaurantScene)Game1.stateManager.currentScene).displayCounterScreen.inventoryBar;
+            DisplayCounterScreen displayCounter = ((RestaurantScene)Game1.stateManager.currentScene).displayCounterScreen;
 
             if(currentCustomerCountPerHour>=(isPeakHour?maxCostumersPerHour*(1+peakHourMultiplier):maxCostumersPerHour)) { return; }
             currentCustomerCountPerHour++;

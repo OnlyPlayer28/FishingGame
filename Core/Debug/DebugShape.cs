@@ -133,7 +133,7 @@ namespace Core.Debug
         public IActive SetActive(bool active)
         {
             isActive = active;
-            return default;
+            return this;
         }
     }
 }

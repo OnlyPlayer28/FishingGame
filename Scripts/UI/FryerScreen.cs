@@ -54,7 +54,8 @@ namespace Fishing.Scripts.UI
         {
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#a8b5b2"), true, layer).SetFillColor(Helper.HexToRgb("#c7cfcc")),isActive=false);
             backdrop.SetActive(false);
-            mesh = new Image(new Sprite(position + new Vector2((size.X/4),10), new Rectangle(28, 54, 57, 30), "Art/UI/UI", layer: layer - .00001f),true,false);
+            mesh = new Image(new Sprite(position + new Vector2((size.X/4),10)+new Vector2(28,15), new Rectangle(28, 54, 57, 30), "Art/UI/UI", layer: layer - .00001f),true,false);
+            mesh.image.SetOrigin(Origin.Center);
             inventoryBar = new ItemSelectionBar(position + new Vector2(11, size.Y-25), "bar", layer - .001f, 5, 2, Tags.Friable, Game1.player.inventory,
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
 
@@ -90,6 +91,7 @@ namespace Fishing.Scripts.UI
                     mesh.image.StopAllEffects();
                     Game1.player.inventory.AddItem(Game1.GetItem(recipes.Where(p => p.input == currentItemBeingFried).First().output));
                     OnFryingEndEvent?.Invoke(this, EventArgs.Empty);
+                    mesh.image.AddEffect( new Scale(1.15f, .095f, mesh.image));
                 }
             }
         }

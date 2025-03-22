@@ -8,7 +8,7 @@
       "maxTipAmount": 10,
       "foodPreferences": {
         "$type": "System.Int32[], System.Private.CoreLib",
-        "$values": []
+        "$values": [1]
       },
       "maxWaitTimeBeforeLeave": 35,
       "chanceToSpawn": 0.8

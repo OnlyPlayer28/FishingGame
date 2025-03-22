@@ -111,11 +111,14 @@ namespace Core.UI.Elements
                     /*if (isActive) { SetActive(true); }
                     else { SetActive(false); }*/
                     SetCurrentPageActive();
-
                 }
             }
-
         }
+        /// <summary>
+        /// Returns the count of objects that can be selected.
+        /// </summary>
+        /// <returns></returns>
+        public int GetItemCount() => itemIDs.Count;
         private Vector2 CalculatePositionForLastButton()
         {
             Vector2 position = new Vector2();
@@ -145,7 +148,11 @@ namespace Core.UI.Elements
         {
             SetCurrentPageActive();
         }
-        public bool HasItem(int ID) => itemIDs.Contains(ID);
+        /*public bool HasItem(int ID) => itemIDs.Contains(ID);*/
+        public bool HasItem(int ID)
+        {
+            return itemIDs.Contains(ID);
+        }
         public bool HasAnyOfItems(int[] IDs)=>itemIDs.Any(p=>IDs.Contains(p));
         public Button GetSlot(string name)=>slots.FirstOrDefault(p=>p.name==name);  
 

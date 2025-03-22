@@ -15,12 +15,17 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.UI
 {
+    public class DisplayCounterScreenEventArgs : EventArgs
+    {
+        public Sprite[] slots;
+    }
     public class DisplayCounterScreen : IMenu
     {
         private Image backdrop;
         private Button[] itemSlots;
         private int slotSpacing = 7;
         internal ItemSelectionBar inventoryBar{ get; private set; }
+        public EventHandler<DisplayCounterScreenEventArgs> OnDisplayCounterUpdateEvent;
         public DisplayCounterScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -49,9 +54,36 @@ namespace Fishing.Scripts.UI
                 itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().RemoveButtonIcon();
                 itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().name = "";
                 AudioManager.PlayCue("error");
+
+                OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots=GetSlotIconsAsSprites() });
             }
         }
+        public bool CounterContainsItemWithID(int ID) => itemSlots.Any(p => p.name == ID.ToString());
+        public bool IsEmpty() => itemSlots.All(p => p.name == default);
+        public void RemoveItemWithID(int ID)
+        {
+            itemSlots.Where(p => p.name == ID.ToString()).FirstOrDefault().RemoveButtonIcon();
+            itemSlots.Where(p => p.name == ID.ToString()).FirstOrDefault().name = default;
 
+            OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots = GetSlotIconsAsSprites() });
+        }
+
+        private Sprite[] GetSlotIconsAsSprites()
+        {
+            Sprite[] sprites = new Sprite[itemSlots.Length];
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                if (itemSlots[i].buttonIcon != null)
+                {
+                        sprites[i] = new Sprite(itemSlots[i].buttonIcon);
+                }
+                else
+                {
+                    sprites[i] = null;
+                }
+            }
+            return sprites;
+        }
         public void OnInventoryBarSelection(Object o,ItemSelectionBarEventArgs e)
         {
             for (int i = 0; i < itemSlots.Length; i++)
@@ -61,9 +93,11 @@ namespace Fishing.Scripts.UI
                     itemSlots[i].name = e.ID.ToString();
                     itemSlots[i].SetButtonIcon(Game1.GetItem(e.ID).sprite,Game1.contentManager,Vector2.One,true);
                     Game1.player.inventory.AddItem(Game1.GetItem(e.ID), -1);
+
                     break;
                 }
             }
+            OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots = GetSlotIconsAsSprites() });
         }
 
         public override IActive SetActive(bool active)

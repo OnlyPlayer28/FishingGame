@@ -76,7 +76,16 @@ namespace Fishing.Scripts.Restaurant
             System.Diagnostics.Debug.WriteLine(textToReturn);
         }
         public bool HasMenuItem(int ID)=>menuItems.Any(p=>p.ID == ID);
-        public MenuItem GetMenuItem(int ID)=>menuItems.FirstOrDefault(p=>p.ID == ID);
+        public MenuItem GetMenuItem(int ID) 
+        { 
+            try
+            {
+                return menuItems.Where(p => p.ID == ID).First();
+            }catch(Exception e)
+            {
+                return new MenuItem(-1, -1);
+            }
+        }
         public bool IsEmpty() => menuItems.Count() == 0;
         public MenuItem GetRandomMenuItem(int maxPrice = -1)
         {

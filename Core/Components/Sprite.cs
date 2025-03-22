@@ -97,7 +97,7 @@ namespace Core.Components
         }
         public Sprite(Sprite sprite)
         {
-            name = sprite.name;
+            this.name = sprite.name;
             this.position = sprite.position;
             this.size = sprite.size;
             this.texturePath = sprite.texturePath;
@@ -146,6 +146,11 @@ namespace Core.Components
         public Sprite SetTransparency(float transparency)
         {
             this.transparency = transparency;
+            return this;
+        }
+        public Sprite SetLayer(float layer)
+        {
+            this.layer = layer;
             return this;
         }
         public bool HasEffectsPlaying()=>effects.Count > 0;

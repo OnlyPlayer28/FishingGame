@@ -27,7 +27,7 @@ namespace Fishing.Scripts
         public Player()
         {
             inventory = new Inventory();
-            restaurantManager = new RestaurantManager("default restaurant").SetOpeningHours(6).SetClosingHours(8);
+            restaurantManager = new RestaurantManager("default restaurant").SetOpeningHours(6).SetClosingHours(21);
         }
 
         public float CalculateCurrentFishCatchTime(Vector2 minAndMax)
