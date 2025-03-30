@@ -59,7 +59,7 @@ namespace Fishing.Scripts.UI
             }
         }
         public bool CounterContainsItemWithID(int ID) => itemSlots.Any(p => p.name == ID.ToString());
-        public bool IsEmpty() => itemSlots.All(p => p.name == default);
+        public bool IsEmpty() => itemSlots.All(p => p.name == "");
         public void RemoveItemWithID(int ID)
         {
             itemSlots.Where(p => p.name == ID.ToString()).FirstOrDefault().RemoveButtonIcon();

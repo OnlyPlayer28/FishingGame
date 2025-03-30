@@ -27,6 +27,8 @@ using Fishing.Core.Components;
 using System.Reflection.Emit;
 using Fishing.Scripts.Restaurant.Customers;
 using Core.UI;
+using Fishing.Core.Localization;
+using Core.Localization;
 
 
 namespace Fishing
@@ -78,6 +80,8 @@ namespace Fishing
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
+
+        internal static LanguageFile currentLanguage; 
 
 
         /// <summary>
@@ -231,13 +235,13 @@ namespace Fishing
         {
             GraphicsDevice.Clear(/*ClearOptions.Target,*/ Color.CornflowerBlue/*, 1, 0*/);
             //========== World rendering ==========
-            _spriteBatch.Begin(SpriteSortMode.BackToFront, samplerState: SamplerState.PointWrap,transformMatrix: CameraManager.GetCurrentMatrix(),depthStencilState:depthStencilState/*, blendState: BlendState.AlphaBlend*/);
+            _spriteBatch.Begin(SpriteSortMode.BackToFront, samplerState: SamplerState.PointWrap,transformMatrix: CameraManager.GetCurrentMatrix(),depthStencilState:depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.Draw(_spriteBatch);
             player.Draw(_spriteBatch);
             LineTool.Draw(_spriteBatch);
             _spriteBatch.End();
             //========== On canvas UI rendering ==========
-            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointClamp, depthStencilState: depthStencilState/*, blendState: BlendState.AlphaBlend*/);
+            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointClamp, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.DrawUI(_spriteBatch);
             _spriteBatch.End();
             //========== Text rendering ==========

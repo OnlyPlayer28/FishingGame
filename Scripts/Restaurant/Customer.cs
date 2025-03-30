@@ -42,15 +42,17 @@ namespace Fishing.Scripts.Restaurant
         private ProgressBar progressBar;
         private Canvas canvas;
 
+        private float satisfactionMultiplier = 1f;
+
         public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom,Canvas canvas)
         {
+            foodWanted = new MenuItem();
             AudioManager.PlayCue("bell");
 
             customerSprite = new Rect(customerSpawnPosition, new Vector2(28, 29), Color.Red, true, Layer.Entity);
             thoughtBubble = new Sprite(customerSpawnPosition+new Vector2(customerSprite.size.X,-customerSprite.size.Y), new Rectangle(0, 54, 20, 25), "Art/UI/UI", layer: Layer.EntityOverlay).SetTransparency(0);
             this.personality = personality;
 
-            Order(menuToChooseFrom,displayCounterToChooseFrom);
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
             InputManager.OnMouseClickEvent += OnMouseClick;
@@ -65,6 +67,9 @@ namespace Fishing.Scripts.Restaurant
             this.canvas.AddUIELement(progressBar);
 
             OnCustomerLeaveEvent += OnLeave;
+
+            Order(menuToChooseFrom, displayCounterToChooseFrom);
+
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
         {
@@ -82,6 +87,7 @@ namespace Fishing.Scripts.Restaurant
             }
             else if (personality.foodPreferences.Length > 0)
             {
+
                 foreach (var item in personality.foodPreferences)
                 {
                     if (menuToChooseFrom.HasMenuItem(item))
@@ -90,6 +96,17 @@ namespace Fishing.Scripts.Restaurant
                         break;
                     }
                 }
+                if(foodWanted.ID == -1)
+                {
+                    
+                    foodWanted = menuToChooseFrom.GetRandomMenuItem();
+                    satisfactionMultiplier = .85f;
+                }
+            }
+            else
+            {
+                foodWanted = menuToChooseFrom.GetRandomMenuItem();
+                satisfactionMultiplier = .85f;
             }
             thoughtBubbleFoodIcon = new Sprite(Game1.GetItem(foodWanted.ID).sprite).setPosition(thoughtBubble.position + new Vector2(2)).SetTransparency(0);
             thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
@@ -158,7 +175,7 @@ namespace Fishing.Scripts.Restaurant
 
 
         }
-        private float CalculateSatisfaction() => waitTime / personality.maxWaitTimeBeforeLeave;
+        private float CalculateSatisfaction() => (waitTime / personality.maxWaitTimeBeforeLeave)*satisfactionMultiplier;
         private void OnLeave(Object o,CustomerReportEventArgs e)
         {
             canvas.RemoveElement(progressBar);

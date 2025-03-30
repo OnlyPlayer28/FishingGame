@@ -11,16 +11,20 @@ namespace Fishing.Scripts.Restaurant
     public struct MenuItem
     {
         public int ID { get; set; }
-        public int price { get; set; } = -1;
+        public int price { get; set; }
 
         public override string ToString() => $"{Game1.GetItem(ID).name}: {price}";
-
+        public MenuItem()
+        {
+            ID = -1;
+            price = -1;
+        }
         public MenuItem(int ID, int price)
         {
             this.ID = ID ;
             this.price = price ;
         }
-        public MenuItem(int ID)
+        public MenuItem(int ID=-1)
         {
             this.ID = ID;
             this.price = this.ID >=0?((ISellable)Game1.GetItem(this.ID)).price:0;
