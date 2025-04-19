@@ -1,8 +1,10 @@
 ﻿using Core;
+using Core.SceneManagement;
 using Core.UI.Elements;
 using Fishing.Scripts.Restaurant.Customers;
 using Fishing.Scripts.Scenes;
 using Fishing.Scripts.UI;
+using Fishing.Scripts.UI.PauseScreenMenus;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json;
@@ -18,7 +20,8 @@ namespace Fishing.Scripts.Restaurant
     public enum RestaurantState
     {
         NoCustomer,
-        CustomerWaiting
+        CustomerWaiting,
+        PermanentlyClosed,
     }
     public class RestaurantManager
     {
@@ -55,6 +58,7 @@ namespace Fishing.Scripts.Restaurant
         public bool isPeakHour { get; private set; } = false;
         private float customerTimer { get; set; }
         public bool isOpen { get; private set; } = false;
+        private bool isInResScene = false;
         private int moneyInTippingJar;
         private Customer currentCustomer { get; set; }
         public RestaurantMenu currentRestaurantMenu { get;private set; }
@@ -78,7 +82,22 @@ namespace Fishing.Scripts.Restaurant
 
             customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
             itemsSoldToday.Add(-1, 1);
+            Game1.stateManager.OnSceneChangedEvent += OnGameSceneChanged;
+            restaurantState = RestaurantState.PermanentlyClosed;
         }
+        public void OnRestaurantOpenToggle(Object o,EventArgs e)
+        {
+            if((o as Toggle).GetValue())
+            {
+                restaurantState = RestaurantState.NoCustomer;
+            }
+            else
+            {
+                restaurantState = RestaurantState.PermanentlyClosed;
+
+            }
+        }
+        private void OnGameSceneChanged(Object o,SceneEventArgs e) => isInResScene = e.currentScene is RestaurantScene ? true : false;
         public RestaurantManager SetRestaurantName (string name)
         {
             this.restaurantName = name;
@@ -181,9 +200,9 @@ namespace Fishing.Scripts.Restaurant
         }
         public void Update(GameTime gameTime)
         {
-            if (Game1.stateManager.currentScene.GetType()== typeof(RestaurantScene)&&isOpen) 
+            if (restaurantState!=RestaurantState.PermanentlyClosed&&isOpen) 
             {
-                if (restaurantState == RestaurantState.NoCustomer)
+                if (isInResScene&&restaurantState == RestaurantState.NoCustomer)
                 {
                     customerTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
                     if (customerTimer <= 0)

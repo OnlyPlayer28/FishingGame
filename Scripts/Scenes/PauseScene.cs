@@ -37,8 +37,9 @@ namespace Fishing.Scripts.Scenes
         private Button upgradesButton;
         private Line buttonsDevider { get; set; }
 
-        private IMenu[] pages { get; set; } = new IMenu[5];
+        public IMenu[] pages { get; private set; } = new IMenu[5];
         private int currentPage = 0;
+
         public PauseScene(string name, bool isActive = false, bool isDrawing = false) 
             : base(name, isActive, isDrawing)
         {

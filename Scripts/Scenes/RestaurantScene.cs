@@ -6,7 +6,6 @@ using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core;
-using Fishing.Core.UI.Elements;
 using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;

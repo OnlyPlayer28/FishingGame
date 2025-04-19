@@ -11,6 +11,11 @@ using Core.SceneManagement;
 
 namespace Core.SceneManagement
 {
+    internal class SceneEventArgs : EventArgs
+    {
+        public IScene currentScene;
+    }
+    
     internal class SceneManagement : IComponent
     {
         public string? lastActiveScene { get; private set; } = "";
@@ -19,6 +24,7 @@ namespace Core.SceneManagement
         public IScene currentScene { get; private set; }
         public bool isAnyScenePaused { get; private set; }
 
+        public EventHandler<SceneEventArgs> OnSceneChangedEvent;
         public SceneManagement(params IScene[] gameStates)
         {
             this.gameStates = gameStates.ToList();
@@ -29,11 +35,19 @@ namespace Core.SceneManagement
 
             gameStates.ForEach(p => p.LoadContent(contentManager));
         }
+        public void AddScenes(params IScene[] gameStates)
+        {
+            foreach (var item in gameStates)
+            {
+                this.gameStates.Add(item);
+            }
+        }
         public SceneManagement SetActive(bool active, string sceneToSet)
         {
             gameStates.ForEach(p => p.SetActive(false));
             gameStates.First(p => p.name == sceneToSet).SetActive(active);
             currentScene = gameStates.First(p => p.isActive);
+            OnSceneChangedEvent?.Invoke(this, new SceneEventArgs { currentScene = currentScene });
             return this;
         }
         /// <summary>
@@ -59,6 +73,7 @@ namespace Core.SceneManagement
                 isAnyScenePaused = false;
                 lastActiveScene= null;
             }
+            OnSceneChangedEvent?.Invoke(this, new SceneEventArgs { currentScene = currentScene });
             return this;
         }
         public IScene GetGameState(string name)

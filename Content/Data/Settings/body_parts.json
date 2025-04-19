@@ -1,0 +1,18 @@
+{
+  "$type": "Fishing.Scripts.Restaurant.Customers.BodyPart[], Fishing",
+  "$values": [
+    {
+      "$type": "Fishing.Scripts.Restaurant.Customers.BodyPart, Fishing",
+      "texturePath": "Art/",
+      "spriteRect": {
+        "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      },
+      "bodyPart": "Head",
+      "name": "head_1"
+    }
+  ]
+}

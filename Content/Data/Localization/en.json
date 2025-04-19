@@ -1,0 +1,11 @@
+{
+  "$type": "Core.Localization.LanguageFile, Fishing",
+  "language": "English",
+  "language_en": "English",
+  "language_abr": "en",
+  "translations": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.Int32, System.Private.CoreLib],[System.String, System.Private.CoreLib]], System.Private.CoreLib",
+    "1": "test",
+    "2": "hhh"
+  }
+}

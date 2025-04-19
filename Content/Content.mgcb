@@ -196,6 +196,12 @@
 #begin Data/Food/fish.json
 /copy:Data/Food/fish.json
 
+#begin Data/Localization/en.json
+/copy:Data/Localization/en.json
+
+#begin Data/Settings/body_parts.json
+/copy:Data/Settings/body_parts.json
+
 #begin Data/Settings/controls.json
 /copy:Data/Settings/controls.json
 

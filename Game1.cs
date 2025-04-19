@@ -27,7 +27,6 @@ using Fishing.Core.Components;
 using System.Reflection.Emit;
 using Fishing.Scripts.Restaurant.Customers;
 using Core.UI;
-using Fishing.Core.Localization;
 using Core.Localization;
 
 
@@ -81,8 +80,7 @@ namespace Fishing
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
 
-        internal static LanguageFile currentLanguage; 
-
+        internal static LanguageFile currentLanguage;
 
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -92,8 +90,20 @@ namespace Fishing
         {
             return ID == -1?new IAddableToInventory(-1,default,new Sprite(),0,Tags.None):(IAddableToInventory)itemRegistry.Where(p=>p.ID == ID).FirstOrDefault().Clone();
         }
+        public static string GetLocalizedText(int ID,bool isInvItem=false,params string[] arguments)
+        {
+            if(currentLanguage is null) { return ""; }
+            string text = currentLanguage.GetText(isInvItem?-ID:ID);
+            return String.Format(text, arguments);
+        }
+        public static void LoadLanguage(string lang_abr)
+        {
+            currentLanguage = null;
+            currentLanguage = FileWriter.ReadJson<LanguageFile>(contentManager.RootDirectory + "/Data/Localization/" + lang_abr + ".json");
+        }
         public Game1()
         {
+
             itemRegistry = new List<IAddableToInventory>();
 
             _graphics = new GraphicsDeviceManager(this);
@@ -155,18 +165,18 @@ namespace Fishing
             Font_HUD = Content.Load<SpriteFont>("Fonts/Tuna_HUD");
 
             testEffect = Content.Load<SoundEffect>("Audio/error");
-
+            stateManager = new SceneManagement();
             player = new Player();
 
             LineTool.Initialize(GraphicsDevice);
+
+            pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
             mainMenuState = new MainMenuState("mainMenuScene");
             restaurantScene = new RestaurantScene("restaurantScene");
-            pauseScene = new PauseScene("pauseScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
-
-            stateManager = new SceneManagement(mainMenuState, fishingState, restaurantScene,pauseScene,shiftEndScene).SetActive(true, devMode?"fishingScene":"mainMenuScene");
-
+            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
+            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene");
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -185,7 +195,9 @@ namespace Fishing
 
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
-            
+
+           
+
         }
 
         public void OnInput(Object o,KeyboardInputEventArgs e)

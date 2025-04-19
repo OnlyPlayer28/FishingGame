@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Core.Debug;
 
 namespace Fishing.Scripts.UI.PauseScreenMenus
 {
@@ -18,35 +19,53 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private Text bestSellingItemsText { get; set; }
         private Text customersThisWeekText { get; set; }
         private Text averageCustomerSatisfactionText { get; set; }
+        private Text openRestaurantToggleText;
+        private Toggle openRestaurantToggle;
+        private Image arrowsDisableScreen;
 
+        public EventHandler OnrestarantOpenToggleEvent { get; set; }
         private ArrowButtons arrowButtons { get; set; }
         private ArrowButtons closingArrows { get; set; }
 
         private ColorPerPercentage[] satisfactionColorGradient = {  new ColorPerPercentage(new Color(162, 75, 58), .2f), new ColorPerPercentage(new Color(116, 156, 86), 1), new ColorPerPercentage(new Color(209, 140, 83), .5f) };
+
+        static RestaurantSettingsMenu()
+        {
+
+        }
         public RestaurantSettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
             satisfactionColorGradient.OrderBy(p => p.percentage).ToArray();
-            restaurantOpeningHoursText = new Text(position + new Vector2(1, 1), "openingHours",Color.Wheat, Game1.Font_24, layer:layer);
-            bestSellingItemsText = new Text(position + new Vector2(1) + new Vector2(0, 10), "", Color.Wheat, Game1.Font_24, layer: layer);
-            customersThisWeekText = new Text(position+new Vector2(1)+new Vector2(0,40),"",Color.Wheat,Game1.Font_24, layer:layer);  
-            averageCustomerSatisfactionText = new Text(position+new Vector2(1)+new Vector2(0,45),"",Color.Wheat,Game1.Font_24,layer:layer);
+            restaurantOpeningHoursText = new Text(position + new Vector2(1, 1)+new Vector2(0,10), "openingHours",Color.Wheat, Game1.Font_24, layer:layer);
+            bestSellingItemsText = new Text(position + Vector2.One + new Vector2(0, 20), "", Color.Wheat, Game1.Font_24, layer: layer);
+            customersThisWeekText = new Text(position+Vector2.One +new Vector2(0,50),"",Color.Wheat,Game1.Font_24, layer:layer);  
+            averageCustomerSatisfactionText = new Text(position+Vector2.One+new Vector2(0,55),"",Color.Wheat,Game1.Font_24,layer:layer);
+            openRestaurantToggleText = new Text(position + Vector2.One, "serving customers", Color.Wheat, Game1.Font_24, layer: layer);
+            openRestaurantToggle = new Toggle(position+Vector2.One+new Vector2(50,2), new Vector2(5), layer: layer, new Color(160,111,81), new Color(84,36,36), Helper.HexToRgb("#da863e"), canvas).SetValue(false);
+            arrowsDisableScreen = new Image(new Rect(position + new Vector2(1, 11), new Vector2(100, 9), Helper.HexToRgb("#6e3b34"), true, layer - .001f));
 
             canvas.AddTextElement(restaurantOpeningHoursText);
             canvas.AddTextElement(bestSellingItemsText);
             canvas.AddTextElement(customersThisWeekText);
             canvas.AddTextElement(averageCustomerSatisfactionText);
+            canvas.AddTextElement(openRestaurantToggleText);
 
-            arrowButtons = new ArrowButtons(position + new Vector2(27, 2), 12, new Sprite(Vector2.Zero,new Rectangle(7,37,4,7),"Art/UI/UI","",layer), true,canvas, "click","openingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.openingHour).SetMinAndMaxValues(0,23);
-            closingArrows = new ArrowButtons(position + new Vector2(56, 2), 12, new Sprite(Vector2.Zero, new Rectangle(7, 37, 4, 7), "Art/UI/UI", "", layer), true, canvas, "click", "closingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.closingHour).SetMinAndMaxValues(0, 23);
+            arrowButtons = new ArrowButtons(position + new Vector2(27, 12), 12, new Sprite(Vector2.Zero,new Rectangle(7,37,4,7),"Art/UI/UI","",layer), true,canvas, "click","openingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.openingHour).SetMinAndMaxValues(0,23);
+            closingArrows = new ArrowButtons(position + new Vector2(56, 12), 12, new Sprite(Vector2.Zero, new Rectangle(7, 37, 4, 7), "Art/UI/UI", "", layer), true, canvas, "click", "closingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.closingHour).SetMinAndMaxValues(0, 23);
             canvas.AddUIELement(arrowButtons);
             canvas.AddUIELement(closingArrows);
+            canvas.AddUIELement(openRestaurantToggle);
+            canvas.AddUIELement(arrowsDisableScreen);
 
             arrowButtons.OnValueChangedEvent += OnOpeningHoursChanged;
             closingArrows.OnValueChangedEvent += OnOpeningHoursChanged;
 
             Game1.player.restaurantManager.OnRestaurantStatChangeEvent += OnRestaurantStatsUpdate;
+            openRestaurantToggle.OnToggleClickedEvent += OnRestaurantOpenToggle;
             OnRestaurantStatsUpdate(this, EventArgs.Empty);
+
+            OnrestarantOpenToggleEvent += Game1.player.restaurantManager.OnRestaurantOpenToggle;
         }
         public override IActive SetActive(bool active)
         {
@@ -54,13 +73,21 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             bestSellingItemsText.SetActive(active);
             customersThisWeekText.SetActive(active);
             averageCustomerSatisfactionText.SetActive(active);
+            openRestaurantToggle.SetActive(active);
             arrowButtons.SetActive(active);
             closingArrows.SetActive(active);
+            openRestaurantToggleText.SetActive(active);
+            arrowsDisableScreen.SetActive(active?!openRestaurantToggle.isToggled:false);
             return base.SetActive(active);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
             base.Draw(spriteBatch);
+        }
+        private void OnRestaurantOpenToggle(Object o,ToggleEventArgs e)
+        {
+            arrowsDisableScreen.SetActive(!e.isToggled);
+            OnrestarantOpenToggleEvent?.Invoke(openRestaurantToggle, EventArgs.Empty);
         }
         private void OnOpeningHoursChanged(object o, ArrowButtonsEventArgs e)
         {

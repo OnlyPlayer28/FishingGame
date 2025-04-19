@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Fishing.Core.UI.Elements
+namespace Core.UI.Elements
 {
     public class ToggleEventArgs : EventArgs
     {
@@ -59,6 +59,7 @@ namespace Fishing.Core.UI.Elements
             button.OnButtonClickEvent += OnButtonCLicked;
 
             canvas.AddClickableElement(button);
+
         }
 
         public void Draw(SpriteBatch spriteBatch)
@@ -96,7 +97,7 @@ namespace Fishing.Core.UI.Elements
         public  IActive SetActive(bool active)
         {
             button.SetActive(active);
-            toggleIcon.SetActive(active);
+            toggleIcon.SetActive(active?isToggled:false);
             isActive = active;
             return this;
         }
