@@ -18,7 +18,9 @@ namespace Core.SceneManagement
     
     internal class SceneManagement : IComponent
     {
+#nullable enable
         public string? lastActiveScene { get; private set; } = "";
+#nullable disable
         public List<IScene> gameStates { get; private set; }
 
         public IScene currentScene { get; private set; }

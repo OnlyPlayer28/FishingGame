@@ -28,6 +28,8 @@ using System.Reflection.Emit;
 using Fishing.Scripts.Restaurant.Customers;
 using Core.UI;
 using Core.Localization;
+using MonoSound;
+using Fishing.Scripts.Restaurant;
 
 
 namespace Fishing
@@ -49,8 +51,6 @@ namespace Fishing
 
         internal static CameraManager cameraManager;
         internal static Vector2 resolution = new Vector2(128*5, 128*5);
-
-        //static SpriteFont spriteFont;
 
         public static float FPS { get; private set; }
 
@@ -82,6 +82,9 @@ namespace Fishing
 
         internal static LanguageFile currentLanguage;
 
+        internal static List<BodyPart> bodyParts { get; private set; }
+        internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
+
         /// <summary>
         /// Returns a new instance of an inventory item.
         /// </summary>
@@ -103,7 +106,7 @@ namespace Fishing
         }
         public Game1()
         {
-
+            FileWriter.SetAllowedTypesToDeserialize("Fishing","Core");
             itemRegistry = new List<IAddableToInventory>();
 
             _graphics = new GraphicsDeviceManager(this);
@@ -153,11 +156,12 @@ namespace Fishing
         protected override void OnExiting(object sender, EventArgs args)
         {
             AudioManager.Dispose();
+            MonoSoundLibrary.DeInit();
             base.OnExiting(sender, args);
         }
         protected override void LoadContent()
         {
-            AudioManager.LoadSongs(Content, "Audio/Songs/", "ocean_waves");
+            MonoSoundLibrary.Init(this);
 
             Font_36 = Content.Load<SpriteFont>("Fonts/Tuna");
             Font_24 = Content.Load<SpriteFont>("Fonts/Tuna_24");
@@ -196,7 +200,8 @@ namespace Fishing
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
 
-           
+            bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
+            faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
 
         }
 
@@ -227,6 +232,7 @@ namespace Fishing
                 player.inventory.AddItem(GetItem(1), -1);
 
             }
+
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);

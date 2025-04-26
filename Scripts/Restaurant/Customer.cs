@@ -12,6 +12,8 @@ using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +22,33 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Restaurant
 {
+    public struct EmotionSpriteContainer
+    {
+        [JsonConverter(typeof(StringEnumConverter))]
+        public Emotion emotionType { get; private set; }
+        [JsonRequired]
+        private Rectangle bounds;
+
+        private Sprite sprite;
+
+        private string path="Art/UI/bodyParts";
+
+        [JsonConstructor]
+        public EmotionSpriteContainer(Emotion emotionType,Rectangle bounds)
+        {
+            this.bounds = bounds;
+            this.emotionType = emotionType;
+            sprite = new Sprite(Vector2.Zero, this.bounds, path);
+        }
+        public Sprite GetSprite() => new Sprite(sprite);
+    }
+    public enum Emotion
+    {
+        Normal,
+        Content,
+        Annoyed,
+        Angry
+    }
     public class CustomerReportEventArgs : EventArgs
     {
         public float satisfaction;
@@ -29,7 +58,6 @@ namespace Fishing.Scripts.Restaurant
     {
         public float waitTime { get; set; }
         private MenuItem foodWanted { get; set; }
-        private Rect customerSprite;
 
         private CustomerPersonality personality;
 
@@ -39,26 +67,42 @@ namespace Fishing.Scripts.Restaurant
         private bool orderedFromDisplayCounter = false;
         private Sprite thoughtBubble;
         private Sprite thoughtBubbleFoodIcon;
+        private Rectangle hitBox;
         private ProgressBar progressBar;
         private Canvas canvas;
 
         private float satisfactionMultiplier = 1f;
+
+        #region Appearance
+        private Sprite head;
+        private Sprite torso;
+        private Sprite hair;
+        private Sprite expression;
+        #endregion Appearance
 
         public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom,Canvas canvas)
         {
             foodWanted = new MenuItem();
             AudioManager.PlayCue("bell");
 
-            customerSprite = new Rect(customerSpawnPosition, new Vector2(28, 29), Color.Red, true, Layer.Entity);
-            thoughtBubble = new Sprite(customerSpawnPosition+new Vector2(customerSprite.size.X,-customerSprite.size.Y), new Rectangle(0, 54, 20, 25), "Art/UI/UI", layer: Layer.EntityOverlay).SetTransparency(0);
+            thoughtBubble = new Sprite(customerSpawnPosition+new Vector2(30,-40), new Rectangle(0, 54, 20, 25), "Art/UI/UI", layer: Layer.EntityOverlay).SetTransparency(0);
             this.personality = personality;
 
+            torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Entity);
+            hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Entity); 
+            head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Entity);
+            torso.setPosition(torso.position + customerSpawnPosition);
+            head.setPosition(head.position+customerSpawnPosition + new Vector2(torso.size.X / 5, (-head.size.Y)+1));
+            hair.setPosition(hair.position+head.getPosition());
+            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Entity-.00001f);
+
+            hitBox = Helper.GetRectFromVector2(new Vector2(torso.getPosition().X,head.getPosition().Y),new Vector2(torso.size.X, (torso.getPosition().Y + torso.size.Y)- head.getPosition().Y));
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
             InputManager.OnMouseClickEvent += OnMouseClick;
 
             LoadContent(Game1.contentManager);
-            progressBar = new ProgressBar(customerSpawnPosition + new Vector2(0, -7), new Vector2(20, 6), new Color(185,137,102), new Color(110,59,52), new Color(116,156,86), true, layer: Layer.EntityOverlay)
+            progressBar = new ProgressBar(customerSpawnPosition + new Vector2(0, -30), new Vector2(20, 6), new Color(185,137,102), new Color(110,59,52), new Color(116,156,86), true, layer: Layer.EntityOverlay)
                 .SetMaxAndMinValues(0, waitTime)
                 .SetColorGradient(new ColorPerPercentage(new Color(116, 156, 86),1),new ColorPerPercentage(new Color(209, 140, 83),.5f),new ColorPerPercentage(new Color(162,75,58),.2f))
                 ;
@@ -69,6 +113,16 @@ namespace Fishing.Scripts.Restaurant
             OnCustomerLeaveEvent += OnLeave;
 
             Order(menuToChooseFrom, displayCounterToChooseFrom);
+
+        }
+        private Sprite GetRandomBodyPartSprite(Part bodyPart)
+        {
+            var bodyPartsFound = Game1.bodyParts.FindAll(p => p.bodyPart == bodyPart).ToArray();
+            BodyPart bodyPartFound = bodyPartsFound[ReferenceHolder.random.Next(0, bodyPartsFound.Length)];
+            return new Sprite(bodyPartFound.GetSprite()).SetColor(bodyPartFound.GetColor());
+        }
+        private void SetEmotion()
+        {
 
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
@@ -114,7 +168,10 @@ namespace Fishing.Scripts.Restaurant
         }
         public void Draw(SpriteBatch spriteBatch)
         {
-            customerSprite.Draw(spriteBatch);
+            torso.Draw(spriteBatch);
+            head.Draw(spriteBatch);
+            hair.Draw(spriteBatch);
+            expression.Draw(spriteBatch);
             if (isHoveringOverCharacter||thoughtBubble.HasEffectsPlaying())
             {
                 thoughtBubble.Draw(spriteBatch);
@@ -125,13 +182,17 @@ namespace Fishing.Scripts.Restaurant
         public void LoadContent(ContentManager contentManager)
         {
             thoughtBubble.LoadContent(contentManager);
+            hair.LoadContent(contentManager);
+            torso.LoadContent(contentManager);
+            head.LoadContent(contentManager);
+            expression.LoadContent(contentManager);
         }
         private void OnMouseClick(Object o,MouseInputEventArgs e)
         {
             //if (e.inputState != GameInputState.Gameplay) { return; }
             if(this == null) return;
 
-            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(customerSprite.GetCollision()))
+            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(hitBox))
             {
                 if (orderedFromDisplayCounter) { ReceiveOrderedFood();  }
                 else if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
@@ -181,7 +242,6 @@ namespace Fishing.Scripts.Restaurant
             canvas.RemoveElement(progressBar);
             InputManager.OnMouseClickEvent -= OnMouseClick;
         }
-        private void NotEnoughItemsToSell() { }
         private void Pay()
         {
             Game1.player.GiveMoney(foodWanted.price);
@@ -207,7 +267,7 @@ namespace Fishing.Scripts.Restaurant
             }
             
 
-            if (InputManager.GetMouseRect().Intersects(customerSprite.GetCollision()))
+            if (InputManager.GetMouseRect().Intersects(hitBox))
             {
                 isHoveringOverCharacter = true;
             }else
@@ -220,6 +280,7 @@ namespace Fishing.Scripts.Restaurant
             {
                 OnHoverOver();
             }
+            
         }
     }
 }

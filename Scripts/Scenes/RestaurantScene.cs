@@ -54,7 +54,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
             hud = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
             restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
-            AudioManager.LoadSongs(Game1.contentManager, "Audio/Songs/", restaurantTracks);
+            //AudioManager.LoadSongs(Game1.contentManager, "Audio/Songs/", restaurantTracks);
             openableMenus = new List<IMenu>();
             //menus
             inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
@@ -131,7 +131,7 @@ namespace Fishing.Scripts.Scenes
         public override IScene SetActive(bool active)
         {
             uiCanvas.SetActive(active);
-            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], true, .06f); }
+            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], true); }
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)

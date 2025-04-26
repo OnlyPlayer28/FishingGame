@@ -1,49 +1,40 @@
 {
-  "$type": "Fishing.Scripts.Restaurant.Customers.CustomerPersonality[], Fishing",
   "$values": [
     {
-      "$type": "Fishing.Scripts.Restaurant.Customers.CustomerPersonality, Fishing",
       "personalityName": "Regular",
       "minTipAmount": 0,
       "maxTipAmount": 10,
       "foodPreferences": {
-        "$type": "System.Int32[], System.Private.CoreLib",
         "$values": [1]
       },
       "maxWaitTimeBeforeLeave": 35,
       "chanceToSpawn": 0.8
     },
     {
-      "$type": "Fishing.Scripts.Restaurant.Customers.CustomerPersonality, Fishing",
       "personalityName": "Homeless",
       "minTipAmount": 0,
       "maxTipAmount": 0,
       "foodPreferences": {
-        "$type": "System.Int32[], System.Private.CoreLib",
         "$values": []
       },
       "maxWaitTimeBeforeLeave": -1,
       "chanceToSpawn": 0.01
     },    
 	{
-      "$type": "Fishing.Scripts.Restaurant.Customers.CustomerPersonality, Fishing",
       "personalityName": "Rich",
       "minTipAmount": 5,
       "maxTipAmount": 25,
       "foodPreferences": {
-        "$type": "System.Int32[], System.Private.CoreLib",
         "$values": []
       },
       "maxWaitTimeBeforeLeave": 45,
       "chanceToSpawn": 0.05
     },    
 	{
-      "$type": "Fishing.Scripts.Restaurant.Customers.CustomerPersonality, Fishing",
       "personalityName": "BusinessWorker",
       "minTipAmount": 2,
       "maxTipAmount": 30,
       "foodPreferences": {
-        "$type": "System.Int32[], System.Private.CoreLib",
         "$values": []
       },
       "maxWaitTimeBeforeLeave": 25,

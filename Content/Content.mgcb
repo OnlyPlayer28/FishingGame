@@ -121,6 +121,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Props/enviroment.png
 
+#begin Art/UI/bodyParts.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/UI/bodyParts.png
+
 #begin Art/UI/UI.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -204,6 +216,9 @@
 
 #begin Data/Settings/controls.json
 /copy:Data/Settings/controls.json
+
+#begin Data/Settings/face_expressions.json
+/copy:Data/Settings/face_expressions.json
 
 #begin Data/Settings/personalities.json
 /copy:Data/Settings/personalities.json

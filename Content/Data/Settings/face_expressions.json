@@ -1,0 +1,29 @@
+[
+  {
+    "bounds": {
+      "X": 0,
+      "Y": 35,
+      "Width": 15,
+      "Height": 16
+    },
+    "emotionType": "Normal"
+  },
+  {
+    "bounds": {
+      "X": 32,
+      "Y": 35,
+      "Width": 15,
+      "Height": 16
+    },
+    "emotionType": "Content"
+  },
+  {
+    "bounds": {
+      "X": 16,
+      "Y": 35,
+      "Width": 15,
+      "Height": 16
+    },
+    "emotionType": "Annoyed"
+  }
+]

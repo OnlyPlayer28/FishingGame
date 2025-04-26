@@ -7,6 +7,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
+using MonoSound;
+using MonoSound.Streaming;
 
 namespace Core.Audio
 {
@@ -17,45 +19,33 @@ namespace Core.Audio
         private static SoundBank soundBank;
         private static WaveBank musicBank;
 
-
-        private static List<Song> songCollection;
-        private static  Song testSong;
-
-        private static string lastSongName;
-        private static float timeSinceNewSongStartedPlaying;
-        private static bool isStoringPreviousSong;
-        private static float maxTimeToForgetLastSong = 15;
-        private static TimeSpan lastSongEndTime;
+#nullable enable
+        public static StreamPackage? currentMusicStream;
+        public static string oldMusicPath;
+        public static double musicSecondsPlayed;
+      
+#nullable disable
 
         public static float musicVolume = 1f;
 
         public static List<Cue> cuesPlaying;
+        private const string defaultAudioPath = "Content/Audio";
+
+        private static int musicStreamingCount;
+        private const int musicStreamingLimit = 5;
         static AudioManager()
         {
             cuesPlaying = new List<Cue>();
-            songCollection = new List<Song>();
             audioEngine = new AudioEngine("Content/Audio/fishingSounds.xgs");
             waveBank = new WaveBank(audioEngine,"Content/Audio/Wave Bank.xwb");
             soundBank = new SoundBank(audioEngine, "Content/Audio/Sound Bank.xsb");
             musicBank = new WaveBank(audioEngine, "Content/Audio/Music Bank.xwb", 0, 50);
-          
         }
 
-        public static void LoadSongs(ContentManager contentManager,string path,params string[] songNames)
-        {
-            for (int i = 0; i < songNames.Length; i++)
-            {
-                songCollection.Add(contentManager.Load<Song>(path + songNames[i]));
-            }
 
-        }
         public static void Update(GameTime gameTime)
         {
             audioEngine.Update();
-    
-
-            
-
         }
         public static void Dispose()
         {
@@ -100,21 +90,58 @@ namespace Core.Audio
 
             }
         }
+
+        private static void DisposeMusic()
+        {
+
+        }
         /// <summary>
-        /// Volume parameter is a modifier that modifies the master volume-> volume=.5f means it's gonna be half the master volume
+        /// 
         /// </summary>
         /// <param name="songName"></param>
         /// <param name="looping"></param>
         /// <param name="volume"></param>
-        /// 
-        
-        public static void PlaySong(string songName,bool looping = false,float volume = 1f)
+        public static void PlaySong(string songName,bool looping = false)
         {
+            System.Diagnostics.Debug.WriteLine("song: " + songName);
+            string path = defaultAudioPath + "/Songs/" + songName + ".ogg";
+            bool resumePlaying = false;
+            if(path == oldMusicPath)
+            {
+                musicSecondsPlayed = currentMusicStream?.SecondsRead??0;
+                currentMusicStream?.SetStreamPosition(musicSecondsPlayed);
+                resumePlaying = true;
+            }
             
-            MediaPlayer.Volume = musicVolume * volume;
-          
-            MediaPlayer.IsRepeating = looping;
-           MediaPlayer.Play( songCollection.Where(p => p.Name == songName).First());
+            oldMusicPath = path;
+            StreamPackage newStream = StreamLoader.GetStreamedSound(path, looping);
+
+            System.Diagnostics.Debug.WriteLine("is null music stream: " + (currentMusicStream is null).ToString());
+            System.Diagnostics.Debug.WriteLine("is null new stream: " + (newStream is null).ToString());
+            System.Diagnostics.Debug.WriteLine("--------------------------------");
+            if (newStream is null) { return; }
+                currentMusicStream?.Stop();
+                currentMusicStream?.Dispose();
+            currentMusicStream = newStream;
+
+            try
+            {
+                
+                if (!resumePlaying)
+                {
+                    currentMusicStream?.Play();
+                }
+                else
+                {
+                    currentMusicStream?.SetStreamPosition(musicSecondsPlayed);
+                    currentMusicStream?.Play();
+                }
+
+            }catch(NullReferenceException e)
+            {
+
+            }
+                
         }
     }
 }

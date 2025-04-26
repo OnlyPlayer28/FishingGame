@@ -41,7 +41,7 @@ namespace Fishing.Scripts.Restaurant
         private int currentCustomerCountPerHour { get; set; }
         private int totalCustumersPerDay { get; set; }
         private float minTimeBetweenCustumers { get; set; } = 9;
-        private Vector2 customerSpawnPosition = new Vector2(50, 45);
+        private Vector2 customerSpawnPosition = new Vector2(50, 58);
         #endregion Customer_Settings
         #region Restaurant_Stats
         public Dictionary<int, int> itemsSoldToday { get; private set; }
