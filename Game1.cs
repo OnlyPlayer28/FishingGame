@@ -93,10 +93,10 @@ namespace Fishing
         {
             return ID == -1?new IAddableToInventory(-1,default,new Sprite(),0,Tags.None):(IAddableToInventory)itemRegistry.Where(p=>p.ID == ID).FirstOrDefault().Clone();
         }
-        public static string GetLocalizedText(int ID,bool isInvItem=false,params string[] arguments)
+        public static string GetLocalizedText(string ID,params string[] arguments)
         {
             if(currentLanguage is null) { return ""; }
-            string text = currentLanguage.GetText(isInvItem?-ID:ID);
+            string text = currentLanguage.GetText(ID);
             return String.Format(text, arguments);
         }
         public static void LoadLanguage(string lang_abr)
@@ -121,6 +121,7 @@ namespace Fishing
             contentManager = new ContentManager(Content.ServiceProvider, Content.RootDirectory);
             CameraManager.AddCamera(new Camera(Vector2.Zero, 5, new Vector2(1600, 900), "mainCamera"));
             CameraManager.SetCurrentCamera("mainCamera");
+            LoadLanguage("en");
 
             itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(Content.RootDirectory + "/Data/Food/fish.json"));
             itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(contentManager.RootDirectory + "/Data/Food/consumables.json"));
@@ -188,15 +189,10 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            player.inventory.AddItem(GetItem(1), 1);
-            player.inventory.AddItem(GetItem(5), 5);
-            player.inventory.AddItem(GetItem(6), 5);
-            player.inventory.AddItem(GetItem(7), 5);
-            player.inventory.AddItem(GetItem(8), 5);
-            player.inventory.AddItem(GetItem(9), 5);
-            player.inventory.AddItem(GetItem(10), 5);
-            player.inventory.AddItem(GetItem(11), 5);
-
+            for (int i = 0; i < 5; i++)
+            {
+                player.inventory.AddItem(GetItem(i), 10);
+            }
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
 

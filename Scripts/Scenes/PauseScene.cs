@@ -71,6 +71,7 @@ namespace Fishing.Scripts.Scenes
             menuButton.OnButtonClickEvent += OnButtonClick;
             settingsButton.OnButtonClickEvent += OnButtonClick;
             exitButton.OnButtonClickEvent += OnButtonClick;
+            upgradesButton.OnButtonClickEvent += OnButtonClick;
 
             pages[0] = new RestaurantSettingsMenu(new Vector2(10,24),new Vector2(109),Layer.UI-.0001f,canvas);
             pages[1] = new RestaurantMenuSettings(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
@@ -107,7 +108,7 @@ namespace Fishing.Scripts.Scenes
                 if(i == currentPage) { pages[i].SetActive(true); }
                 else {  pages[i].SetActive(false); }
             }
-            currentPageText.text = $"-={e.buttonRef.name}=-";
+            currentPageText.text = $"-={Game1.GetLocalizedText(e.buttonRef.name)}=-";
         }
         public void OnMouseClick(Object o,MouseInputEventArgs e)
         {

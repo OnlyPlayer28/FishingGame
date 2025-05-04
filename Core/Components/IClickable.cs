@@ -15,6 +15,7 @@ namespace Core.Components
     {
         public  abstract Vector2 position { get; set; }
         public abstract Vector2 size { get; set; }
+        public abstract Vector2 origin { get; set; }
 
         public  abstract bool isActive { get; set; }
         public  abstract float layer { get; set; }

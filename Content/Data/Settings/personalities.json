@@ -38,7 +38,7 @@
         "$values": []
       },
       "maxWaitTimeBeforeLeave": 25,
-      "chanceToSpawn": 0.03
+      "chanceToSpawn": 0.07
     },
   ]
 }

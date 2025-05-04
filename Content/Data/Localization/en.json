@@ -3,7 +3,22 @@
   "language_en": "English",
   "language_abr": "en",
   "translations": {
-    "1": "test",
-    "2": "hhh"
+    "Restaurant": "Restaurant",
+    "Menu": "Menu",
+	"Settings": "Settings",
+    "Upgrades": "Upgrades",
+    "Exit": "Exit",
+    "Restaurant_option_1": "serving customers",
+    "Restaurant_option_1_1": "open from",
+    "Restaurant_option_2": "best selling:",
+    "Restaurant_option_3": "customers today: {0}",
+    "Restaurant_option_4": "average satisfaction: {0}",
+	"Marketing": "Marketing",
+	"MarketingDescription": "Increases the customer flow",
+	"Accountant": "Accountant",
+	"AccountantDescription": "Enables you to be taxed less",
+	"Menu_option_1": "choose an item",
+	"FishingRod": "Fishing rod",
+	"FishingRodDescription": "Allows you to catch fish more easily"
   }
 }

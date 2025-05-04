@@ -25,11 +25,12 @@ namespace Fishing.Scripts.UI
         public Action openItemSelectionAction { get;  set; }
         public EventHandler OnSelectionScreenOpened { get; set; }
 
-        private string[] defaultText = new string[] { "choose an item", "" };
+        private string[] defaultText;
         private float price;
         public MenuItemContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+            defaultText =new string[] { Game1.GetLocalizedText("Menu_option_1"), "" };
             outline = new Image(new Rect(position,size,(Helper.HexToRgb("#bb8c6e")),layer:layer),true,false);
             dishNameButton = new Button(position + Vector2.One, new Vector2(40,10),layer,"modifyItemButton",false,"click").SetSimpleSprite(new Color(0, 0, 0, 25), Color.Transparent).SetButtonText(defaultText[0],Color.Wheat,Game1.Font_24);
             deleteItemButton = new Button(position + new Vector2(size.X-5,1), new Vector2(4, 5), layer, "deleteItemButton", false, "error").SetSimpleSprite(Helper.HexToRgb("#68232b"), Helper.HexToRgb("#80323b")).SetButtonText("x", Helper.HexToRgb("#edeff7"), Game1.Font_24).ModifyButonTextPosition(new Vector2(-1,-3));

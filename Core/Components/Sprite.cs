@@ -56,6 +56,7 @@ namespace Core.Components
         public List<Animation> animations { get;private set; } = new List<Animation> ();
         private List<IEffect> effects { get;  set; } = new List<IEffect> ();
         public Vector2 posOffset { get; set ; }
+        public bool isActive { get; set; } = true;
 
         public Sprite(Vector2 position, Vector2 size, Vector2 tilemapPosition, string texturePath, string name = "", float layer = 0f)
         {
@@ -143,6 +144,7 @@ namespace Core.Components
             this.color = color;
             return this;
         }
+
         public Sprite SetTransparency(float transparency)
         {
             this.transparency = transparency;
@@ -259,6 +261,7 @@ namespace Core.Components
         }
         public void Draw(SpriteBatch spriteBatch)
         {
+            if (!isActive) { return; }
             try
             {
                 if(animations.Any(p=>p.state == AnimationState.Playing))
@@ -277,6 +280,7 @@ namespace Core.Components
 
         public void Update(GameTime gameTime)
         {
+            if (!isActive) { return; }
             foreach (var item in animations)
             {
                 if(item.state == AnimationState.Playing)
@@ -294,6 +298,11 @@ namespace Core.Components
         public object Clone()
         {
             return new Sprite(this);
+        }
+
+        public IActive SetActive(bool active)
+        {
+            return this;
         }
     }
 }

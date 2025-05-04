@@ -35,7 +35,7 @@ namespace Fishing.Scripts.Scenes
         private Button cuttingBoardButton;
         private Button displayCounterButton;
         private Button fryerButton;
-        private Sprite tippingJar { get; set; }
+        private Sprite tippingJar;
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }

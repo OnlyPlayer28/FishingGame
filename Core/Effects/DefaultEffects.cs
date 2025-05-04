@@ -17,8 +17,8 @@ namespace Core.Effects
         private float fadeIncrement = 0f;
 
         private float originalTransparency;
-        public Fade(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true) 
-            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState)
+        public Fade(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool,IActive> setActiveDelegate = null) 
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             fadeIncrement = 1/length;
             originalTransparency = base.itemAffectedByEffectRef.transparency;
@@ -42,8 +42,8 @@ namespace Core.Effects
         private float fadeIncrement = 0f;
 
         private float originalTransparency;
-        public FadeIn(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true)
-            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState)
+        public FadeIn(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             fadeIncrement = 1 / length;
             originalTransparency = base.itemAffectedByEffectRef.transparency;
@@ -62,15 +62,14 @@ namespace Core.Effects
 
         }
     }
-
     public class Shake : IEffect
     {
         private Random random = new Random();
         private float intensity;
 
     
-        public Shake(float intensity,float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false,bool goBackToOriginalState= true) 
-            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState)
+        public Shake(float intensity,float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false,bool goBackToOriginalState= true, Func<bool, IActive> setActiveDelegate = null) 
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             this.intensity = intensity;
         }
@@ -87,15 +86,13 @@ namespace Core.Effects
             itemAffectedByEffectRef.posOffset = new Vector2(random.Next(-100,100)/10,random.Next(-100,100)/10)*intensity;
         }
     }
-
-    
     public class Scale:IEffect
     {
         private float maxScale;
         private float increment;
         private bool reachedPeak = false;
-        public Scale(float maxScale, float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true)
-            :base(length,itemAffectableByEffectRef,startDelay,isLooping,goBackToOriginalState)
+        public Scale(float maxScale, float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+            :base(length,itemAffectableByEffectRef,startDelay,isLooping,goBackToOriginalState,setActiveDelegate)
         {
             this.maxScale = maxScale;
             increment = (maxScale-base.itemAffectedByEffectRef.scale) / (base.length / 2);

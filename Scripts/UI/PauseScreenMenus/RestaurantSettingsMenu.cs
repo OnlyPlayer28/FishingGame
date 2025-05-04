@@ -41,7 +41,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             bestSellingItemsText = new Text(position + Vector2.One + new Vector2(0, 20), "", Color.Wheat, Game1.Font_24, layer: layer);
             customersThisWeekText = new Text(position+Vector2.One +new Vector2(0,50),"",Color.Wheat,Game1.Font_24, layer:layer);  
             averageCustomerSatisfactionText = new Text(position+Vector2.One+new Vector2(0,55),"",Color.Wheat,Game1.Font_24,layer:layer);
-            openRestaurantToggleText = new Text(position + Vector2.One, "serving customers", Color.Wheat, Game1.Font_24, layer: layer);
+            openRestaurantToggleText = new Text(position + Vector2.One, Game1.GetLocalizedText("Restaurant_option_1"), Color.Wheat, Game1.Font_24, layer: layer);
             openRestaurantToggle = new Toggle(position+Vector2.One+new Vector2(50,2), new Vector2(5), layer: layer, new Color(160,111,81), new Color(84,36,36), Helper.HexToRgb("#da863e"), canvas).SetValue(false);
             arrowsDisableScreen = new Image(new Rect(position + new Vector2(1, 11), new Vector2(100, 9), Helper.HexToRgb("#6e3b34"), true, layer - .001f));
 
@@ -103,8 +103,8 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         {
             restaurantOpeningHoursText.text = $"open from:    {(Game1.player.restaurantManager.openingHourTemporary?? Game1.player.restaurantManager.openingHour).ToString().PadRight(3)}    to:{(Game1.player.restaurantManager.closingHourTemporary?? Game1.player.restaurantManager.closingHour).ToString().PadLeft(6)}";
             bestSellingItemsText.text = Game1.player.restaurantManager.GetBestSellingStatsAsString();
-            customersThisWeekText.text = $"customers this week: {Game1.player.restaurantManager.numberOfCustomersToday}";
-            averageCustomerSatisfactionText.text = $"average satisfaction: {(int)(Game1.player.restaurantManager.averageSatisfactionToday*100)}";
+            customersThisWeekText.text = Game1.GetLocalizedText("Restaurant_option_3",Game1.player.restaurantManager.numberOfCustomersToday.ToString());
+            averageCustomerSatisfactionText.text = Game1.GetLocalizedText("Restaurant_option_4", ((int)(Game1.player.restaurantManager.averageSatisfactionToday * 100)).ToString());
             for (int i = 0; i < satisfactionColorGradient.Length; i++)
             {
                 if (Game1.player.restaurantManager.averageSatisfactionToday <= satisfactionColorGradient[i].percentage)

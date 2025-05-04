@@ -28,6 +28,7 @@ namespace Core.UI.Elements
         public override Vector2 size { get ; set ; }
         public override bool isActive { get ; set; }
         public override float layer { get; set; }
+        public override Vector2 origin { get; set; }
         public InputField(Vector2 position, Vector2 size,float layer, Canvas canvas, bool isActive,SpriteFont font)
             : base(position, size, isActive)
         {

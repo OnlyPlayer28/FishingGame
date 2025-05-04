@@ -48,7 +48,7 @@ namespace Core.UI
             if(isDrawing) { return; }
             foreach (var item in clickableUI)
             {
-                if (item.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position,item.size)))
+                if (item.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position-item.origin,item.size)))
                 {
                     if(elements.Any(
                         p=>p.isActive

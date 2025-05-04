@@ -20,19 +20,19 @@ namespace Fishing.Scripts.Restaurant.Customers
         Hair,
         Accessory
     }
-    internal struct BodyPart
+    internal  struct BodyPart
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public Part bodyPart { get; private set; }
+        public  Part bodyPart { get ; private set; }
         public string name { get; private set; }
         [JsonRequired]
-        private string texturePath;
+        private  string texturePath;
         [JsonRequired]
-        private Rectangle spriteRect;
+        private  Rectangle spriteRect;
         [JsonRequired]
-        private Color[] colorVariations;
+        private  Color[] colorVariations;
         [JsonRequired]
-        private Vector2 origin;
+        private  Vector2 origin;
 
         [JsonConstructor]
         public BodyPart(Part bodyPart,string name,Rectangle spriteRect,string texturePath, Color[] colorVariations,Vector2 origin)

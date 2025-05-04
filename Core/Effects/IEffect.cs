@@ -21,17 +21,19 @@ namespace Core.Effects
         internal float timer = 0;
         internal float? delayTimer = 0f;
         internal bool isLooping = false;
+        internal Func< bool, IActive>? setActiveDelegate = null;
 
         internal IAffectableByEffects itemAffectedByEffectRef {  get; set; }
         internal IAffectableByEffects originalItemState { get; private set; }
         internal bool goBackToOriginalState { get;private set; }
 
-        public IEffect(float length,IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0f,bool isLooping= false,bool goBackToOriginalState=true) 
+        public IEffect(float length,IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0f,bool isLooping= false,bool goBackToOriginalState=true,Func<bool,IActive> setActiveDelegate = null) 
         {
             this.goBackToOriginalState = goBackToOriginalState;
             this.length = length;
             this.startDelay = startDelay;
             this.isLooping = isLooping;
+            this.setActiveDelegate = setActiveDelegate;
             delayTimer = this.startDelay;
             this.itemAffectedByEffectRef = itemAffectableByEffectRef;
             OnDestroyEvent+= this.OnDestroy;
@@ -43,6 +45,7 @@ namespace Core.Effects
         }
         internal virtual void OnDestroy(Object o,EventArgs e)
         {
+            if (setActiveDelegate != null) { setActiveDelegate?.Invoke(false); }
             if(goBackToOriginalState) { itemAffectedByEffectRef=originalItemState; }
         }
 

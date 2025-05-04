@@ -35,6 +35,8 @@ namespace Core.UI.Elements
         public bool ignoreMouseInput { get ; set ; }
         public string name { get; set; }
         private Color color { get; set; }
+        public override Vector2 origin { get; set; }
+
         public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default)
             : base(position, new Vector2((arrowSprite.size.X * 2) + spacing, arrowSprite.size.Y), isActive)
         {

@@ -1,5 +1,9 @@
-﻿using Core.UI;
+﻿using Core.Components;
+using Core.UI;
+using Fishing.Scripts.Upgrades;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,10 +14,50 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
 {
     class UpgradesMenu : IMenu
     {
+        private Dictionary<int, Upgrade> upgrades;
+        private UpgradeContainer[] upgradeContainers;
         public UpgradesMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+            upgradeContainers = new UpgradeContainer[]
+            {
+                new UpgradeContainer(this.position,this.size,this.layer,canvas,Upgrades.Upgrades.marketingUpgrade),
+                new UpgradeContainer(this.position+new Vector2(0,11),this.size,this.layer,canvas,Upgrades.Upgrades.accountantUpgrade),
+                new UpgradeContainer(this.position+new Vector2(0,22),this.size,this.layer,canvas,Upgrades.Upgrades.fishingRodUpgrade)
+            };
+        }
+        public override void LoadContent(ContentManager contentManager)
+        {
+            for (int i = 0; i < upgradeContainers.Length; i++)
+            {
+                upgradeContainers[i].LoadContent(contentManager);
+            }
+            base.LoadContent(contentManager);
+        }
+        public override IActive SetActive(bool active)
+        {
+            for (int i = 0; i < upgradeContainers.Length; i++)
+            {
+                upgradeContainers[i].SetActive(active);
+            }
+            return base.SetActive(active);
+        }
+        public override void Draw(SpriteBatch spriteBatch)
+        {
+            for (int i = 0; i < upgradeContainers.Length; i++)
+            {
+                upgradeContainers[i].Draw(spriteBatch);
+            }
+            base.Draw(spriteBatch);
+        }
 
+        public override void Update(GameTime gameTime)
+        {
+            for (int i = 0; i < upgradeContainers.Length; i++)
+            {
+                upgradeContainers[i].Update(gameTime);
+            }
+            base.Update(gameTime);
         }
     }
 }

@@ -40,7 +40,7 @@ namespace Fishing.Scripts.Restaurant
         private int maxCostumersPerHour { get; set; } = 5;
         private int currentCustomerCountPerHour { get; set; }
         private int totalCustumersPerDay { get; set; }
-        private float minTimeBetweenCustumers { get; set; } = 9;
+        private float minTimeBetweenCustumers { get; set; } = 6;
         private Vector2 customerSpawnPosition = new Vector2(50, 58);
         #endregion Customer_Settings
         #region Restaurant_Stats
@@ -64,12 +64,15 @@ namespace Fishing.Scripts.Restaurant
         public RestaurantMenu currentRestaurantMenu { get;private set; }
         public RestaurantState restaurantState { get; set; }
         private CustomerPersonality[] customerPersonalities;
+
+        #region Events
         public EventHandler OnRestaurantOpenEvent { get; private set; }
         public EventHandler OnRestarantCloseEvent { get; private set; }
         public EventHandler OnCustomerSpawnEvent { get; private set; }
         public EventHandler OnTipGivenEvent { get;  set; }
         public EventHandler OnRestaurantStatChangeEvent { get;set; }
         public EventHandler OnShiftEndEvent { get; set; }
+        #endregion Events
         public RestaurantManager(string name)
         {
             itemsSoldToday = new Dictionary<int, int>();
@@ -129,7 +132,7 @@ namespace Fishing.Scripts.Restaurant
         }
         public string GetBestSellingStatsAsString()
         {
-            string stats = "best selling:";
+            string stats = Game1.GetLocalizedText("Restaurant_option_2");
             if(itemsSoldToday.Count == 0) { return stats; }
             for (int i = 0; i < Math.Clamp(itemsSoldToday.Count,0,3); i++)
             {

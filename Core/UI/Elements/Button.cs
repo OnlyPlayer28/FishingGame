@@ -22,14 +22,8 @@ namespace Core.UI.Elements
     {
         public override bool isActive { get; set; }
         public string name { get; set; }
-        public override Vector2 position
-        {
-            get;
-            set;
-        }
+        public override Vector2 position{get;set;}
         public override Vector2 size { get; set; }
-
-        private Vector2 _size;
 
         public Text buttonText { get; set; }
         public override float layer { get; set; }
@@ -47,6 +41,7 @@ namespace Core.UI.Elements
         private Color highlightColor { get; set; } = Color.LightGray;
         private string onClickSound { get; set; } = "";
         public bool ignoreMouseInput { get; set; }
+        public override Vector2 origin { get; set; }
 
         public Button(Vector2 position, Vector2 size, float layer, string name = "defaultButton", bool isActive = true, string onClickSound = "")
             : base(position, size, isActive)
@@ -74,6 +69,43 @@ namespace Core.UI.Elements
 
             return base.SetActive(active);
         }
+        public Button SetOrigin(Origin origin)
+        {
+            switch (origin)
+            {
+                case Origin.BottomCenter:
+                    this.origin = new Vector2((int)(size.X / 2), size.Y);
+                    break;
+                case Origin.Center:
+                    this.origin = new Vector2((int)(size.X / 2), (int)(size.Y / 2));
+                    break;
+                case Origin.BottomLeft:
+                    this.origin = new Vector2(size.X, (int)(size.Y));
+                    break;
+                case Origin.BottomRight:
+                    this.origin = new Vector2((int)(size.X), (int)(size.Y));
+                    break;
+                case Origin.CenterLeft:
+                    this.origin = new Vector2((int)(size.X), (int)(size.Y / 2));
+                    break;
+                case Origin.CenterRight:
+                    this.origin = new Vector2((int)(size.X), (int)(size.Y / 2));
+                    break;
+                case Origin.TopCenter:
+                    this.origin = new Vector2((int)(size.X / 2), 0);
+                    break;
+                case Origin.TopRight:
+                    this.origin = new Vector2((int)(size.X), 0);
+                    break;
+                case Origin.TopLeft:
+                    this.origin = new Vector2(0, 0);
+                    break;
+                default:
+                    break;
+            }
+            buttonSprite?.SetOrigin(origin);
+            return this;
+        }
         public Button SetOnButtonCLickAction(Action onButtonClickAction)
         {
             this.onButtonClickAction = onButtonClickAction;
@@ -82,14 +114,12 @@ namespace Core.UI.Elements
         public Button SetSimpleSprite(Color outline, Color fill)
         {
             buttonSpriteSimple = new Rect(position, size, outline, true, layer).SetFillColor(fill);
-            //originalColor = buttonSpriteSimple.originalColor;
             return this;
         }
         public Button SetButtonSprite(Sprite sprite, ContentManager content)
         {
             this.buttonSprite = sprite;
             buttonSprite.LoadContent(content);
-            //originalColor = buttonSprite.color;
             return this;
         }
         public Button SetButtonIcon(Sprite icon,ContentManager contentManager,Vector2 iconOffset = default,bool scaleToFitButton=false)
@@ -124,7 +154,7 @@ namespace Core.UI.Elements
         /// <returns></returns>
         public Button ModifyButonTextPosition(Vector2 newPos)
         {
-            buttonText.setPosition( (buttonText.position/CameraManager.GetCurrentCamera().zoom) + newPos);
+            buttonText.setPosition( (buttonText.position/CameraManager.GetCurrentCamera().zoom) + newPos+origin);
             return this;
         }
         public Button SetButtonText(string text,Color color,SpriteFont font)
@@ -132,7 +162,7 @@ namespace Core.UI.Elements
   
             float _layer = layer - .00000001f;
             _layer = Math.Clamp(_layer, 0, 1);
-            buttonText = new Text(position+Vector2.One, text, color, font,layer:_layer);
+            buttonText = new Text(position+Vector2.One+origin, text, color, font,layer:_layer);
             return this;
         }
 
@@ -170,6 +200,9 @@ namespace Core.UI.Elements
             {
                 buttonSprite.color = originalColor;
             };
+
+            buttonSprite?.Update(gameTime);
+            buttonSpriteSimple?.Update(gameTime);
         }
         public override void OnMouseClick()
         {
@@ -199,7 +232,7 @@ namespace Core.UI.Elements
         }
         public  void SetPosition(Vector2 position)
         {
-            this.position = position;
+            this.position = position+origin;
             buttonText?.setPosition(position);
             if (buttonIcon is not null)
                 buttonIcon.position = position;
