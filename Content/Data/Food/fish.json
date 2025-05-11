@@ -1,177 +1,74 @@
-{
-  "$type": "System.Collections.Generic.List`1[[Core.InventoryManagement.IAddableToInventory, Fishing]], System.Private.CoreLib",
-  "$values": [
-    {
-      "$type": "Fishing.Scripts.Food.Fish, Fishing",
-      "price": 15,
-      "minAndMaxDepth": "0, 1",
-      "difficulty": 0.1,
-      "species": 1,
-      "ID": 0,
-      "name": "bluefin tuna",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
-          "X": 0,
-          "Y": 0,
-          "Width": 16,
-          "Height": 11
-        },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "16, 11",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
-        "texturePath": "Art/Food/fish",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
-      "rarity": 55.0,
-      "tags": "DisplayableOnCounter"
+[
+  {
+    "ID": 0,
+    "name": "bluefin tuna",
+    "price": 15,
+    "species": "Tuna",
+    "rarity": 55.0,
+    "difficulty": 0.1,
+    "minAndMaxDepth": "1, 1",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 0,
+      "Y": 0,
+      "Width": 16,
+      "Height": 11
     },
-    {
-      "$type": "Fishing.Scripts.Food.Fish, Fishing",
-      "price": 26,
-      "minAndMaxDepth": "1, 1",
-      "difficulty": 0.35,
-      "species": 2,
-      "ID": 1,
-      "name": "atlantic salmon",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
-          "X": 0,
-          "Y": 11,
-          "Width": 18,
-          "Height": 10
-        },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "18, 10",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
-        "texturePath": "Art/Food/fish",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
-      "rarity": 45.0,
-      "tags": "DisplayableOnCounter"
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 1,
+    "name": "atlantic salmon",
+    "price": 26,
+    "species": "Salmon",
+    "rarity": 45.0,
+    "difficulty": 0.35,
+    "minAndMaxDepth": "1, 1",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 0,
+      "Y": 11,
+      "Width": 18,
+      "Height": 10
     },
-    {
-      "$type": "Fishing.Scripts.Food.Fish, Fishing",
-      "price": 15,
-      "minAndMaxDepth": "2, 2",
-      "difficulty": 0.6,
-      "species": 0,
-      "ID": 2,
-      "name": "longfin squid",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
-          "X": 10,
-          "Y": 45,
-          "Width": 10,
-          "Height": 15
-        },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "10, 15",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
-        "texturePath": "Art/Food/fish",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
-      "rarity": 40.0,
-      "tags": "DisplayableOnCounter"
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 2,
+    "name": "longfin squid",
+    "price": 15,
+    "species": "Squid",
+    "rarity": 40.0,
+    "difficulty": 0.6,
+    "minAndMaxDepth": "2, 2",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 10,
+      "Y": 45,
+      "Width": 10,
+      "Height": 15
     },
-    {
-      "$type": "Fishing.Scripts.Food.Fish, Fishing",
-      "price": 30,
-      "minAndMaxDepth": "2, 2",
-      "difficulty": 1.0,
-      "species": 0,
-      "ID": 3,
-      "name": "shortfin squid",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
-          "X": 12,
-          "Y": 21,
-          "Width": 11,
-          "Height": 20
-        },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "11, 20",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
-        "texturePath": "Art/Food/fish",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
-      "rarity": 30.0,
-      "tags": "DisplayableOnCounter"
-    }
-  ]
-}
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 3,
+    "name": "shortfin squid",
+    "species": "Squid",
+    "price": 30,
+    "difficulty": 1.0,
+    "rarity": 30.0,
+    "minAndMaxDepth": "2, 2",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 12,
+      "Y": 21,
+      "Width": 11,
+      "Height": 20
+    },
+    "texturePath": "Art/Food/fish"
+  }
+]

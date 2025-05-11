@@ -42,6 +42,10 @@ namespace Fishing.Scripts.Minigames
         private Line fishingCursor { get;set; }
 
         private Random random;
+        //used to "punish" the cursor for being over void/scoreable area for too long.
+        public float locationScore;
+        private bool wasInVoidLastTime = false;
+        private float punishmentIncrement = .05f;
 
         public FishingMinigame( float difficulty, Vector2 position, int fishID)
         {
@@ -87,15 +91,43 @@ namespace Fishing.Scripts.Minigames
             if ((fishingCursor.position.X > position.X + 19 && fishingCursor.position.X <= position.X + 21)) { return scoring[2]; }
             return -1;
         }
+        private float GetRandomSpeed() => (random.Next((int)baseSpeed, (int)(baseSpeed + 10)))*(1f+difficulty);
+        private int CalculateMinValueForRandomTime() => (35+(int)difficulty*100) - (-10 * (int)difficulty * 10);
+        private float GetRandomTimeNextDirChange() 
+        {
+            if(fishingCursor.position.X<= position.X + 12 || fishingCursor.position.X >= this.position.X + 28)
+            {
+                if (wasInVoidLastTime) {
+                    locationScore += punishmentIncrement;
+                }
+                else {
+                    locationScore = punishmentIncrement;
+                }
+                wasInVoidLastTime = true;
+            }
+            else
+            {
+                if (!wasInVoidLastTime){
+                    locationScore += punishmentIncrement;
+                }
+                else{
+                    locationScore = punishmentIncrement;
+                }
+                wasInVoidLastTime = false;
+            }
+            if(locationScore >= .1){ locationScore = .09f; }
+            int num = CalculateMinValueForRandomTime();
+            return Math.Clamp((random.Next( num>= 100 ? num/10:num, 65)/100)+random.Next(-3,5)/100, (.35f - ((-1 * difficulty)/10))+locationScore, .9f); 
+        }
+        
         public void Update(GameTime gameTime)
         {
-            difficulty = 1;
             timerDirectionChange -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (timerDirectionChange <= 0)
             {
                 direction *= -1;
-                timerDirectionChange = Math.Clamp(((random.Next(20 - (int)(difficulty*10), 35 - (int)(difficulty * 10)))/10)-difficulty/4f,.5f,3f);
-                currentSpeed = random.Next((int)baseSpeed,(int)( baseSpeed + 10))/*+random.Next((int)(difficulty*10)-5,(int)(difficulty*20))*/;
+                timerDirectionChange = GetRandomTimeNextDirChange();
+                currentSpeed = GetRandomSpeed();
             }
             if(fishingCursor.position.X <= minigameArea.position.X+1 || fishingCursor.position.X >= minigameArea.position.X + 38)
             {

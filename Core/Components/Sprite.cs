@@ -90,11 +90,13 @@ namespace Core.Components
             this.tilemapLocationRect = tilemapLocationRect;
             this.texturePath = texturePath;
             this.layer = layer;
-            this.size = new Vector2(this.tilemapLocationRect.Width, this.tilemapLocationRect.Height);
+            this.size = new Vector2(this.tilemapLocationRect.Width, this.tilemapLocationRect.Height);//
             if (animations != null)
                 this.animations = animations.ToList();
             else
                 this.animations = new List<Animation>();
+            this.color = Color.White;
+            this.spriteRect = new Rectangle();
         }
         public Sprite(Sprite sprite)
         {
@@ -103,9 +105,10 @@ namespace Core.Components
             this.size = sprite.size;
             this.texturePath = sprite.texturePath;
             this.layer = sprite.layer;
-            this.spriteRect = new Rectangle();
+            this.spriteRect = sprite.spriteRect;
             this.tilemapLocationRect = sprite.tilemapLocationRect;
             this.color = sprite.color;
+            animations = new List<Animation>();
 
         }
         /// <summary>

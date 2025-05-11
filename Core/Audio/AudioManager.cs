@@ -12,6 +12,22 @@ using MonoSound.Streaming;
 
 namespace Core.Audio
 {
+    public class SongInfo
+    {
+        public string path;
+        public double secondsPlayed { get; set; }
+        public string sceneName;
+        public SongInfo(string path,double secondsPlayed,string sceneName)
+        {
+            this.path = path;
+            this.secondsPlayed = secondsPlayed;
+            this.sceneName = sceneName;
+        }
+        public override string ToString()
+        {
+            return $"{path}: {secondsPlayed} sec";
+        }
+    }
     public static class AudioManager
     {
         private static AudioEngine audioEngine;
@@ -21,9 +37,9 @@ namespace Core.Audio
 
 #nullable enable
         public static StreamPackage? currentMusicStream;
-        public static string oldMusicPath;
-        public static double musicSecondsPlayed;
-      
+        public static List<SongInfo> lastPlayedSongs;
+        public static SongInfo lastSong;
+
 #nullable disable
 
         public static float musicVolume = 1f;
@@ -35,6 +51,8 @@ namespace Core.Audio
         private const int musicStreamingLimit = 5;
         static AudioManager()
         {
+            lastPlayedSongs = new List<SongInfo>();
+            lastSong = new SongInfo("", 0, "-1");
             cuesPlaying = new List<Cue>();
             audioEngine = new AudioEngine("Content/Audio/fishingSounds.xgs");
             waveBank = new WaveBank(audioEngine,"Content/Audio/Wave Bank.xwb");
@@ -101,47 +119,42 @@ namespace Core.Audio
         /// <param name="songName"></param>
         /// <param name="looping"></param>
         /// <param name="volume"></param>
-        public static void PlaySong(string songName,bool looping = false)
+        public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            System.Diagnostics.Debug.WriteLine("song: " + songName);
-            string path = defaultAudioPath + "/Songs/" + songName + ".ogg";
-            bool resumePlaying = false;
-            if(path == oldMusicPath)
-            {
-                musicSecondsPlayed = currentMusicStream?.SecondsRead??0;
-                currentMusicStream?.SetStreamPosition(musicSecondsPlayed);
-                resumePlaying = true;
-            }
-            
-            oldMusicPath = path;
-            StreamPackage newStream = StreamLoader.GetStreamedSound(path, looping);
-
-            System.Diagnostics.Debug.WriteLine("is null music stream: " + (currentMusicStream is null).ToString());
-            System.Diagnostics.Debug.WriteLine("is null new stream: " + (newStream is null).ToString());
-            System.Diagnostics.Debug.WriteLine("--------------------------------");
-            if (newStream is null) { return; }
-                currentMusicStream?.Stop();
-                currentMusicStream?.Dispose();
-            currentMusicStream = newStream;
-
             try
             {
-                
-                if (!resumePlaying)
+                if (lastPlayedSongs.Count != 0)
                 {
-                    currentMusicStream?.Play();
+                    lastPlayedSongs.Where(p => p.path == lastSong.path).First().secondsPlayed = currentMusicStream.SecondsRead;
+                }
+                string newPath = defaultAudioPath + "/Songs/" + songName + ".ogg";
+
+
+                if (lastPlayedSongs.Any(p => p.sceneName == sceneName))
+                {
+                    SongInfo song = lastPlayedSongs.Where(p => p.sceneName == sceneName).First();
+                    lastSong.path = song.path;
+                    currentMusicStream?.Dispose();
+                    currentMusicStream = StreamLoader.GetStreamedSound(song.path, looping);
+                    currentMusicStream.SetStreamPosition(song.secondsPlayed);
+
                 }
                 else
                 {
-                    currentMusicStream?.SetStreamPosition(musicSecondsPlayed);
-                    currentMusicStream?.Play();
+                    if (currentMusicStream != null)
+                    {
+                        currentMusicStream?.Dispose();
+                    }
+                    currentMusicStream = StreamLoader.GetStreamedSound(newPath, looping);
+                    lastSong.path = newPath;
+                    lastPlayedSongs.Add(new SongInfo(newPath, 0, sceneName));
                 }
-
-            }catch(NullReferenceException e)
+                currentMusicStream.Play();
+                if (lastPlayedSongs.Count == 3) { lastPlayedSongs.Remove(lastPlayedSongs.First()); }
+            }catch(Exception e)
             {
 
             }
-                
         }
     }
 }

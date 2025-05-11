@@ -80,7 +80,8 @@ namespace Fishing
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
 
-        internal static LanguageFile currentLanguage;
+        internal static LanguageFile currentLanguage { get; private set; }
+        internal static int[] currentLanguageTextlength { get; private set; }
 
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
@@ -97,7 +98,35 @@ namespace Fishing
         {
             if(currentLanguage is null) { return ""; }
             string text = currentLanguage.GetText(ID);
-            return String.Format(text, arguments);
+            return String.Format(text, (devMode&&(arguments == null|| arguments.Length == 0))?text.Replace('{',' ').Replace('}',' '):arguments);
+        }
+        public static int GetLocalizedTextLength(string ID)
+        {
+            return -1;
+        }
+        private static void GenerateTextLengthForCurrentLanguage()
+        {
+            int[] length = new int[currentLanguage.translations.Count];
+            int i = 0;
+            foreach (var item in currentLanguage.translations)
+            {
+                length[i] =(int)(Font_24.MeasureString(GetLocalizedText(item.Key)).X);
+                i++;
+            }
+
+            FileWriter.WriteJson(length, contentManager.RootDirectory + $"/Data/Localization/{currentLanguage.language_abr}_length.json",false);
+        }
+        private static void LoadTextLengthForCurrentLanguage()
+        {
+            int[] textLengthTemp = FileWriter.ReadJson<int[]>(contentManager.RootDirectory + $"/Data/Localization/{currentLanguage.language_abr}_length.json", false);
+            if(textLengthTemp.Length != currentLanguage.translations.Count)
+            {
+                System.Diagnostics.Debug.WriteLine("regenerated text length.");
+                GenerateTextLengthForCurrentLanguage();
+                LoadTextLengthForCurrentLanguage();
+                return;
+            }
+            currentLanguageTextlength = textLengthTemp;
         }
         public static void LoadLanguage(string lang_abr)
         {
@@ -123,7 +152,7 @@ namespace Fishing
             CameraManager.SetCurrentCamera("mainCamera");
             LoadLanguage("en");
 
-            itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(Content.RootDirectory + "/Data/Food/fish.json"));
+            itemRegistry.AddRange(FileWriter.ReadJson<List<Fish>>(Content.RootDirectory + "/Data/Food/fish.json"));
             itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(contentManager.RootDirectory + "/Data/Food/consumables.json"));
 
             itemRegistry.OrderBy(p => p.ID);
@@ -168,6 +197,7 @@ namespace Fishing
             Font_24 = Content.Load<SpriteFont>("Fonts/Tuna_24");
             Font_12 = Content.Load<SpriteFont>("Fonts/Tuna_12");
             Font_HUD = Content.Load<SpriteFont>("Fonts/Tuna_HUD");
+            LoadTextLengthForCurrentLanguage();
 
             testEffect = Content.Load<SoundEffect>("Audio/error");
             stateManager = new SceneManagement();
@@ -233,6 +263,7 @@ namespace Fishing
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
             debugText = "";
+            AudioManager.lastPlayedSongs.ForEach(p => debugText += p.ToString() + "\n");
             base.Update(gameTime);
         }
 

@@ -131,7 +131,7 @@ namespace Fishing.Scripts.Scenes
         public override IScene SetActive(bool active)
         {
             uiCanvas.SetActive(active);
-            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], true); }
+            if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], Game1.stateManager.currentScene.name,true); }
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)

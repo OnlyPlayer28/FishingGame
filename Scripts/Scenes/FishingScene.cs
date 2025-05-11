@@ -56,7 +56,7 @@ namespace Fishing.Scripts.Scenes
             hud = new HUD(Vector2.Zero, Vector2.Zero, Layer.UI, uiCanvas).SetActive(true);
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
             boat = new FishingBoat(new Vector2(0, 51), new Vector2(50, 51));
-            fishingResultsScreen = new FishingResultsScreen(new Vector2(31, 35), new Vector2(66, 60), Layer.Overlay, 0, uiCanvas);
+            fishingResultsScreen = new FishingResultsScreen(new Vector2(31, 46), new Vector2(66, 12), Layer.Overlay, 0, uiCanvas);
             fishingResultsScreen.name = "fishingResultsScreen";
             // uiCanvas.AddUIELement(fishingResultsScreen);
             uiCanvas.AddUIELement(hud);
@@ -78,7 +78,7 @@ namespace Fishing.Scripts.Scenes
         public override IScene SetActive(bool active)
         {
             uiCanvas.SetActive(active);
-            if (active) { AudioManager.PlaySong("ocean_waves", true); ; }
+            if (active) { AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name,true); ; }
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)

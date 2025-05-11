@@ -8,6 +8,7 @@ using Core.Components;
 using Microsoft.Xna.Framework;
 using Newtonsoft.Json;
 using Fishing.Core.Components;
+using Newtonsoft.Json.Converters;
 
 namespace Fishing.Scripts.Food
 {
@@ -20,19 +21,31 @@ namespace Fishing.Scripts.Food
     public class Fish : IAddableToInventory,ISellable
     {
         public int price { get; set; }
-        public Vector2 minAndMaxDepth { get; set; }
+        public Vector2 minAndMaxDepth { get; private set; }
 
-        public float difficulty { get; set; }
+        public float difficulty { get;private set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public WeatherType weatherType { get;private set; }
+        [JsonConverter(typeof(StringEnumConverter))]
         public FishSpecies species { get; set; }
 
+        [JsonRequired]
+        private Rectangle spriteBounds;
+        [JsonRequired]
+        private string texturePath;
+
         [JsonConstructor]
-        public Fish(int ID, string name, Sprite sprite, int price, FishSpecies species,float rarity,float difficulty,Vector2 minAndMaxDepth,Tags tags)
-            :base(ID, name,sprite,rarity,tags)
+        public Fish(int ID, string name, int price, FishSpecies species,float rarity,float difficulty,Vector2 minAndMaxDepth,Tags tags,WeatherType weatherType, Rectangle spriteBounds, string texturePath)
+            :base(ID, name, new Sprite(Vector2.Zero, spriteBounds, texturePath, name), rarity,tags)
         {
             this.price = price;
             this.species = species;
             this.difficulty = difficulty;
             this.minAndMaxDepth = minAndMaxDepth;
+            this.texturePath = texturePath;
+            this.spriteBounds = spriteBounds;
+            this.weatherType = this.weatherType;
         }
 
         public Fish(Fish fish) 
@@ -46,7 +59,7 @@ namespace Fishing.Scripts.Food
 
         public override Fish Clone()
         {
-            return new Fish(this.ID, this.name, this.sprite, this.price, this.species, this.rarity, this.difficulty, this.minAndMaxDepth,this.tags);
+            return new Fish(this);
         }
     }
 }

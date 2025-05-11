@@ -47,8 +47,8 @@ namespace Core.SceneManagement
         public SceneManagement SetActive(bool active, string sceneToSet)
         {
             gameStates.ForEach(p => p.SetActive(false));
+            currentScene = gameStates.First(p=>p.name==sceneToSet);
             gameStates.First(p => p.name == sceneToSet).SetActive(active);
-            currentScene = gameStates.First(p => p.isActive);
             OnSceneChangedEvent?.Invoke(this, new SceneEventArgs { currentScene = currentScene });
             return this;
         }

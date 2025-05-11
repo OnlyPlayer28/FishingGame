@@ -19,6 +19,18 @@
 	"AccountantDescription": "Enables you to be taxed less",
 	"Menu_option_1": "choose an item",
 	"FishingRod": "Fishing rod",
-	"FishingRodDescription": "Allows you to catch fish more easily"
+	"FishingRodDescription": "Allows you to catch fish more easily",
+	"0": "bluefin tuna",
+	"1": "atlantic salmon",
+	"2": "lonfin squid",
+	"3": "shortfin squid",
+	"4": "salmon filet",
+	"5": "grilled salmon",
+	"6": "fried salmon",
+	"7": "tuna filet",
+	"8": "grilled tuna",
+	"9": "calamari",
+	"10": "grilled calamari",
+	"11": "fried calamari"
   }
 }

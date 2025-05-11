@@ -34,7 +34,7 @@ namespace Core.UI
         }
         public IActive SetActive(bool active)
         {
-            this.isActive = active;
+            isActive = active;
             return this;
         }
         public void SetDrawing(bool drawing)
