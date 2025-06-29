@@ -21,7 +21,8 @@ namespace Core.Particles
 
         private Texture2D texture;
         private Vector2 size;
-        public Particle(Vector2 position)
+        public EventHandler OnParticleDeath { get; set; }
+        public Particle(Vector2 position,Texture2D texture)
         {
             this.scale = scale;
             this.rotation = rotation;
@@ -31,6 +32,9 @@ namespace Core.Particles
         }
         public Particle(Particle particle)
         {
+            scale = particle.scale;
+            rotation = particle.rotation;
+            transparency = particle.transparency;
 
         }
 

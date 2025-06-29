@@ -17,6 +17,7 @@ namespace Core.Debug
         private static Texture2D rectangleTexture { get; set; }
 
         private static List<DebugShape> shapes { get; set; }
+
         public static void Initialize(GraphicsDevice graphicsDevice)
         {
             shapes = new List<DebugShape>();

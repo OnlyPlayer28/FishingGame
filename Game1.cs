@@ -6,27 +6,18 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
-using System.IO;
 using Core;
 using Core.Debug;
-using System.Globalization;
 using Fishing.Scripts;
 using Core.Components;
 using System.Collections.Generic;
-using Fishing.Core;
 using System.Linq;
 using Core.InventoryManagement;
 using Fishing.Scripts.Food;
 using Microsoft.Xna.Framework.Audio;
 using Core.Audio;
-using Core.Animations;
-using Fishing.Scripts.Crafting;
-using System.Diagnostics;
-using Core.UI.Elements;
 using Fishing.Core.Components;
-using System.Reflection.Emit;
 using Fishing.Scripts.Restaurant.Customers;
-using Core.UI;
 using Core.Localization;
 using MonoSound;
 using Fishing.Scripts.Restaurant;
@@ -98,7 +89,7 @@ namespace Fishing
         {
             if(currentLanguage is null) { return ""; }
             string text = currentLanguage.GetText(ID);
-            return String.Format(text, (devMode&&(arguments == null|| arguments.Length == 0))?text.Replace('{',' ').Replace('}',' '):arguments);
+            return String.Format(text, (devMode&&arguments.Length == 0)?new object[] { text.Replace('{', ' ').Replace('}', ' ') } :arguments);
         }
         public static int GetLocalizedTextLength(string ID)
         {
@@ -191,6 +182,8 @@ namespace Fishing
         }
         protected override void LoadContent()
         {
+
+            LineTool.Initialize(GraphicsDevice);
             MonoSoundLibrary.Init(this);
 
             Font_36 = Content.Load<SpriteFont>("Fonts/Tuna");
@@ -200,10 +193,8 @@ namespace Fishing
             LoadTextLengthForCurrentLanguage();
 
             testEffect = Content.Load<SoundEffect>("Audio/error");
-            stateManager = new SceneManagement();
+            stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
-
-            LineTool.Initialize(GraphicsDevice);
 
             pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
@@ -211,7 +202,7 @@ namespace Fishing
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
-            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene");
+            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -238,8 +229,9 @@ namespace Fishing
                 stateManager.SetActiveAndPause(!stateManager.GetGameState("pauseScene").isActive,"pauseScene");
             }
         }
-       
+
         protected override void Update(GameTime gameTime)
+
         {
 
             dayNightSystem.Update(gameTime);
@@ -250,7 +242,8 @@ namespace Fishing
             
             if (InputManager.AreKeysBeingPressedDown(false, Keys.L))
             {
-                player.inventory.AddItem(GetItem(4),1);
+                AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name, true);
+                //player.inventory.AddItem(GetItem(4),1);
             }
             if (InputManager.AreKeysBeingPressedDown(false, Keys.P))
             {
@@ -259,11 +252,13 @@ namespace Fishing
 
             }
 
+
+
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
             debugText = "";
-            AudioManager.lastPlayedSongs.ForEach(p => debugText += p.ToString() + "\n");
+
             base.Update(gameTime);
         }
 

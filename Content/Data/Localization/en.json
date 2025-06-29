@@ -31,6 +31,8 @@
 	"8": "grilled tuna",
 	"9": "calamari",
 	"10": "grilled calamari",
-	"11": "fried calamari"
+	"11": "fried calamari",
+	"UpgradeProgression": "level: {0}",
+	"MaxUpgradeLevelReached": "maximum level reached."
   }
 }

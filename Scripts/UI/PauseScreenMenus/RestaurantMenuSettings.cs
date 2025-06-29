@@ -15,8 +15,25 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.UI.PauseScreenMenus
 {
+    internal class DishHolder : IMenu
+    {
+        private Button dishButton;
+        private ArrowButtons priceButtons;
+        private Text priceText;
+        public DishHolder(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
+            : base(position, size, layer, canvas, name)
+        {
+
+        }
+
+
+    }
     internal class RestaurantMenuSettings : IMenu
     {
+        private Image[] dividingLines;
+        private Button[] dishButtons = new Button[6];
+        private DishHolder[] dishes = new DishHolder[6];
+        
         private MenuItemContainer[] menuItemContainers { get; set; }
         private Button addNewItemButton;
         private int firstEmptyContainerID = 0;
@@ -26,6 +43,17 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         public RestaurantMenuSettings(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+            dividingLines = new Image[]
+            {
+                new Image(new Rect(position+new Vector2(size.X/2,0),new Vector2(1,size.Y-11),Helper.HexToRgb("#a06f51"),layer:layer-.000001f),true,false),
+                new Image(new Rect(position+new Vector2(0,(size.Y-10)/3),new Vector2(size.X,1),Helper.HexToRgb("#a06f51"),layer:layer-.000001f),true,false),
+                new Image(new Rect(position+new Vector2(0,2*(size.Y-11)/3),new Vector2(size.X,1),Helper.HexToRgb("#a06f51"),layer:layer-.000001f),true,false),
+            };
+            for (int i = 0; i < dishes.Length; i++)
+            {
+                dishButtons[i] = new Button(new Sprite(new Vector2(2) + new Vector2(position.X + (i % 2 == 1 ? 56 : 0), position.Y + 34 * (int)Math.Round((float)(i / 2), MidpointRounding.ToZero)), new Rectangle(98, 39, 17, 17), "Art/UI/UI", i.ToString(), layer - .0000001f), false, "click");
+            }
+            
             itemSelectionScreen = new MenuItemSelectionScreen(position, size, layer-.000009f, canvas, "selectionScreen");
             menuItemContainers = new MenuItemContainer[6];
             for (int i = 0; i < menuItemContainers.Length; i++)
@@ -42,6 +70,15 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             addNewItemButton = new Button(new Sprite(menuItemContainers[firstEmptyContainerID].position + new Vector2((size.X - 2) / 2, 2), new Rectangle(16,37,8,8),"Art/UI/UI", layer: layer - .0000001f).SetColor(Helper.HexToRgb("#a06f51")), false, "click").SetButtonName("newItemButton");
             addNewItemButton.OnButtonClickEvent += OnButtonCLick;
             canvas.AddClickableElement(addNewItemButton);
+           /* foreach (var item in dividingLines)
+            {
+                canvas.AddUIELement(item);
+            }
+            foreach (var item in dishButtons)
+            {
+                canvas.AddClickableElement(item);
+                item.OnButtonClickEvent += OnButtonCLick;
+            }*/
 
             itemSelectionScreen.OnItemChooseEvent += OnMenuItemSelectionMade;
             itemSelectionScreen.OnSetActiveEvent += OnSelectionScreenTurnedOn;
@@ -107,6 +144,14 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         public override IActive SetActive(bool active)
         {
+            foreach (var item in dividingLines)
+            {
+                item.SetActive(active);
+            }
+            foreach (var item in dishButtons)
+            {
+                item.SetActive(active);
+            }
             if (!isActive)
             {
                 firstEmptyContainerID = FindFirstEmptyContainer();

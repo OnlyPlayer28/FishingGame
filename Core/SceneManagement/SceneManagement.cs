@@ -8,6 +8,9 @@ using System.Text;
 using System.Threading.Tasks;
 using Core.Components;
 using Core.SceneManagement;
+using Core.Debug;
+using Core.Effects;
+using System.Timers;
 
 namespace Core.SceneManagement
 {
@@ -27,14 +30,28 @@ namespace Core.SceneManagement
         public bool isAnyScenePaused { get; private set; }
 
         public EventHandler<SceneEventArgs> OnSceneChangedEvent;
-        public SceneManagement(params IScene[] gameStates)
+
+        private Line fadeRect;
+        private Timer fadeTimer;
+        private string sceneToSetAfterFade;
+        private bool activeStateToSetAfterFade;
+        private float fadeHalfTime = .7f;
+
+        ~SceneManagement()
+        {
+            fadeTimer.Dispose();
+        }
+        public SceneManagement(Vector2 gameWindowSize,params IScene[] gameStates)
         {
             this.gameStates = gameStates.ToList();
+            fadeRect = new Line(Vector2.Zero, gameWindowSize, Color.Black, 0);
+            fadeRect.transparency = 0;
+            fadeRect.isActive = false;
 
         }
         public void LoadContent(ContentManager contentManager)
         {
-
+            fadeRect.LoadContent(contentManager);
             gameStates.ForEach(p => p.LoadContent(contentManager));
         }
         public void AddScenes(params IScene[] gameStates)
@@ -44,13 +61,49 @@ namespace Core.SceneManagement
                 this.gameStates.Add(item);
             }
         }
-        public SceneManagement SetActive(bool active, string sceneToSet)
+        public void PauseScene(string sceneToPause)
         {
-            gameStates.ForEach(p => p.SetActive(false));
-            currentScene = gameStates.First(p=>p.name==sceneToSet);
-            gameStates.First(p => p.name == sceneToSet).SetActive(active);
-            OnSceneChangedEvent?.Invoke(this, new SceneEventArgs { currentScene = currentScene });
+            gameStates.Where(p => p.name == sceneToPause).FirstOrDefault().SetDrawing(true);
+        }
+        public void UnPauseAllScenes()
+        {
+            gameStates.ForEach(p => p.SetDrawing(false));
+        }
+        public SceneManagement SetActive(bool active, string sceneToSet,bool fade = true)
+        {
+            if (fade)
+            {
+                activeStateToSetAfterFade = active;
+                sceneToSetAfterFade = sceneToSet;
+                PauseScene(currentScene.name);
+
+                fadeTimer = new Timer((fadeHalfTime*1000));
+                fadeTimer.AutoReset = false;
+                fadeTimer.Elapsed += OnFadeTimerEnd;
+                fadeTimer.Start();
+                fadeRect.isActive = true;
+
+                fadeRect.AddEffect(new FadeIn(fadeHalfTime, fadeRect, goBackToOriginalState: false));
+                fadeRect.AddEffect(new Fade(fadeHalfTime, fadeRect, goBackToOriginalState: false,startDelay:fadeHalfTime*2,setActiveDelegate:fadeRect.SetActive));
+                
+            }
+            else 
+            {
+                SwitchSceneActiveStates(sceneToSet, active);
+            }
             return this;
+        }
+        private void SwitchSceneActiveStates(string sceneToSetActive,bool active)
+        {
+            UnPauseAllScenes();
+            gameStates.ForEach(p => p.SetActive(false));
+            currentScene = gameStates.First(p => p.name == sceneToSetActive);
+            gameStates.First(p => p.name == sceneToSetActive).SetActive(active);
+            OnSceneChangedEvent?.Invoke(this, new SceneEventArgs { currentScene = currentScene });
+        }
+        private void OnFadeTimerEnd(Object o,ElapsedEventArgs e)
+        {
+            SwitchSceneActiveStates(sceneToSetAfterFade, activeStateToSetAfterFade);
         }
         /// <summary>
         /// Set's the desired scene to either be active or not, the other active scenes are going to get paused, but still be drawn.
@@ -66,12 +119,13 @@ namespace Core.SceneManagement
                 lastActiveScene = gameStates.Where(p => p.isActive).First().name;
                 gameStates.Where(p => p.isActive).First().SetDrawing(true);
                 isAnyScenePaused = true;
-                SetActive(true, sceneToSet);
+                SetActive(true, sceneToSet,false);
+                gameStates.Where(p => p.name == lastActiveScene).FirstOrDefault().SetDrawing(true);
             }
             else
             {
                 gameStates.Where(p => p.name==lastActiveScene).First().SetDrawing(false);
-                SetActive(true, lastActiveScene== null ?gameStates.First().name:lastActiveScene);
+                SetActive(true, lastActiveScene== null ?gameStates.First().name:lastActiveScene,false);
                 isAnyScenePaused = false;
                 lastActiveScene= null;
             }
@@ -98,6 +152,7 @@ namespace Core.SceneManagement
         }
         public  void Draw(SpriteBatch spriteBatch)
         {
+            fadeRect?.Draw(spriteBatch);
             foreach (var item in gameStates)
             {
                 if(item.isActive||item.isDrawing) { item.Draw(spriteBatch); }
@@ -122,6 +177,7 @@ namespace Core.SceneManagement
 
         public  void Update(GameTime gameTime)
         {
+            fadeRect.Update(gameTime);
             foreach (var item in gameStates)
             {
                 if (item.isActive) { item.Update(gameTime); }

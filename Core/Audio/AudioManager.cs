@@ -58,6 +58,7 @@ namespace Core.Audio
             waveBank = new WaveBank(audioEngine,"Content/Audio/Wave Bank.xwb");
             soundBank = new SoundBank(audioEngine, "Content/Audio/Sound Bank.xsb");
             musicBank = new WaveBank(audioEngine, "Content/Audio/Music Bank.xwb", 0, 50);
+            currentMusicStream = null;
         }
 
 
@@ -121,9 +122,10 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
+            
             try
             {
-                if (lastPlayedSongs.Count != 0)
+                if (lastPlayedSongs.Count != 0&& currentMusicStream != null && !currentMusicStream.Disposed)
                 {
                     lastPlayedSongs.Where(p => p.path == lastSong.path).First().secondsPlayed = currentMusicStream.SecondsRead;
                 }
@@ -134,16 +136,24 @@ namespace Core.Audio
                 {
                     SongInfo song = lastPlayedSongs.Where(p => p.sceneName == sceneName).First();
                     lastSong.path = song.path;
-                    currentMusicStream?.Dispose();
-                    currentMusicStream = StreamLoader.GetStreamedSound(song.path, looping);
-                    currentMusicStream.SetStreamPosition(song.secondsPlayed);
 
+                    if (currentMusicStream != null&&!currentMusicStream.Disposed)
+                    {
+                       // currentMusicStream?.Dispose();
+                       StreamLoader.FreeStreamedSound(ref currentMusicStream);
+                        currentMusicStream = null;
+                    }
+                        currentMusicStream = StreamLoader.GetStreamedSound(song.path, looping);
+                        currentMusicStream.SetStreamPosition(song.secondsPlayed);
+              
                 }
                 else
                 {
-                    if (currentMusicStream != null)
+                    if (currentMusicStream != null && !currentMusicStream.Disposed)
                     {
-                        currentMusicStream?.Dispose();
+                        //
+                        StreamLoader.FreeStreamedSound(ref currentMusicStream);
+                        currentMusicStream = null;
                     }
                     currentMusicStream = StreamLoader.GetStreamedSound(newPath, looping);
                     lastSong.path = newPath;

@@ -43,6 +43,7 @@ namespace Core.UI.Elements
         public bool ignoreMouseInput { get; set; }
         public override Vector2 origin { get; set; }
 
+        //TODO: rewrite this mess?
         public Button(Vector2 position, Vector2 size, float layer, string name = "defaultButton", bool isActive = true, string onClickSound = "")
             : base(position, size, isActive)
         {
@@ -53,7 +54,6 @@ namespace Core.UI.Elements
             this.size = size;
             this.layer = layer;
         }
-
         public Button(Sprite sprite, bool isActive = true, string onClickSound = "")
             : base(sprite.position, sprite.size, isActive)
         {
@@ -64,6 +64,7 @@ namespace Core.UI.Elements
 
             originalColor = buttonSprite.color;
         }
+
         public override IActive SetActive(bool active)
         {
 
@@ -194,7 +195,7 @@ namespace Core.UI.Elements
             if (!isActive) { return; }
             if (buttonSprite == null)
             {
-                buttonSpriteSimple.SetOverlayColor(originalColor);
+                buttonSpriteSimple?.SetOverlayColor(originalColor);
             }
             else
             {
@@ -256,7 +257,7 @@ namespace Core.UI.Elements
             if (buttonSprite == null) 
             {
 
-                buttonSpriteSimple.SetOverlayColor(highlightColor);
+                buttonSpriteSimple?.SetOverlayColor(highlightColor);
             }
             else 
             {

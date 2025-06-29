@@ -1,4 +1,5 @@
 ﻿using Core.Components;
+using Core.Effects;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -26,7 +27,10 @@ namespace Core.Debug
             rotation =-MathHelper.ToDegrees((float)Math.Atan2((double)(endPosition-startPosition).Y,(double)(endPosition-startPosition).X));
             origin = new Vector2(1,0);
         }
-
+        public override object Clone()
+        {
+            return new Line(this.position, this.size, this.color, this.layer);
+        }
 
     }
 
@@ -52,6 +56,10 @@ namespace Core.Debug
             
             return this;
         }
+        public Rect SetTransparency(float transparency)
+        {
+            return this;
+        }
         public Color GetColor() => lines[4].originalColor;
         public Rect SetSize(Vector2 size)
         {
@@ -72,7 +80,7 @@ namespace Core.Debug
             if (!isActive) { return; }
             foreach (var item in lines)
             {
-                item.offset = position;
+                item.posOffset = position;
                 item.Draw(spriteBatch);
             }
         }
@@ -86,9 +94,12 @@ namespace Core.Debug
             }
             this.color = color;
         }
-
+        public override object Clone()
+        {
+            return new Rect(this.position, this.size, this.color, this.fillCenter, this.layer);
+        }
     }
-    public class DebugShape : IComponent,IActive
+    public class DebugShape : IComponent,IActive,IAffectableByEffects
     {
         public Vector2 position { get; set; }
         public Vector2 size { get; set; }
@@ -99,10 +110,12 @@ namespace Core.Debug
         public float rotation { get; set; }
 
         public float layer { get; set; } = 0f;
-        public Vector2 offset { get; set; }
         public Vector2 origin { get; internal set; }
         public bool isActive { get; set; } = true;
-
+        public float scale { get ; set ; }
+        public float transparency { get; set; } = 1f;
+        public Vector2 posOffset { get; set ; }
+        private List<IEffect> effects = new List<IEffect>();
         public DebugShape(Vector2 position, Vector2 size, Color color, float layer = 0f)
         {
             this.position = position;
@@ -114,12 +127,12 @@ namespace Core.Debug
 
         public Rectangle GetCollision()
         {
-            return new Rectangle((int)position.X, (int)position.Y, (int)size.X, (int)size.Y);
+            return new Rectangle((int)position.X+(int)posOffset.X, (int)position.Y+(int)posOffset.Y, (int)size.X, (int)size.Y);
         }
         public virtual void Draw(SpriteBatch spriteBatch)
         {
             if(isActive)
-                spriteBatch.Draw(texture, position+offset, new Rectangle(0,0,texture.Width,texture.Height), Helper.MultiplyColors(originalColor,color), rotation, origin, size, SpriteEffects.None, layer);
+                spriteBatch.Draw(texture, position+posOffset, new Rectangle(0,0,texture.Width,texture.Height),Helper.MultiplyColors(originalColor,color)*transparency, rotation, origin, size, SpriteEffects.None, layer);
         }
 
         public void LoadContent(ContentManager contentManager)
@@ -128,12 +141,35 @@ namespace Core.Debug
 
         public void Update(GameTime gameTime)
         {
+            if (!isActive) { return; }
+            foreach (var item in effects.ToArray())
+            {
+                item?.Update(gameTime);
+            }
+        }
+        public void AddEffect(IEffect effectToAdd)
+        {
+            effectToAdd.OnDestroyEvent += OnEffectDestroy;
+            effects.Add(effectToAdd);
+        }
+        public void StopAllEffects()
+        {
+            effects.ToList().ForEach(p => p.OnDestroyEvent?.Invoke(p, EventArgs.Empty));
+        }
+        private void OnEffectDestroy(Object o, EventArgs e)
+        {
+            effects.Remove((IEffect)o);
         }
 
         public IActive SetActive(bool active)
         {
             isActive = active;
             return this;
+        }
+
+        public virtual object Clone()
+        {
+            throw new NotImplementedException();
         }
     }
 }

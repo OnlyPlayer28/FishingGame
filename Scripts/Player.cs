@@ -24,6 +24,7 @@ namespace Fishing.Scripts
         public Inventory inventory { get; set; }
 
         public RestaurantManager restaurantManager { get; set; }
+        public EventHandler OnMoneyGivenToPlayerEvent { get; set; }
         public Player()
         {
             inventory = new Inventory();
@@ -34,7 +35,10 @@ namespace Fishing.Scripts
         {
             return (float)random.Next((int)minAndMax.X,(int)minAndMax.Y);
         }
-        public void GiveMoney(int amount)=>money += amount;
+        public void GiveMoney(int amount){
+            money += amount;
+            OnMoneyGivenToPlayerEvent?.Invoke(this, EventArgs.Empty);
+        }
         public void OnFishCatch(Object sender,FishingMinigameEventArgs e)
         {
             ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.FishingResults;
