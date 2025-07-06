@@ -115,7 +115,7 @@ namespace Core.Debug
         public float scale { get ; set ; }
         public float transparency { get; set; } = 1f;
         public Vector2 posOffset { get; set ; }
-        private List<IEffect> effects = new List<IEffect>();
+        public List<IEffect> effects { get; set; }=new List<IEffect>();
         public DebugShape(Vector2 position, Vector2 size, Color color, float layer = 0f)
         {
             this.position = position;

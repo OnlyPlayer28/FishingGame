@@ -1,4 +1,5 @@
 ﻿using Core.Components;
+using Core.Debug;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -10,34 +11,30 @@ using System.Threading.Tasks;
 
 namespace Core.Particles
 {
-    class Particle : IAffectableByEffects,IComponent
+    class Particle : IComponent
     {
-        public float scale { get ; set ; }
-        public float rotation { get ; set; }
-        public float transparency { get; set; }
-        public Vector2 posOffset { get; set; }
         public Vector2 position { get; set; }
         public bool isActive { get ; set ; }
-
-        private Texture2D texture;
-        private Vector2 size;
         public EventHandler OnParticleDeath { get; set; }
-        public Particle(Vector2 position,Texture2D texture)
+        public IAffectableByEffects objectToDraw;
+        public Particle(Vector2 position,Sprite sprite = null,DebugShape shape = null)
         {
-            this.scale = scale;
-            this.rotation = rotation;
-            this.transparency = transparency;
-            this.posOffset = posOffset;
             this.position = position;
+            if(sprite is null) { objectToDraw = shape; }
+            else { objectToDraw = sprite; }
+
+
         }
         public Particle(Particle particle)
         {
-            scale = particle.scale;
-            rotation = particle.rotation;
-            transparency = particle.transparency;
+            position = particle.position;
+            isActive = particle.isActive;
+            objectToDraw = particle.objectToDraw;
+        }
+        private void OnEffectEnd(Object o,EventArgs e)
+        {
 
         }
-
         public object Clone()
         {
             return new Particle(this);
@@ -45,16 +42,17 @@ namespace Core.Particles
 
         public void LoadContent(ContentManager contentManager)
         {
-        
+            return;
         }
 
         public void Update(GameTime gameTime)
         {
+            objectToDraw.Update(gameTime);
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(texture, position, Color.White);
+            objectToDraw.Draw(spriteBatch);
         }
 
         public IActive SetActive(bool active)

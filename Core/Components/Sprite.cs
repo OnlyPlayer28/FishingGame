@@ -54,7 +54,7 @@ namespace Core.Components
         public SpriteEffects spriteEffects { get; set; }
 
         public List<Animation> animations { get;private set; } = new List<Animation> ();
-        private List<IEffect> effects { get;  set; } = new List<IEffect> ();
+        public List<IEffect> effects { get;  set; } = new List<IEffect> ();
         public Vector2 posOffset { get; set ; }
         public bool isActive { get; set; } = true;
 
