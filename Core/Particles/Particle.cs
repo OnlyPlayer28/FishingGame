@@ -1,5 +1,6 @@
 ﻿using Core.Components;
 using Core.Debug;
+using Core.Effects;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -11,19 +12,19 @@ using System.Threading.Tasks;
 
 namespace Core.Particles
 {
-    class Particle : IComponent
+    class Particle : IComponent,IActive
     {
         public Vector2 position { get; set; }
         public bool isActive { get ; set ; }
         public EventHandler OnParticleDeath { get; set; }
-        public IAffectableByEffects objectToDraw;
+        public AffectableByEffects objectToDraw;
         public Particle(Vector2 position,Sprite sprite = null,DebugShape shape = null)
         {
             this.position = position;
             if(sprite is null) { objectToDraw = shape; }
             else { objectToDraw = sprite; }
 
-
+            objectToDraw.OnAllEffectsEndedEvent += (Object o,EventArgs e) => { OnParticleDeath?.Invoke(this, EventArgs.Empty); };
         }
         public Particle(Particle particle)
         {
@@ -31,10 +32,7 @@ namespace Core.Particles
             isActive = particle.isActive;
             objectToDraw = particle.objectToDraw;
         }
-        private void OnEffectEnd(Object o,EventArgs e)
-        {
 
-        }
         public object Clone()
         {
             return new Particle(this);
@@ -52,7 +50,7 @@ namespace Core.Particles
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            objectToDraw.Draw(spriteBatch);
+            ((IComponent)objectToDraw).Draw(spriteBatch);
         }
 
         public IActive SetActive(bool active)

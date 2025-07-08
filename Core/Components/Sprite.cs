@@ -25,7 +25,7 @@ namespace Core.Components
         TopRight,
         TopLeft
     }
-    public class Sprite : IComponent, IPosition, ILayerable,ICloneable,IAffectableByEffects
+    public class Sprite : AffectableByEffects,IComponent, IPosition, ILayerable,ICloneable,IActive
     {
         public string name { get; set; }
         [JsonIgnore]
@@ -44,18 +44,11 @@ namespace Core.Components
         public Color color { get; set; } = Color.White;
 
         public string texturePath { get; private set; }
-        public float transparency { get; set; } = 1f;
-        public float rotation { get; set; }
         [JsonIgnore]
-        public float scale { get; set; } = 1f;
         public float layer { get; set; }
         public Vector2 tilemapPosition { get; set; }
-
         public SpriteEffects spriteEffects { get; set; }
-
         public List<Animation> animations { get;private set; } = new List<Animation> ();
-        public List<IEffect> effects { get;  set; } = new List<IEffect> ();
-        public Vector2 posOffset { get; set ; }
         public bool isActive { get; set; } = true;
 
         public Sprite(Vector2 position, Vector2 size, Vector2 tilemapPosition, string texturePath, string name = "", float layer = 0f)
@@ -223,6 +216,10 @@ namespace Core.Components
             this.spriteEffects = spriteEffects;
             return this;
         }
+        public void SetTexture(Texture2D texture)
+        {
+            this.texture = texture;
+        }
         public  void LoadContent(ContentManager contentManager)
         {
             texture =contentManager.Load<Texture2D>(texturePath);
@@ -249,19 +246,7 @@ namespace Core.Components
         {
             animations.ForEach(p => p.Stop());
         }
-        public void AddEffect(IEffect effectToAdd)
-        {
-            effectToAdd.OnDestroyEvent += OnEffectDestroy;
-            effects.Add(effectToAdd);
-        }
-        public void StopAllEffects()
-        {
-            effects.ToList().ForEach(p => p.OnDestroyEvent?.Invoke(p, EventArgs.Empty));
-        }
-        private void OnEffectDestroy(Object o,EventArgs e)
-        {
-            effects.Remove((IEffect)o);
-        }
+
         public void Draw(SpriteBatch spriteBatch)
         {
             if (!isActive) { return; }
@@ -281,7 +266,7 @@ namespace Core.Components
             }
         }
 
-        public void Update(GameTime gameTime)
+        public override void Update(GameTime gameTime)
         {
             if (!isActive) { return; }
             foreach (var item in animations)
@@ -291,14 +276,11 @@ namespace Core.Components
                     item.Update(gameTime);
                 }
             }
-            foreach (var item in effects.ToArray())
-            {
-                item?.Update(gameTime);
-            }
+            base.Update(gameTime);
             spriteRect = new Rectangle((int)(position.X-origin.X), (int)(position.Y-origin.Y), (int)size.X, (int)size.Y);
         }
 
-        public object Clone()
+        public override object Clone()
         {
             return new Sprite(this);
         }

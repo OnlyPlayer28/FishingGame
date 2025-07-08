@@ -17,7 +17,7 @@ namespace Core.Effects
         private float fadeIncrement = 0f;
 
         private float originalTransparency;
-        public Fade(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool,IActive> setActiveDelegate = null) 
+        public Fade(float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool,IActive> setActiveDelegate = null) 
             : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             fadeIncrement = 1/length;
@@ -42,7 +42,7 @@ namespace Core.Effects
         private float fadeIncrement = 0f;
 
         private float originalTransparency;
-        public FadeIn(float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+        public FadeIn(float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
             : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             fadeIncrement = 1 / length;
@@ -68,7 +68,7 @@ namespace Core.Effects
         private float intensity;
 
     
-        public Shake(float intensity,float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false,bool goBackToOriginalState= true, Func<bool, IActive> setActiveDelegate = null) 
+        public Shake(float intensity,float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false,bool goBackToOriginalState= true, Func<bool, IActive> setActiveDelegate = null) 
             : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
             this.intensity = intensity;
@@ -91,7 +91,7 @@ namespace Core.Effects
         private float maxScale;
         private float increment;
         private bool reachedPeak = false;
-        public Scale(float maxScale, float length, IAffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+        public Scale(float maxScale, float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
             :base(length,itemAffectableByEffectRef,startDelay,isLooping,goBackToOriginalState,setActiveDelegate)
         {
             this.maxScale = maxScale;

@@ -19,12 +19,17 @@ namespace Core.Particles
         private Particle particleTemplate;
         private Point minSpawningPoint;
         private Point maxSpawningPoint;
-        public ParticleEmmiter(Particle particleTemplate,Rectangle spawningArea)
+
+        private float spawnfrequency=1f;
+        private float timer = 0;
+        public ParticleEmmiter(Particle particleTemplate,Rectangle spawningArea, float spawnfrequency = 1f)
         {
             particles = new List<Particle>();
             this.particleTemplate = particleTemplate;
             minSpawningPoint = new Point(spawningArea.X, spawningArea.Y);
             maxSpawningPoint = new Point(spawningArea.X + spawningArea.Width, spawningArea.Y + spawningArea.Height);
+            this.spawnfrequency = spawnfrequency;
+            this.timer = this.spawnfrequency;
         }
 
         public void Start()
@@ -33,12 +38,13 @@ namespace Core.Particles
         }
         private void OnParticleDeath(Object o,EventArgs e)
         {
-
+            particles.Remove(o as Particle);
         }
         private void AddParticleToList(Vector2 position)
         {
             Particle particleToAdd = new Particle(particleTemplate);
             particleToAdd.position = position;
+            particleToAdd.OnParticleDeath += OnParticleDeath;
             
             particles.Add(particleToAdd);
         }
@@ -54,7 +60,8 @@ namespace Core.Particles
 
         public void Update(GameTime gameTime)
         {
-
+            timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if(timer <= spawnfrequency) { SpawnParticle();timer = spawnfrequency; }
         }
 
         public void Draw(SpriteBatch spriteBatch)

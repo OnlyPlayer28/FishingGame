@@ -11,16 +11,13 @@ using System.Threading.Tasks;
 
 namespace Core.Debug
 {
-
     public class Line : DebugShape
     {
-
         public Line(Vector2 position, Vector2 size,  Color color, float layer = 0f) 
             : base(position, size,  color,layer)
         {
 
         }
-
         public Line(Vector2 startPosition, Vector2 endPosition, int width, Color color, float layer = 0f)
             : base(startPosition, new Vector2( width, (endPosition - startPosition).Length()), color, layer)
         {
@@ -31,10 +28,7 @@ namespace Core.Debug
         {
             return new Line(this.position, this.size, this.color, this.layer);
         }
-
     }
-
-
     public class Rect : DebugShape
     {
         private bool fillCenter { get; set; }
@@ -99,7 +93,7 @@ namespace Core.Debug
             return new Rect(this.position, this.size, this.color, this.fillCenter, this.layer);
         }
     }
-    public class DebugShape : IComponent,IActive,IAffectableByEffects
+    public abstract class DebugShape :AffectableByEffects,IActive
     {
         public Vector2 position { get; set; }
         public Vector2 size { get; set; }
@@ -107,15 +101,10 @@ namespace Core.Debug
         public Color color { get; set; } = Color.White;
         public Color originalColor { get; set; }
 
-        public float rotation { get; set; }
 
         public float layer { get; set; } = 0f;
         public Vector2 origin { get; internal set; }
         public bool isActive { get; set; } = true;
-        public float scale { get ; set ; }
-        public float transparency { get; set; } = 1f;
-        public Vector2 posOffset { get; set ; }
-        public List<IEffect> effects { get; set; }=new List<IEffect>();
         public DebugShape(Vector2 position, Vector2 size, Color color, float layer = 0f)
         {
             this.position = position;
@@ -135,27 +124,16 @@ namespace Core.Debug
                 spriteBatch.Draw(texture, position+posOffset, new Rectangle(0,0,texture.Width,texture.Height),Helper.MultiplyColors(originalColor,color)*transparency, rotation, origin, size, SpriteEffects.None, layer);
         }
 
-        public void LoadContent(ContentManager contentManager)
+        public virtual void LoadContent(ContentManager contentManager)
         {
         }
 
-        public void Update(GameTime gameTime)
+        public override void Update(GameTime gameTime)
         {
             if (!isActive) { return; }
-            foreach (var item in effects.ToArray())
-            {
-                item?.Update(gameTime);
-            }
+            base.Update(gameTime);
         }
-        public void AddEffect(IEffect effectToAdd)
-        {
-            effectToAdd.OnDestroyEvent += OnEffectDestroy;
-            effects.Add(effectToAdd);
-        }
-        public void StopAllEffects()
-        {
-            effects.ToList().ForEach(p => p.OnDestroyEvent?.Invoke(p, EventArgs.Empty));
-        }
+
         private void OnEffectDestroy(Object o, EventArgs e)
         {
             effects.Remove((IEffect)o);
@@ -166,10 +144,6 @@ namespace Core.Debug
             isActive = active;
             return this;
         }
-
-        public virtual object Clone()
-        {
-            throw new NotImplementedException();
-        }
+        public abstract override object Clone();
     }
 }
