@@ -93,7 +93,7 @@ namespace Core.Debug
             return new Rect(this.position, this.size, this.color, this.fillCenter, this.layer);
         }
     }
-    public abstract class DebugShape :AffectableByEffects,IActive
+    public abstract class DebugShape :AffectableByEffects,IActive,IComponent
     {
         public Vector2 position { get; set; }
         public Vector2 size { get; set; }

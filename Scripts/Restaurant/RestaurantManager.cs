@@ -66,8 +66,8 @@ namespace Fishing.Scripts.Restaurant
         private CustomerPersonality[] customerPersonalities;
 
         #region Events
-        public EventHandler OnRestaurantOpenEvent { get; private set; }
-        public EventHandler OnRestarantCloseEvent { get; private set; }
+        public EventHandler OnRestaurantOpenEvent { get;  set; }
+        public EventHandler OnRestarantCloseEvent { get;  set; }
         public EventHandler OnCustomerSpawnEvent { get; private set; }
         public EventHandler OnTipGivenEvent { get;  set; }
         public EventHandler OnRestaurantStatChangeEvent { get;set; }
@@ -169,9 +169,10 @@ namespace Fishing.Scripts.Restaurant
         {
             customerTimer = (isPeakHour?(1 - peakHourMultiplier):1) * (minTimeBetweenCustumers+( (float)currentCustomerCountPerHour/2)+ReferenceHolder.random.Next(1,4));
         }
-
         private void OnShiftEnd(Object o,EventArgs e)
         {
+            OnRestarantCloseEvent?.Invoke(this, EventArgs.Empty);
+
             openingHour = openingHourTemporary is null ? openingHour : (int)openingHourTemporary;
             closingHour = closingHourTemporary is null ? closingHour : (int)closingHourTemporary;
 
@@ -191,6 +192,7 @@ namespace Fishing.Scripts.Restaurant
         }
         public void OnHourPass(Object o,DateEventArgs e)
         {
+            bool wasOpen = isOpen;
             totalCustumersPerDay += currentCustomerCountPerHour;
             currentCustomerCountPerHour = 0;
             if (e.date.hours == peakHour) { isPeakHour = true; } else { isPeakHour= false; }
@@ -200,6 +202,7 @@ namespace Fishing.Scripts.Restaurant
 
             if(e.date.hours == closingHour) { OnShiftEndEvent?.Invoke(this, EventArgs.Empty); }
 
+            if(restaurantState == RestaurantState.NoCustomer&& !wasOpen&& isOpen) { OnRestaurantOpenEvent?.Invoke(this, EventArgs.Empty); }
         }
         public void Update(GameTime gameTime)
         {

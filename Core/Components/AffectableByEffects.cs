@@ -18,7 +18,10 @@ namespace Core.Components
         public Vector2 posOffset { get; set; }
         public List<IEffect> effects { get; set; }
         public EventHandler OnAllEffectsEndedEvent { get; set; }
-
+        public AffectableByEffects()
+        {
+            effects = new List<IEffect>();
+        }
         public void AddEffect(IEffect effectToAdd)
         {
             effectToAdd.OnDestroyEvent += OnEffectDestroy;

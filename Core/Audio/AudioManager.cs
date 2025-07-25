@@ -9,6 +9,9 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
 using MonoSound;
 using MonoSound.Streaming;
+using MonoSound.API;
+using MonoSound.Default;
+using MonoSound.Audio;
 
 namespace Core.Audio
 {
@@ -34,6 +37,7 @@ namespace Core.Audio
         private static WaveBank waveBank;
         private static SoundBank soundBank;
         private static WaveBank musicBank;
+        private static AudioCategory audioCategory;
 
 #nullable enable
         public static StreamPackage? currentMusicStream;
@@ -42,7 +46,10 @@ namespace Core.Audio
 
 #nullable disable
 
-        public static float musicVolume = 1f;
+        public static float musicVolume { get; set; } = 1;
+        public const float backdropMusicVolume = .05f;
+        public static float sfxVolume = 1f;
+        public static bool isSoundEnabled = true;
 
         public static List<Cue> cuesPlaying;
         private const string defaultAudioPath = "Content/Audio";
@@ -59,12 +66,15 @@ namespace Core.Audio
             soundBank = new SoundBank(audioEngine, "Content/Audio/Sound Bank.xsb");
             musicBank = new WaveBank(audioEngine, "Content/Audio/Music Bank.xwb", 0, 50);
             currentMusicStream = null;
+            audioCategory = audioEngine.GetCategory("Default");
+
         }
 
 
         public static void Update(GameTime gameTime)
         {
             audioEngine.Update();
+
         }
         public static void Dispose()
         {
@@ -74,6 +84,7 @@ namespace Core.Audio
         }
         public static void PlayCue(string cueName)
         {
+            if (!isSoundEnabled) { return; }
             foreach (var item in cuesPlaying.ToArray())
             {
                 if (!item.IsPlaying)
@@ -92,6 +103,16 @@ namespace Core.Audio
                 throw;
             }
 
+        }
+        public static void SetMusicVolume(float volume)
+        {
+            musicVolume = volume;
+            currentMusicStream.Metrics.Volume = musicVolume;
+        }
+        public static void SetSFXVolume(float volume)
+        {
+            sfxVolume = volume;
+            audioCategory.SetVolume(sfxVolume);
         }
         public static void StopAllCues()
         {
@@ -112,7 +133,6 @@ namespace Core.Audio
 
         private static void DisposeMusic()
         {
-
         }
         /// <summary>
         /// 
@@ -122,7 +142,7 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            
+            if (!isSoundEnabled) { return; }
             try
             {
                 if (lastPlayedSongs.Count != 0&& currentMusicStream != null && !currentMusicStream.Disposed)
@@ -159,6 +179,7 @@ namespace Core.Audio
                     lastSong.path = newPath;
                     lastPlayedSongs.Add(new SongInfo(newPath, 0, sceneName));
                 }
+                currentMusicStream.Metrics.Volume =  sceneName == "restaurantScene"? backdropMusicVolume*musicVolume:musicVolume;
                 currentMusicStream.Play();
                 if (lastPlayedSongs.Count == 3) { lastPlayedSongs.Remove(lastPlayedSongs.First()); }
             }catch(Exception e)

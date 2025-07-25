@@ -55,7 +55,7 @@ namespace Fishing.Scripts.Upgrades
             upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f),false)
                 .SetButtonIcon(new Sprite(Vector2.Zero,new Rectangle(41,30,5,7),"Art/UI/UI"),Game1.contentManager,new Vector2(2));
             upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 10/10", Color.Wheat, Game1.Font_24, layer: layer - .0002f);
-            clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea");
+            clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea",false);
 
             moreInfoDropdown.OnButtonClickEvent += OnButtonClick;
             upgradeButton.OnButtonClickEvent += OnButtonClick;

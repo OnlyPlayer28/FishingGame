@@ -170,9 +170,8 @@
 /build:Art/UI/UI.png
 
 #begin Audio/error.wav
-/importer:WavImporter
-/processor:SoundEffectProcessor
-/processorParam:Quality=Best
+/importer:
+/processor:
 /build:Audio/error.wav
 
 #begin Audio/fishingSounds.xgs

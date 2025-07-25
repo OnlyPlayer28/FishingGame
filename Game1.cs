@@ -219,7 +219,6 @@ namespace Fishing
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
-
         }
 
         public void OnInput(Object o,KeyboardInputEventArgs e)
@@ -228,6 +227,7 @@ namespace Fishing
             {
                 stateManager.SetActiveAndPause(!stateManager.GetGameState("pauseScene").isActive,"pauseScene");
             }
+
         }
 
         protected override void Update(GameTime gameTime)

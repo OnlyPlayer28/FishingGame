@@ -32,7 +32,7 @@ namespace Core.SceneManagement
         public EventHandler<SceneEventArgs> OnSceneChangedEvent;
 
         private Line fadeRect;
-        private Timer fadeTimer;
+        private System.Timers.Timer fadeTimer;
         private string sceneToSetAfterFade;
         private bool activeStateToSetAfterFade;
         private float fadeHalfTime = .7f;
@@ -77,7 +77,7 @@ namespace Core.SceneManagement
                 sceneToSetAfterFade = sceneToSet;
                 PauseScene(currentScene.name);
 
-                fadeTimer = new Timer((fadeHalfTime*1000));
+                fadeTimer = new System.Timers.Timer((fadeHalfTime*1000));
                 fadeTimer.AutoReset = false;
                 fadeTimer.Elapsed += OnFadeTimerEnd;
                 fadeTimer.Start();

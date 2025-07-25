@@ -124,4 +124,12 @@ namespace Core.Effects
             base.Update(gameTime);
         }
     }
+    public class Timer : IEffect
+    {
+        public Timer(float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
+        {
+        }
+
+    }
 }

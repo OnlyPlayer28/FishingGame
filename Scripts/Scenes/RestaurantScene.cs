@@ -29,12 +29,14 @@ namespace Fishing.Scripts.Scenes
         private Plant tallPlant;
         private Sprite displayCounterWindow;
         private Sprite[] displayCounterSlots;
+        private OpenCloseSign openSign;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
         private Button inventoryButton;
         private Button cuttingBoardButton;
         private Button displayCounterButton;
         private Button fryerButton;
+        private Button cashRegister;
         private Sprite tippingJar;
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
@@ -71,6 +73,7 @@ namespace Fishing.Scripts.Scenes
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Sprite[1];
+            openSign = new OpenCloseSign(new Vector2(44, 27));
             //UI
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
@@ -81,8 +84,10 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("cuttingBoardScreen"); });
             displayCounterButton = new Button(new Sprite(new Vector2(24, 68), new Rectangle(27, 37, 40, 17), "Art/UI/UI", "", layer: Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
-            fryerButton = new Button(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
+            fryerButton = new Button(new Sprite(new Vector2(70, 74), new Rectangle(113, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
+            cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
+                .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
 
             //uiCanvas.isActive = true;
             uiCanvas.AddClickableElement(goToOceanButton);
@@ -90,6 +95,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(cuttingBoardButton);
             uiCanvas.AddClickableElement(displayCounterButton);
             uiCanvas.AddClickableElement(fryerButton);
+            uiCanvas.AddClickableElement(cashRegister);
             //
             uiCanvas.AddUIELement(hud);
 
@@ -100,6 +106,7 @@ namespace Fishing.Scripts.Scenes
             components.Add(cactus);
             components.Add(tallPlant);
             components.Add(warningSign);
+            components.Add(openSign);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
@@ -145,6 +152,11 @@ namespace Fishing.Scripts.Scenes
         {
             return !openableMenus.Any(p => p.name != menuName && p.isActive)&&this.isActive;
         }
+        private void PauseAndOpenMenu()
+        {
+            Game1.stateManager.SetActiveAndPause(true, "pauseScene");
+
+        }
         private void OnKeyboardPress(Object o,KeyboardInputEventArgs e)
         {
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
@@ -171,7 +183,7 @@ namespace Fishing.Scripts.Scenes
         {
             warningSign.transparency = 1f;
             warningSign.AddEffect(new Shake(.05f,10,warningSign));
-            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 75), new Rectangle(112, 10, 11, 10), "Art/UI/UI", "frierButton", Layer.Overlay), Game1.contentManager);
+            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 74), new Rectangle(113, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay), Game1.contentManager);
         }
         private void OnFryingEnd(Object o,EventArgs e)
         {
@@ -180,7 +192,7 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnFryingStart(Object o,EventArgs e)
         {
-            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 75), new Rectangle(100, 10, 11, 13), "Art/UI/UI", "frierButton", Layer.Overlay),Game1.contentManager);
+            fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 74), new Rectangle(100, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay),Game1.contentManager);
         }
         private void OnTip(Object o,EventArgs e)
         {
