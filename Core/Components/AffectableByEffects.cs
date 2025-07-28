@@ -1,6 +1,8 @@
 ﻿using Core.Components;
 using Core.Effects;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +12,7 @@ using System.Threading.Tasks;
 namespace Core.Components
 {
 
-    public abstract class AffectableByEffects :ICloneable
+    public abstract class AffectableByEffects :ICloneable,IPosition,IComponent
     {
         public float scale { get; set; } = 1f;
         public float rotation { get; set; }
@@ -18,6 +20,8 @@ namespace Core.Components
         public Vector2 posOffset { get; set; }
         public List<IEffect> effects { get; set; }
         public EventHandler OnAllEffectsEndedEvent { get; set; }
+        public Vector2 position { get; set ; }
+
         public AffectableByEffects()
         {
             effects = new List<IEffect>();
@@ -44,5 +48,7 @@ namespace Core.Components
             }
         }
         public abstract object Clone();
+        public abstract void LoadContent(ContentManager contentManager);
+        public abstract void Draw(SpriteBatch spriteBatch);
     }
 }

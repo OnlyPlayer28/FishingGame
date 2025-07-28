@@ -9,40 +9,23 @@ namespace Core.UI.Elements
 {
     public class Image : IUIElement
     {
-        private Vector2 _size;
-        public Vector2 position 
-        {
-            get { return drawDebugShape ? debugShape.position : image.position; } 
-            set { image.position = value; }
-        }
-        public Vector2 size 
-        {
-            get { return drawDebugShape?debugShape.size: image.size; }
-            set { _size = value; }
-        }
         public bool isActive { get; set; }
         public string name { get; set; }
-        public float layer 
-        { 
-            get { return drawDebugShape?debugShape.layer: image.layer; }
-            set { image.layer = value; }
-        }
         public bool ignoreMouseInput { get; set; }
-        public Sprite image { get;set; }
-        public DebugShape debugShape { get; set; }
-        private bool drawDebugShape { get; set; }
-        public Image(Sprite image, bool ignoreMouseInput = false,bool isActive = true)
+        public Vector2 size { get; set; }
+        public float layer { get ; set ; }
+        public Vector2 position 
         {
-            this.image = image;
-            this.isActive = isActive;
-            this.ignoreMouseInput = ignoreMouseInput;
+            get { return objectToDraw.position; }
+            set { objectToDraw.position = value; }
         }
-        public Image(DebugShape image,bool ignoreMouseInput = false,bool isActive = true)
+
+        private AffectableByEffects objectToDraw;
+        public Image(DebugShape objectToDraw, bool ignoreMouseInput = false, bool isActive = true)
         {
-            this.ignoreMouseInput=ignoreMouseInput;
-            this.isActive=isActive;
-            debugShape = image;
-            drawDebugShape = true;
+            this.objectToDraw = objectToDraw;
+            this.ignoreMouseInput = ignoreMouseInput;
+            this.isActive = isActive;
         }
         public IActive SetActive(bool active)
         {
@@ -51,39 +34,24 @@ namespace Core.UI.Elements
         }
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (isActive)
-            {
-                if(!drawDebugShape)
-                    image.Draw(spriteBatch);
-                else
-                    debugShape.Draw(spriteBatch);
-            }
+            if(!isActive) { return; }
+            objectToDraw.Draw(spriteBatch);
         }
-
         public void LoadContent(ContentManager contentManager)
         {
-            if(drawDebugShape)
-                debugShape.LoadContent(contentManager);
-            else
-                image.LoadContent(contentManager);
+            objectToDraw.LoadContent(contentManager);
         }
-
-        public virtual void OnMouseOver(object sender, EventArgs e)
-        {
-        }
-
         public void Update(GameTime gameTime)
         {
-            if (isActive)
-            {
-                if (!drawDebugShape)
-                    image.Update(gameTime);
-                else
-                    debugShape.Update(gameTime);
-            }
+            if (!isActive) { return; }
+            objectToDraw.Update(gameTime);
+        }
+        public void OnMouseOver(object sender, MouseInputEventArgs e)
+        {
+            throw new NotImplementedException();
         }
 
-        public void OnMouseOver(object sender, MouseInputEventArgs e)
+        public void OnMouseOver(object sender, EventArgs e)
         {
             throw new NotImplementedException();
         }

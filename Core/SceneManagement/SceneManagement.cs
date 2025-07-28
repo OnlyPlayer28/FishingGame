@@ -11,6 +11,7 @@ using Core.SceneManagement;
 using Core.Debug;
 using Core.Effects;
 using System.Timers;
+using Fishing;
 
 namespace Core.SceneManagement
 {
@@ -29,7 +30,7 @@ namespace Core.SceneManagement
         public IScene currentScene { get; private set; }
         public bool isAnyScenePaused { get; private set; }
 
-        public EventHandler<SceneEventArgs> OnSceneChangedEvent;
+        public EventHandler<SceneEventArgs> OnSceneChangedEvent { get; set; }
 
         private Line fadeRect;
         private System.Timers.Timer fadeTimer;

@@ -147,8 +147,6 @@ namespace Fishing
             itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(contentManager.RootDirectory + "/Data/Food/consumables.json"));
 
             itemRegistry.OrderBy(p => p.ID);
-            dayNightSystem = new DayNightSystem(10);
-            DayNightSystem.SetTime(6, 0);
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             exitGameEvent += ExitGame;
@@ -196,6 +194,9 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
+            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
+            DayNightSystem.SetTime(6, 0);
+
             pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
             mainMenuState = new MainMenuState("mainMenuScene");
@@ -219,6 +220,7 @@ namespace Fishing
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
+
         }
 
         public void OnInput(Object o,KeyboardInputEventArgs e)

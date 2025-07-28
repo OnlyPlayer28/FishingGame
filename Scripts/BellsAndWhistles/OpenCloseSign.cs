@@ -31,6 +31,7 @@ namespace Fishing.Scripts.BellsAndWhistles
             Game1.player.restaurantManager.OnRestarantCloseEvent += OnRestaurantClosed;
             Game1.player.restaurantManager.OnRestaurantOpenEvent += OnRestaurantOpen;
 
+
             flickerTimer = 12.5f;
         }
         public void OnRestaurantOpen(Object o,EventArgs e)
@@ -64,6 +65,9 @@ namespace Fishing.Scripts.BellsAndWhistles
 
         public void Update(GameTime gameTime)
         {
+           /* if (Game1.player.restaurantManager.isOpen) { drawTurnedOffNeon = false; }
+            else { drawTurnedOffNeon = true;return; }*/
+                
             flickerTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(flickerTimer <= 0)
             {

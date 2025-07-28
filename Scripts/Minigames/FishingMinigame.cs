@@ -11,6 +11,8 @@ using Core.Debug;
 using Core;
 using Fishing.Scripts.Scenes;
 using Core.Cameras;
+using Core.UI;
+using Core.UI.Elements;
 
 namespace Fishing.Scripts.Minigames
 {
@@ -21,7 +23,7 @@ namespace Fishing.Scripts.Minigames
 
     public class FishingMinigame : IComponent
     {
-
+        private Canvas canvas;
         public Sprite minigameArea { get; set; }
         public Line[] progressionBar { get; set; }= new Line[5];
         public Rect backdropRect { get; set; }
@@ -47,11 +49,21 @@ namespace Fishing.Scripts.Minigames
         private bool wasInVoidLastTime = false;
         private float punishmentIncrement = .05f;
 
+        private Image backdrop;
+        private Image fishShadow;
+
         public FishingMinigame( float difficulty, Vector2 position, int fishID)
         {
+            canvas = new Canvas("canvas", true);
+
+            backdrop = new Image(new Rect(position,new Vector2(80),Color.Black,true,.000001f).SetFillColor(Color.Green));
+            fishShadow = new Image(new Rect(position, new Vector2(10, 5), Color.Gray, true).SetFillColor(Color.Blue));
+            canvas.AddUIELement(backdrop);
+            canvas.AddUIELement(fishShadow);
+            
             currentSpeed = baseSpeed;
             random = new Random();
-            this.difficulty = difficulty;
+           // this.difficulty = difficulty;                                     THIS IS JUST WRONG ?????????
             this.position = position;
 
             fishingCursor = new Line(position+new Vector2(20,1), new Vector2(1, 3), Helper.HexToRgb("000000"), .1f);
@@ -66,23 +78,31 @@ namespace Fishing.Scripts.Minigames
             this.fishID = fishID;
 
             OnFishCatchEvent += Game1.player.OnFishCatch;
+            InputManager.OnKeyboardPressEvent += OnKeyHit;
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-
-            minigameArea.Draw(spriteBatch);
+            canvas.Draw(spriteBatch);
+            /*minigameArea.Draw(spriteBatch);
             fishingCursor.Draw(spriteBatch);
             for (int i = 0; i < score; i++)
             {
                 progressionBar[i].Draw(spriteBatch);
             }
-            backdropRect.Draw(spriteBatch);
+            backdropRect.Draw(spriteBatch);*/
         }
-
+        private void OnKeyHit(Object o,KeyboardInputEventArgs e)
+        {
+            if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.K))
+            {
+                fishShadow.position = Helper.GetRandomPos((int)position.X, (int)position.Y, (int)position.X + 80, (int)position.Y + 80);
+            }
+        }
         public void LoadContent(ContentManager contentManager)
         {
             minigameArea.LoadContent(contentManager);
+            canvas.LoadContent(contentManager);
         }
         public int CalculateScore()
         {
@@ -122,7 +142,8 @@ namespace Fishing.Scripts.Minigames
         
         public void Update(GameTime gameTime)
         {
-            timerDirectionChange -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            canvas.Update(gameTime);
+           /* timerDirectionChange -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (timerDirectionChange <= 0)
             {
                 direction *= -1;
@@ -148,8 +169,8 @@ namespace Fishing.Scripts.Minigames
                     OnFishCatchEvent?.Invoke(this,new FishingMinigameEventArgs { fishID=this.fishID });
 
                 }
-
-            }
+          
+            }*/
             minigameArea.Update(gameTime);
         }
     }

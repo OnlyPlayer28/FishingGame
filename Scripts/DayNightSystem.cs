@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Core.SceneManagement;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,6 +87,9 @@ namespace Fishing.Scripts
         public static EventHandler<DateEventArgs> OnNewDayEvent { get; set; }
         public static EventHandler<DateEventArgs> OnHourPassEvent { get; set; }
 
+        private  Type[] scenesToPauseTimeIn;
+        private bool isUpdatingTime = true;
+
         static DayNightSystem()
         {
             currentDay = 1;
@@ -94,7 +98,7 @@ namespace Fishing.Scripts
             currentYear = 1;
 
         }
-        public DayNightSystem(int oneDayLength= 10,int oneWeekLength=7,int oneMonthLength=30,int oneYearLength = 12)
+        public DayNightSystem(int oneDayLength= 10,int oneWeekLength=7,int oneMonthLength=30,int oneYearLength = 12, Type[] scenesToPauseTimeIn = default)
         {
             this.oneDayLength = oneDayLength;
             this.oneWeekLength = oneWeekLength;
@@ -102,10 +106,17 @@ namespace Fishing.Scripts
             this.oneYearLength = oneYearLength;
             hourLength = this.oneDayLength *60/24;
 
+            this.scenesToPauseTimeIn = scenesToPauseTimeIn;
+            Game1.stateManager.OnSceneChangedEvent += OnSceneChange;
+
             OnHourPassEvent?.Invoke(this, new DateEventArgs { date = new DateHolder(currentDay, currentWeek,currentMonth, currentYear, currentHour, currentMinutes) });
         }
         public static DateHolder GetCurrentDate() => new DateHolder(currentDay,currentWeek, currentMonth, currentYear, currentHour, currentMinutes);
-
+        private void OnSceneChange(Object o ,SceneEventArgs e)
+        {
+            if (scenesToPauseTimeIn.Contains(e.currentScene.GetType())) { isUpdatingTime = false; }
+            else { isUpdatingTime = true; }
+        }
         public static void SetDate(int day,int month,int year)
         {
             currentDay = day;
@@ -129,6 +140,7 @@ namespace Fishing.Scripts
         }
         public  void Update(GameTime gameTime)
         {
+            if(!isUpdatingTime) { return; }
             if(Game1.stateManager.isAnyScenePaused) { return; }
             HandleChanges();
             timer += speedMultiplier*(float)gameTime.ElapsedGameTime.TotalSeconds;

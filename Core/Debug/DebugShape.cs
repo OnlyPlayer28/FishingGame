@@ -95,7 +95,6 @@ namespace Core.Debug
     }
     public abstract class DebugShape :AffectableByEffects,IActive,IComponent
     {
-        public Vector2 position { get; set; }
         public Vector2 size { get; set; }
         public Texture2D texture { get; set; }
         public Color color { get; set; } = Color.White;

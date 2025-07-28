@@ -10,9 +10,8 @@ using System.Threading.Tasks;
 
 namespace Core.UI
 {
-    public interface IUIElement : IComponent, IActive, INameable,ILayerable,IHoverable
+    public interface IUIElement : IComponent, IActive, INameable,ILayerable,IHoverable,IPosition
     {
-        public Vector2 position { get; set; }
         public Vector2 size { get; set; }
         public bool ignoreMouseInput { get; set; }
     }

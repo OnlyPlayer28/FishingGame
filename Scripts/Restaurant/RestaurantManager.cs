@@ -197,12 +197,11 @@ namespace Fishing.Scripts.Restaurant
             currentCustomerCountPerHour = 0;
             if (e.date.hours == peakHour) { isPeakHour = true; } else { isPeakHour= false; }
 
-            if((openingHour < closingHour&&(e.date.hours>= openingHour && e.date.hours<closingHour))||(openingHour>closingHour&&(e.date.hours>=openingHour||e.date.hours<closingHour))) { isOpen = true; }
+            if(restaurantState != RestaurantState.PermanentlyClosed&&((openingHour < closingHour&&(e.date.hours>= openingHour && e.date.hours<closingHour))||(openingHour>closingHour&&(e.date.hours>=openingHour||e.date.hours<closingHour)))) { isOpen = true; }
             else {  isOpen = false; }
 
-            if(e.date.hours == closingHour) { OnShiftEndEvent?.Invoke(this, EventArgs.Empty); }
-
-            if(restaurantState == RestaurantState.NoCustomer&& !wasOpen&& isOpen) { OnRestaurantOpenEvent?.Invoke(this, EventArgs.Empty); }
+            if(e.date.hours == closingHour) { OnShiftEndEvent?.Invoke(this, EventArgs.Empty); OnRestarantCloseEvent?.Invoke(this, EventArgs.Empty); }
+            if (!wasOpen && isOpen) { OnRestaurantOpenEvent?.Invoke(this, EventArgs.Empty); }
         }
         public void Update(GameTime gameTime)
         {

@@ -37,36 +37,35 @@ namespace Fishing.Scripts
     }
     internal class FishingBoat:IComponent,INameable
     {
-        public  Sprite boat { get; set; }
+        #region Sprites
+        public Sprite boat { get; set; }
         public Sprite fishHookedWarningSprite { get; set; }
-        public string name { get; set; } = "fishingBoat";
+        private Sprite fisherman;
+        private Line fishingLine;
+        public Sprite bobber { get; set; }
+        #endregion Sprites
+        #region BoatSettings
         public Vector2 positionToMoveTo { get; private set; }
         public float moveSpeed { get; private set; } = 13.5f;
-        public Sprite bobber { get; set; }
         private Vector2 bobberRestingPosition { get; set; } = Vector2.Zero;
-        private float maxDepth { get; set; } = 120;
-        public FishingState fishingState { get; set; } = FishingState.BoatIsMoving;
-        private float bobberDescendingSpeed { get; set; } = 15f;
-        private float bobberAscendingSpeed { get; set; } = 25f;
-        private Vector2 minAndMaxWaitingTimeForFish { get; set; } = new Vector2(2, 6);
-        private float waitingTime { get; set; } = 0f;
-        public EventHandler<FishHookEventArgs> OnFishHookEvent { get; set; }
-        public EventHandler OnFishAppearEvent { get; set; }
-
-        private float currentTimeToCatchFish;
-
-        public FishingMinigame minigame { get;private set; }
-
+        private float maxDepth = 120;
+        private float bobberDescendingSpeed  = 15f;
+        private float bobberAscendingSpeed  = 25f;
+        private Vector2 minAndMaxWaitingTimeForFish  = new Vector2(2, 6);
+        private float waitingTime  = 0f;
         private int waterLevel { get; set; } = 51;
         private bool stopBobberAfterReachingWaterlevel { get; set; } = false;
+        #endregion BoatSettings
+        #region Events
+        public EventHandler<FishHookEventArgs> OnFishHookEvent { get; set; }
+        public EventHandler OnFishAppearEvent { get; set; }
+        #endregion Events
 
-        private List<Fish> catchableFish { get; set; }
-
-        public Random random;
-
-        private Sprite fisherman {  get; set; }  
-
-        private Line fishingLine { get; set; }
+        private float currentTimeToCatchFish;
+        public FishingMinigame minigame { get;private set; }
+        public string name { get; set; } = "fishingBoat";
+        public FishingState fishingState { get; set; } = FishingState.BoatIsMoving;
+        private List<Fish> catchableFish;
         public FishingBoat(Vector2 spawnPosition,Vector2 positionToMoveTo)
         {
             catchableFish = new List<Fish>();
@@ -77,7 +76,6 @@ namespace Fishing.Scripts
                     catchableFish.Add((Fish)item);
                 }
             }
-            random = new Random();
             InputManager.OnMouseClickEvent += OnMouseClick;
             OnFishAppearEvent += OnFishAppear;
             boat = new Sprite(spawnPosition, new Vector2(25, 8), Vector2.Zero, "Art/Props/Boat", "boat",Layer.Entity).SetOrigin(Origin.BottomCenter);
@@ -120,7 +118,6 @@ namespace Fishing.Scripts
                     }
                     else
                     {
-
                         stopBobberAfterReachingWaterlevel = true;
                     }
                     break;
@@ -134,7 +131,7 @@ namespace Fishing.Scripts
                     fishingState = FishingState.WaitingForFish;
                     break;
                 case FishingState.HookingFish:
-                    minigame = new FishingMinigame(0, new Vector2(70, 40),GenerateFishToCatch());
+                    minigame = new FishingMinigame(0, new Vector2(24, 20),GenerateFishToCatch());
                     OnFishHookEvent?.Invoke(this, new FishHookEventArgs { fishingMinigame = minigame });
 
                     fishingState = FishingState.FishingMinigame;
