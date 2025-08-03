@@ -255,7 +255,7 @@ namespace Fishing.Scripts.Restaurant
             try
             {
                 thoughtBubbleFoodIcon.Update(gameTime);
-            }catch(Exception e)
+            }catch(Exception)
             {
 
             }

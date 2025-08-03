@@ -20,8 +20,8 @@ namespace Core.UI.Elements
             set { objectToDraw.position = value; }
         }
 
-        private AffectableByEffects objectToDraw;
-        public Image(DebugShape objectToDraw, bool ignoreMouseInput = false, bool isActive = true)
+        public AffectableByEffects objectToDraw { get; private set; }
+        public Image(AffectableByEffects objectToDraw, bool ignoreMouseInput = false, bool isActive = true)
         {
             this.objectToDraw = objectToDraw;
             this.ignoreMouseInput = ignoreMouseInput;
@@ -55,5 +55,6 @@ namespace Core.UI.Elements
         {
             throw new NotImplementedException();
         }
+        public Rectangle GetCollisionBox() =>Helper.GetRectFromVector2(objectToDraw.position, objectToDraw.size);
     }
 }

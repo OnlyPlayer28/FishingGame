@@ -85,7 +85,7 @@ namespace Fishing.Scripts.Restaurant
             try
             {
                 return menuItems.Where(p => p.ID == ID).First();
-            }catch(Exception e)
+            }catch(Exception)
             {
                 return new MenuItem(-1, -1);
             }

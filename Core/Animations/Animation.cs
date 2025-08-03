@@ -35,6 +35,13 @@ namespace Core.Animations
             frameTime = 1f/(float)FPS;
             this.frames = frames;
         }
+        public Animation(Animation animation)
+        {
+            this.FPS = animation.FPS;
+            this.name = animation.name;
+            frameTime = 1f / (float)FPS;
+            this.frames = animation.frames;
+        }
         public void SetLooping(bool looping)
         {
             isLooping = looping;

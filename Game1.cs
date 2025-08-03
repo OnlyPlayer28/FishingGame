@@ -77,6 +77,7 @@ namespace Fishing
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
 
+
         /// <summary>
         /// Returns a new instance of an inventory item.
         /// </summary>

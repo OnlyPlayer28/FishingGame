@@ -15,6 +15,7 @@ namespace Core.Components
     public abstract class AffectableByEffects :ICloneable,IPosition,IComponent
     {
         public float scale { get; set; } = 1f;
+        public Vector2 size { get;internal set; }
         public float rotation { get; set; }
         public float transparency { get; set; } = 1f;
         public Vector2 posOffset { get; set; }

@@ -13,6 +13,8 @@ using Fishing.Scripts.Scenes;
 using Core.Cameras;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Scripts.Food;
+using Core.Audio;
 
 namespace Fishing.Scripts.Minigames
 {
@@ -27,21 +29,17 @@ namespace Fishing.Scripts.Minigames
         public Sprite minigameArea { get; set; }
         public Line[] progressionBar { get; set; }= new Line[5];
         public Rect backdropRect { get; set; }
+        private ProgressBar scoreBar;
 
         private float difficulty { get; set; }
-        private float baseSpeed { get; set; } = 20f;
+        private float baseSpeed = 20f;
         private float currentSpeed { get; set; } 
-        private float timerDirectionChange { get; set; } = .5f;
-        private int direction { get; set; } = 1;
-        private int[] scoring { get; set; } = new int[] {1,2,3};
-        public int score { get; private set; }
 
         public Vector2 position { get; private set; }
         public int fishID { get; private set; }
 
         public EventHandler<FishingMinigameEventArgs> OnFishCatchEvent { get; set; }
 
-        private Line fishingCursor { get;set; }
 
         private Random random;
         //used to "punish" the cursor for being over void/scoreable area for too long.
@@ -51,31 +49,50 @@ namespace Fishing.Scripts.Minigames
 
         private Image backdrop;
         private Image fishShadow;
+        private Vector2 fishTargetDestination;
+        private Image destinationPoint;
+        private Image testImage;
+        Vector2 velocity;
+        private float distanceThreshold = 1.5f;
 
-        public FishingMinigame( float difficulty, Vector2 position, int fishID)
+        private int maxPoints = 100;
+        private int positiveScoreIncrease = 10;
+        private int negativeScoreDecrease = 6;
+        private float spawnPointDecreaseSafeguardTime = 2f;
+        private bool canDecreasePoints = false;
+        private float spawnTimer;
+        private int difficultyBaseSpeedModifier;
+        private Vector2 movementNoise;
+        private float noiseStrength = 3f;
+        private float randomNoiseCalculationInterval = .2f;
+        private float noiseTimer = 0;
+        public FishingMinigame(Vector2 position, int fishID)
         {
             canvas = new Canvas("canvas", true);
 
-            backdrop = new Image(new Rect(position,new Vector2(80),Color.Black,true,.000001f).SetFillColor(Color.Green));
+            backdrop = new Image(new Rect(position,new Vector2(80),ReferenceHolder.DarkBrown,true,.000001f).SetFillColor(new Color(131,204,211)));
             fishShadow = new Image(new Rect(position, new Vector2(10, 5), Color.Gray, true).SetFillColor(Color.Blue));
+            destinationPoint = new Image(new Line(position, Vector2.One, Color.Red));
+            scoreBar = new ProgressBar(position + new Vector2(85, 0), new Vector2(7, 80), ReferenceHolder.Green, ReferenceHolder.DarkBrown, ReferenceHolder.Red, true,layer:.02f).SetMaxAndMinValues(0, maxPoints);
+            scoreBar.SetValue(scoreBar.maxValue);
+
             canvas.AddUIELement(backdrop);
             canvas.AddUIELement(fishShadow);
+           // canvas.AddUIELement(destinationPoint);
+            canvas.AddUIELement(scoreBar);
             
             currentSpeed = baseSpeed;
             random = new Random();
-           // this.difficulty = difficulty;                                     THIS IS JUST WRONG ?????????
+            this.difficulty = /*((Fish)Game1.GetItem(fishID)).difficulty;*/1f;
+            difficultyBaseSpeedModifier = (int)Math.Pow(difficulty * 7.55,2);
             this.position = position;
+            spawnTimer = spawnPointDecreaseSafeguardTime;
 
-            fishingCursor = new Line(position+new Vector2(20,1), new Vector2(1, 3), Helper.HexToRgb("000000"), .1f);
-            this.minigameArea = new Sprite(this.position, new Vector2(40, 9), Vector2.Zero, "Art/UI/UI", layer: .11f);
-            for (int i = 0; i < 5; i++)
-            {
-                progressionBar[i] = new Line(position + new Vector2(13, 7) + new Vector2((i * 2)+i*1, 0), new Vector2(2, 1), Game1.gold,.1f);
-            }
-            this.backdropRect = new Rect(position - new Vector2(10, 10), new Vector2(60, 40), new Color(0, 0, 0,125), true,.12f);
-            backdropRect.layer = 0.01f;
             LoadContent(Game1.contentManager);
             this.fishID = fishID;
+
+            currentSpeed = GetRandomSpeed();
+            CalculateNewPositionToSwimTowards();
 
             OnFishCatchEvent += Game1.player.OnFishCatch;
             InputManager.OnKeyboardPressEvent += OnKeyHit;
@@ -84,94 +101,68 @@ namespace Fishing.Scripts.Minigames
         public void Draw(SpriteBatch spriteBatch)
         {
             canvas.Draw(spriteBatch);
-            /*minigameArea.Draw(spriteBatch);
-            fishingCursor.Draw(spriteBatch);
-            for (int i = 0; i < score; i++)
-            {
-                progressionBar[i].Draw(spriteBatch);
-            }
-            backdropRect.Draw(spriteBatch);*/
         }
         private void OnKeyHit(Object o,KeyboardInputEventArgs e)
         {
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.K))
             {
-                fishShadow.position = Helper.GetRandomPos((int)position.X, (int)position.Y, (int)position.X + 80, (int)position.Y + 80);
+                AudioManager.PlayCue("seagull_chirp");
             }
+
         }
         public void LoadContent(ContentManager contentManager)
         {
-            minigameArea.LoadContent(contentManager);
             canvas.LoadContent(contentManager);
         }
-        public int CalculateScore()
+        private float GetRandomSpeed() => random.Next((int)baseSpeed+difficultyBaseSpeedModifier, (int)(baseSpeed +difficultyBaseSpeedModifier+4+(int)Math.Pow(difficulty*1.85,3)));
+        private void CalculateNewPositionToSwimTowards()=> fishTargetDestination = Helper.GetRandomPos((int)position.X, (int)position.Y, (int)position.X + 80 - (int)fishShadow.size.X, (int)position.Y + 80 - (int)fishShadow.size.Y);
+        public void Update(GameTime gameTime)
         {
-            if((fishingCursor.position.X >=position.X+12&& fishingCursor.position.X <= position.X + 17)|| (fishingCursor.position.X > position.X + 23 && fishingCursor.position.X <= position.X + 28)) { return scoring[0]; }
-            if ((fishingCursor.position.X > position.X + 17 && fishingCursor.position.X <= position.X + 19) || (fishingCursor.position.X > position.X + 21 && fishingCursor.position.X <= position.X + 23)) { return scoring[1]; }
-            if ((fishingCursor.position.X > position.X + 19 && fishingCursor.position.X <= position.X + 21)) { return scoring[2]; }
-            return -1;
-        }
-        private float GetRandomSpeed() => (random.Next((int)baseSpeed, (int)(baseSpeed + 10)))*(1f+difficulty);
-        private int CalculateMinValueForRandomTime() => (35+(int)difficulty*100) - (-10 * (int)difficulty * 10);
-        private float GetRandomTimeNextDirChange() 
-        {
-            if(fishingCursor.position.X<= position.X + 12 || fishingCursor.position.X >= this.position.X + 28)
+            velocity = fishTargetDestination- fishShadow.position;
+            noiseTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if(noiseTimer <= 0)
             {
-                if (wasInVoidLastTime) {
-                    locationScore += punishmentIncrement;
+                movementNoise = new Vector2
+                (
+                    //rand * (maximum - minimum) + minimum
+                    (float)ReferenceHolder.random.NextDouble() * 2 - 1,
+                    (float)ReferenceHolder.random.NextDouble() * 2 - 1
+                );
+                movementNoise *= noiseStrength;
+                noiseTimer=randomNoiseCalculationInterval;
+            }
+
+            if (!canDecreasePoints)
+            {
+                spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (spawnTimer <= 0)
+                {
+                    canDecreasePoints = true;
                 }
-                else {
-                    locationScore = punishmentIncrement;
-                }
-                wasInVoidLastTime = true;
+            }
+            if (InputManager.GetMouseRect(20).Intersects(fishShadow.GetCollisionBox()))
+            {
+                scoreBar.DecreaseValue((float)positiveScoreIncrease*(float)gameTime.ElapsedGameTime.TotalSeconds);
             }
             else
             {
-                if (!wasInVoidLastTime){
-                    locationScore += punishmentIncrement;
+                if (canDecreasePoints)
+                {
+                    scoreBar.IncreaseValue(negativeScoreDecrease * (float)gameTime.ElapsedGameTime.TotalSeconds);
                 }
-                else{
-                    locationScore = punishmentIncrement;
-                }
-                wasInVoidLastTime = false;
             }
-            if(locationScore >= .1){ locationScore = .09f; }
-            int num = CalculateMinValueForRandomTime();
-            return Math.Clamp((random.Next( num>= 100 ? num/10:num, 65)/100)+random.Next(-3,5)/100, (.35f - ((-1 * difficulty)/10))+locationScore, .9f); 
-        }
-        
-        public void Update(GameTime gameTime)
-        {
-            canvas.Update(gameTime);
-           /* timerDirectionChange -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (timerDirectionChange <= 0)
+            if (Math.Abs(velocity.X) <= distanceThreshold && Math.Abs(velocity.Y) <= distanceThreshold)
             {
-                direction *= -1;
-                timerDirectionChange = GetRandomTimeNextDirChange();
+                CalculateNewPositionToSwimTowards();
                 currentSpeed = GetRandomSpeed();
             }
-            if(fishingCursor.position.X <= minigameArea.position.X+1 || fishingCursor.position.X >= minigameArea.position.X + 38)
+            if (fishTargetDestination!= fishShadow.position)
             {
-                fishingCursor.position = new Vector2(Math.Clamp(fishingCursor.position.X, position.X + 1, position.X + 38), fishingCursor.position.Y);
-                direction *= -1;
+                fishShadow.position+=Vector2.Normalize(velocity+movementNoise)*currentSpeed*(float)gameTime.ElapsedGameTime.TotalSeconds;
             }
-
-            fishingCursor.position += new Vector2(currentSpeed * direction, 0) * (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (InputManager.IsMouseButtonPressed(0))
-            {
-                score += CalculateScore();
-                if(score < 0)
-                {
-                    score = 0;
-                    ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.WaitingForFish;
-                }else  if(score >= progressionBar.Length)
-                {
-                    OnFishCatchEvent?.Invoke(this,new FishingMinigameEventArgs { fishID=this.fishID });
-
-                }
-          
-            }*/
-            minigameArea.Update(gameTime);
+            destinationPoint.position = fishTargetDestination;
+            System.Diagnostics.Debug.WriteLine(velocity);
+            canvas.Update(gameTime);
         }
     }
 }

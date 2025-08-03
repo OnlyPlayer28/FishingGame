@@ -95,7 +95,6 @@ namespace Core.Debug
     }
     public abstract class DebugShape :AffectableByEffects,IActive,IComponent
     {
-        public Vector2 size { get; set; }
         public Texture2D texture { get; set; }
         public Color color { get; set; } = Color.White;
         public Color originalColor { get; set; }
@@ -117,13 +116,13 @@ namespace Core.Debug
         {
             return new Rectangle((int)position.X+(int)posOffset.X, (int)position.Y+(int)posOffset.Y, (int)size.X, (int)size.Y);
         }
-        public virtual void Draw(SpriteBatch spriteBatch)
+        public override void Draw(SpriteBatch spriteBatch)
         {
             if(isActive)
                 spriteBatch.Draw(texture, position+posOffset, new Rectangle(0,0,texture.Width,texture.Height),Helper.MultiplyColors(originalColor,color)*transparency, rotation, origin, size, SpriteEffects.None, layer);
         }
 
-        public virtual void LoadContent(ContentManager contentManager)
+        public override void LoadContent(ContentManager contentManager)
         {
         }
 

@@ -30,19 +30,11 @@ namespace Core.Components
         public string name { get; set; }
         [JsonIgnore]
         public Rectangle spriteRect { get; set; }
-
         public Rectangle tilemapLocationRect { get; set; }
-        public Vector2 position { get; set; }
-
-
         public Vector2 origin { get; private set; } = Vector2.Zero;
-
-        public Vector2 size { get; set;  }
-
         [JsonIgnore]
         public Texture2D texture { get; private set; }
         public Color color { get; set; } = Color.White;
-
         public string texturePath { get; private set; }
         [JsonIgnore]
         public float layer { get; set; }
@@ -93,15 +85,25 @@ namespace Core.Components
         }
         public Sprite(Sprite sprite)
         {
-            this.name = sprite.name;
-            this.position = sprite.position;
-            this.size = sprite.size;
-            this.texturePath = sprite.texturePath;
-            this.layer = sprite.layer;
-            this.spriteRect = sprite.spriteRect;
-            this.tilemapLocationRect = sprite.tilemapLocationRect;
-            this.color = sprite.color;
-            animations = new List<Animation>();
+            name = sprite.name;
+            position = sprite.position;
+            size = sprite.size;
+            texturePath = sprite.texturePath;
+            layer = sprite.layer;
+            spriteRect = sprite.spriteRect;
+            tilemapLocationRect = sprite.tilemapLocationRect;
+            color = sprite.color;
+            if (sprite.animations.Count > 0)
+            {
+                foreach (var item in sprite.animations)
+                {
+                    animations.Add(new Animation(item));
+                }
+            }
+            else
+            {
+                animations = new List<Animation>();
+            }
 
         }
         /// <summary>
@@ -220,9 +222,20 @@ namespace Core.Components
         {
             this.texture = texture;
         }
-        public  void LoadContent(ContentManager contentManager)
+        public override void LoadContent(ContentManager contentManager)
         {
             texture =contentManager.Load<Texture2D>(texturePath);
+        }
+        public Sprite AddAnimation(Animation animationToAdd)
+        {
+            if(animations.Any(p=>p.name== animationToAdd.name)) { return this; }
+            animations.Add(animationToAdd);
+            return this;
+        }
+        public Sprite PlayAnimation(Animation animationToPlay,bool looping = true)
+        {
+            animations.Where(p => p == animationToPlay).FirstOrDefault().Play().SetLooping(looping);
+            return this;
         }
         public Sprite PlayAnimation(string name,bool looping = true)
         {
@@ -247,7 +260,7 @@ namespace Core.Components
             animations.ForEach(p => p.Stop());
         }
 
-        public void Draw(SpriteBatch spriteBatch)
+        public override void Draw(SpriteBatch spriteBatch)
         {
             if (!isActive) { return; }
             try
@@ -260,7 +273,7 @@ namespace Core.Components
                 {
                     spriteBatch.Draw(texture, position+posOffset, tilemapLocationRect, color * transparency, rotation, origin, scale, spriteEffects, layer);
                 }
-            }catch(Exception e)
+            }catch(Exception )
             {
                 System.Diagnostics.Debug.WriteLine($"Error drawing sprite: Missing texture; sprite: {name}");
             }

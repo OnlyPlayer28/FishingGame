@@ -30,15 +30,17 @@ namespace Core.UI.Elements
         public bool isActive { get; set; }
         public string name { get; set; }
         public float layer { get; set; }
-        private bool displayProgressOnMouseOver { get; set; } = false;
-        private float value { get; set; } = 0;
+        private bool displayProgressOnMouseOver = false;
+        private float value  = 0;
 
         public  float minValue { get;private set; }
         public float maxValue { get; private set; }
         private Rect fillRectangle;
         private Rect backgroundRectangle;
+        private Rect backgroundOutline;
         public bool ignoreMouseInput { get; set; }
         private float stepSize;
+        private bool isHorizontal;
 
         private ColorPerPercentage[] colorGradient = null;
         public ProgressBar(Vector2 position, Vector2 size, Color backgroundColor,Color outlineColor,Color progressFillColor ,bool isActive, string name="", float layer=0, bool displayProgressOnMouseOver=false)
@@ -50,8 +52,11 @@ namespace Core.UI.Elements
             this.name = name;
             this.layer = layer;
             this.displayProgressOnMouseOver = displayProgressOnMouseOver;
-            backgroundRectangle = new Rect(this.position, this.size,outlineColor,true,this.layer).SetFillColor(backgroundColor);
-            fillRectangle = new Rect(this.position + Vector2.One, this.size - new Vector2(2, 2), progressFillColor, true, this.layer - .0000001f);
+            backgroundRectangle = new Rect(this.position, this.size,Color.Transparent,true,this.layer-.000001f).SetFillColor(backgroundColor);
+            backgroundOutline = new Rect(this.position, this.size, outlineColor, false, this.layer);
+            fillRectangle = new Rect(this.position + (Vector2.One), this.size - new Vector2(2,2), progressFillColor, true, this.layer - .000002f);
+
+            isHorizontal = fillRectangle.size.X > fillRectangle.size.Y ? true : false;
         }
         public IActive SetActive(bool active)
         {
@@ -70,7 +75,7 @@ namespace Core.UI.Elements
             this.minValue = min;
             this.maxValue = max;
 
-            stepSize = (this.size - new Vector2(2, 2)).X /(this.maxValue - this.minValue);
+            stepSize =isHorizontal? (this.size - new Vector2(2, 2)).X /(this.maxValue - this.minValue): (this.size - new Vector2(2, 2)).Y / (this.maxValue - this.minValue);
             return this;
         }
         public float GetValue()
@@ -89,6 +94,13 @@ namespace Core.UI.Elements
             return this;
         }
 
+        public ProgressBar IncreaseValue(float value)
+        {
+            this.value += value;
+            if (this.value > maxValue) { this.value = maxValue;}
+            return this;
+        }
+
         public ProgressBar SetProgressDisplayOnMouseOver(bool displayProgress)
         {
             displayProgressOnMouseOver = displayProgress;
@@ -99,6 +111,7 @@ namespace Core.UI.Elements
             if(!isActive) { return; }
             backgroundRectangle.Draw(spriteBatch);
             fillRectangle.Draw(spriteBatch);
+            backgroundOutline.Draw(spriteBatch);
 
         }
         public void SetFillColor(Color color)
@@ -127,13 +140,16 @@ namespace Core.UI.Elements
                     if (currentPercentage <= colorGradient[i].percentage)
                     {
                         if (fillRectangle.GetColor() != colorGradient[i].color) { SetFillColor(colorGradient[i].color); }
-
                         break;
                     }
 
                 }
             }
-            fillRectangle.SetSize(new Vector2((stepSize * value), fillRectangle.size.Y));
+            if(isHorizontal)
+                fillRectangle.SetSize(new Vector2((stepSize * value), fillRectangle.size.Y));
+            else
+                fillRectangle.SetSize(new Vector2( fillRectangle.size.X, (stepSize * value)));
+            //fillRectangle.rotation = 90;
         }
 
         public void OnMouseOver(Object o,MouseInputEventArgs e)

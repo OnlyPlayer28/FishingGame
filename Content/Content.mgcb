@@ -133,6 +133,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Props/enviroment.png
 
+#begin Art/Props/enviroment.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Props/enviroment.png
+
 #begin Art/UI/bodyParts.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -157,21 +169,10 @@
 /processorParam:TextureFormat=Color
 /build:Art/UI/UI.png
 
-#begin Art/UI/UI.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/UI/UI.png
-
 #begin Audio/error.wav
-/importer:
-/processor:
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
 /build:Audio/error.wav
 
 #begin Audio/fishingSounds.xgs
@@ -233,6 +234,9 @@
 
 #begin Data/Localization/en.json
 /copy:Data/Localization/en.json
+
+#begin Data/Settings/backgroundObjects.json
+/copy:Data/Settings/backgroundObjects.json
 
 #begin Data/Settings/body_parts.json
 /copy:Data/Settings/body_parts.json

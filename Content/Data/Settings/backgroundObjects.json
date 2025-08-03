@@ -1,0 +1,39 @@
+[
+  {
+    "path": "Art/Props/enviroment",
+    "spriteName": "",
+    "mainSpriteTilemapPosition": {
+      "X": 58,
+      "Y": 0,
+      "Width": 5,
+      "Height": 5
+    },
+    "animationFrames": [],
+    "animationFPS": 1
+  },
+  {
+    "path": "Art/Props/enviroment",
+    "spriteName": "seagull_chirp",
+    "mainSpriteTilemapPosition": {
+      "X": 63,
+      "Y": 0,
+      "Width": 3,
+      "Height": 2
+    },
+    "animationFrames": [
+      {
+        "X": 63,
+        "Y": 0,
+        "Width": 3,
+        "Height": 2
+      },
+      {
+        "X": 66,
+        "Y": 0,
+        "Width": 3,
+        "Height": 2
+      }
+    ],
+    "animationFPS": 4
+  }
+]

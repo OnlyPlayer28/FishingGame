@@ -54,7 +54,6 @@ namespace Core.Audio
         public static List<Cue> cuesPlaying;
         private const string defaultAudioPath = "Content/Audio";
 
-        private static int musicStreamingCount;
         private const int musicStreamingLimit = 5;
         static AudioManager()
         {
@@ -99,7 +98,7 @@ namespace Core.Audio
             }
             catch (Exception)
             {
-
+                System.Diagnostics.Debug.WriteLine(cueName);
                 throw;
             }
 
@@ -182,7 +181,7 @@ namespace Core.Audio
                 currentMusicStream.Metrics.Volume =  sceneName == "restaurantScene"? backdropMusicVolume*musicVolume:musicVolume;
                 currentMusicStream.Play();
                 if (lastPlayedSongs.Count == 3) { lastPlayedSongs.Remove(lastPlayedSongs.First()); }
-            }catch(Exception e)
+            }catch(Exception)
             {
 
             }

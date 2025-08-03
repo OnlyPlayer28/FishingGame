@@ -34,12 +34,11 @@ namespace Fishing.Scripts.Upgrades
         private Button moreInfoDropdown;
         private Button upgradeButton;
         private Button clickAreaButton;
-        private Button extendedClickAreaButton;
 
         public Upgrade upgradeInfo { get; private set; }
         public EventHandler OnUpgradeEvent;
 
-        private Sprite[] dropdownUI;
+        private Rect[] dropdownUI;
         private int currentLevel = 0;
         public UpgradeContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, Upgrade upgradeType,string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
@@ -61,7 +60,7 @@ namespace Fishing.Scripts.Upgrades
             upgradeButton.OnButtonClickEvent += OnButtonClick;
             clickAreaButton.OnButtonClickEvent += OnButtonClick;
 
-            dropdownUI = new Sprite[] { dropdownBackdrop.image };
+            dropdownUI = new Rect[] { ((Rect)dropdownBackdrop.objectToDraw) };
 
             canvas.AddUIELement(icon);
             canvas.AddUIELement(backdrop);

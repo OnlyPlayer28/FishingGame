@@ -55,7 +55,7 @@ namespace Fishing.Scripts.UI
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#a8b5b2"), true, layer).SetFillColor(Helper.HexToRgb("#c7cfcc")),isActive=false);
             backdrop.SetActive(false);
             mesh = new Image(new Sprite(position + new Vector2((size.X/4),10)+new Vector2(28,15), new Rectangle(28, 54, 57, 30), "Art/UI/UI", layer: layer - .00001f),true,false);
-            mesh.image.SetOrigin(Origin.Center);
+            ((Sprite)mesh.objectToDraw).SetOrigin(Origin.Center);
             inventoryBar = new ItemSelectionBar(position + new Vector2(11, size.Y-25), "bar", layer - .001f, 5, 2, Tags.Friable, Game1.player.inventory,
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
 
@@ -84,14 +84,14 @@ namespace Fishing.Scripts.UI
         private void OnMouseButtonClicked(Object o,MouseInputEventArgs e)
         {
             if (!isActive) { return; }
-            if(e.mouseButton == MouseButton.Left&&InputManager.GetMouseRect().Intersects(mesh.image.GetCollisionRect()))
+            if(e.mouseButton == MouseButton.Left&&InputManager.GetMouseRect().Intersects(((Sprite)mesh.objectToDraw).GetCollisionRect()))
             {
                 if (fryingStage == FryingStage.Burning)
                 {
-                    mesh.image.StopAllEffects();
+                    ((Sprite)mesh.objectToDraw).StopAllEffects();
                     Game1.player.inventory.AddItem(Game1.GetItem(recipes.Where(p => p.input == currentItemBeingFried).First().output));
                     OnFryingEndEvent?.Invoke(this, EventArgs.Empty);
-                    mesh.image.AddEffect( new Scale(1.15f, .095f, mesh.image));
+                    ((Sprite)mesh.objectToDraw).AddEffect( new Scale(1.15f, .095f, mesh.objectToDraw));
                 }
             }
         }
@@ -100,7 +100,7 @@ namespace Fishing.Scripts.UI
             if (fryingStage ==FryingStage.None)
             {
                 AudioManager.PlayCue("sizzle");
-                mesh.image.AddEffect(new Shake(.02f,fryingTime, mesh.image));
+                ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f,fryingTime, mesh.objectToDraw));
                 currentItemBeingFried = e.ID;
                 Game1.player.inventory.AddItem(Game1.GetItem((int)currentItemBeingFried), -1);
                 fryingStage = FryingStage.Frying;
@@ -110,7 +110,7 @@ namespace Fishing.Scripts.UI
         }
         private void OnFryingEnd(Object o,EventArgs e)
         {
-            mesh.image.StopAllEffects();
+            ((Sprite)mesh.objectToDraw).StopAllEffects();
             AudioManager.StopCue("sizzle");
             fryingProgress.SetMaxAndMinValues(0, fryingTime);
             fryingProgress.SetValue(fryingTime);
@@ -122,7 +122,7 @@ namespace Fishing.Scripts.UI
             AudioManager.StopCue("sizzle");
             AudioManager.PlayCue("frying_ended");
             AudioManager.PlayCue("sizzle");
-            mesh.image.AddEffect(new Shake(.02f, timeUntilBurned, mesh.image));
+            ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f, timeUntilBurned, mesh.objectToDraw));
             fryingProgress.SetMaxAndMinValues(0, timeUntilBurned);
             fryingProgress.SetValue(timeUntilBurned);
             fryingStage = FryingStage.Burning;

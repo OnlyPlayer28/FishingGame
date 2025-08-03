@@ -127,7 +127,6 @@ namespace Core
             }
             return total;
         }
-
         public static Color HexToRgb(string hex)
         {
 
@@ -143,7 +142,6 @@ namespace Core
 
             return new Color(red, green, blue);
         }
-
         /// <summary>
         ///  Converts a Vector2 position and size into a rectangle.
         /// </summary>
@@ -162,7 +160,6 @@ namespace Core
         /// <param name="canUpscale"></param>
         /// <param name="limitUpscaleSize"></param>
         /// <returns><see cref="Vector2"/></returns>
-        
         public static Vector2 FitSizeIntoBounds(Vector2 size,Vector2 bounds,bool canUpscale = false,float limitUpscaleSize = 5)
         {
             float xOverBounds = size.X - bounds.X;
@@ -182,8 +179,6 @@ namespace Core
 
             return (scaleCorrection.X > 1) ? canUpscale?scaleCorrection.X>limitUpscaleSize?new Vector2(limitUpscaleSize):scaleCorrection:Vector2.One : scaleCorrection;
         }
-
-
         public static Color MultiplyColors(Color color1,Color color2)
         {
             return new Color
@@ -194,7 +189,6 @@ namespace Core
                     color1.A / 255f * color2.A / 255f
                 );
         }
-
         public static Color GetRandomColor() => new Color(ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256));
         public static Vector2 GetRandomPos(int minX, int minY, int maxX, int maxY) => new Vector2(ReferenceHolder.random.Next(minX, maxX+1), ReferenceHolder.random.Next(minY, maxY+1));
     }

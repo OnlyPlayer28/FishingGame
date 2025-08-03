@@ -105,20 +105,20 @@ namespace Core
         }
 
         /// <summary>
-        /// Returns a scaled mouse <see cref="Rectangle"/> accoding to the current <see cref="Camera.zoom"/>
+        /// Returns a scaled mouse <see cref="Rectangle"/> according to the current <see cref="Camera.zoom"
         /// </summary>
+        /// <param name="widthOfMouseRect">Width of a centered square in non-scaled pixels around the mouse cursor</param>
         /// <returns></returns>
-        public static Rectangle GetMouseRect()
+        public static Rectangle GetMouseRect(int widthOfMouseRect = 1)
         {
-
-            return new Rectangle((int)(Mouse.GetState().Position.X/CameraManager.GetCurrentCamera().zoom), (int)(Mouse.GetState().Position.Y/ CameraManager.GetCurrentCamera().zoom), 1, 1);
+            return new Rectangle((int)(Mouse.GetState().Position.X/CameraManager.GetCurrentCamera().zoom)-(int)(widthOfMouseRect/2), (int)(Mouse.GetState().Position.Y/ CameraManager.GetCurrentCamera().zoom) - (int)(widthOfMouseRect / 2), widthOfMouseRect, widthOfMouseRect);
         }
         /// <summary>
         /// Don't use for checking input!Subscribe to the events instead.
         /// </summary>
         public static bool AreKeysBeingPressedDown(bool allHaveToBePressed = false, params Keys[] keys)
         {
-            
+            GetMouseRect();
             foreach (Keys item in keys)
             {
                 if (Keyboard.GetState().IsKeyDown(item) && previousKeyobardState.IsKeyUp(item))

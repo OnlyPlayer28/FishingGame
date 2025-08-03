@@ -131,7 +131,7 @@ namespace Fishing.Scripts
                     fishingState = FishingState.WaitingForFish;
                     break;
                 case FishingState.HookingFish:
-                    minigame = new FishingMinigame(0, new Vector2(24, 20),GenerateFishToCatch());
+                    minigame = new FishingMinigame(new Vector2(24, 20),GenerateFishToCatch());
                     OnFishHookEvent?.Invoke(this, new FishHookEventArgs { fishingMinigame = minigame });
 
                     fishingState = FishingState.FishingMinigame;
@@ -156,7 +156,7 @@ namespace Fishing.Scripts
         public void OnFishAppear(Object o,EventArgs e)
         {
 
-            AudioManager.PlayCue("water_splash_2");
+            AudioManager.PlayCue("water_splash");
             waitingTime = Game1.player.fishHookReactionTime;
             fishHookedWarningSprite.position = bobber.position + new Vector2(5, -4);
             fishHookedWarningSprite.AddEffect(new Shake(.05f, Game1.player.fishHookReactionTime, fishHookedWarningSprite));
