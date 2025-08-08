@@ -44,6 +44,10 @@ namespace Fishing.Scripts
             ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.FishingResults;
             ((FishingScene)Game1.stateManager.GetActiveGameState()).fishingResultsScreen.SetFish(e.fishID).SetActive(true);
         }
+        public void OnFishingFailed(Object o,EventArgs e)
+        {
+            (Game1.stateManager.GetActiveGameState() as FishingScene).boat.fishingState = FishingState.Ascending;
+        }
 
         public void OnFishHook(Object sender,FishHookEventArgs e)
         {

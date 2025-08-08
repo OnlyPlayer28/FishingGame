@@ -23,70 +23,72 @@ namespace Fishing.Scripts.Minigames
         public int fishID;
     }
 
+    public enum FishingMinigameState
+    {
+        NoPunishment,
+        FishReeling,
+        FishEscaping,
+        CaughtFish,
+        FailedFishing
+
+    }
     public class FishingMinigame : IComponent
     {
+        #region UI
         private Canvas canvas;
-        public Sprite minigameArea { get; set; }
-        public Line[] progressionBar { get; set; }= new Line[5];
-        public Rect backdropRect { get; set; }
         private ProgressBar scoreBar;
-
-        private float difficulty { get; set; }
-        private float baseSpeed = 20f;
-        private float currentSpeed { get; set; } 
-
-        public Vector2 position { get; private set; }
-        public int fishID { get; private set; }
-
-        public EventHandler<FishingMinigameEventArgs> OnFishCatchEvent { get; set; }
-
-
-        private Random random;
-        //used to "punish" the cursor for being over void/scoreable area for too long.
-        public float locationScore;
-        private bool wasInVoidLastTime = false;
-        private float punishmentIncrement = .05f;
-
         private Image backdrop;
         private Image fishShadow;
-        private Vector2 fishTargetDestination;
-        private Image destinationPoint;
-        private Image testImage;
-        Vector2 velocity;
-        private float distanceThreshold = 1.5f;
-
+        #endregion UI
+        public EventHandler<FishingMinigameEventArgs> OnFishCatchEvent { get; set; }
+        public EventHandler OnFishingFailedEvent { get; set; }
+        private Random random;
+        #region Settings
+        private FishingMinigameState minigameState;
         private int maxPoints = 100;
         private int positiveScoreIncrease = 10;
         private int negativeScoreDecrease = 6;
         private float spawnPointDecreaseSafeguardTime = 2f;
-        private bool canDecreasePoints = false;
-        private float spawnTimer;
-        private int difficultyBaseSpeedModifier;
-        private Vector2 movementNoise;
         private float noiseStrength = 3f;
         private float randomNoiseCalculationInterval = .2f;
+        private float pauseTimeOnFishingEnded = 1.5f;
+        private int difficultyBaseSpeedModifier;
+        private float distanceThreshold = 1.5f;
+        private float difficulty;
+        private float baseSpeed = 20f;
+        #endregion Settings
+        #region Timers
+        private float spawnTimer;
         private float noiseTimer = 0;
+        #endregion Timers
+        #region Variables
+        public Vector2 position { get; private set; }
+        private Vector2 movementNoise;
+        private Vector2 fishTargetDestination;
+        private Vector2 velocity;
+        private float currentSpeed;
+        public int fishID { get; private set; }
+        #endregion Variables
         public FishingMinigame(Vector2 position, int fishID)
         {
             canvas = new Canvas("canvas", true);
 
             backdrop = new Image(new Rect(position,new Vector2(80),ReferenceHolder.DarkBrown,true,.000001f).SetFillColor(new Color(131,204,211)));
             fishShadow = new Image(new Rect(position, new Vector2(10, 5), Color.Gray, true).SetFillColor(Color.Blue));
-            destinationPoint = new Image(new Line(position, Vector2.One, Color.Red));
             scoreBar = new ProgressBar(position + new Vector2(85, 0), new Vector2(7, 80), ReferenceHolder.Green, ReferenceHolder.DarkBrown, ReferenceHolder.Red, true,layer:.02f).SetMaxAndMinValues(0, maxPoints);
-            scoreBar.SetValue(scoreBar.maxValue);
+            scoreBar.SetValue(scoreBar.maxValue*.8f);
 
             canvas.AddUIELement(backdrop);
             canvas.AddUIELement(fishShadow);
-           // canvas.AddUIELement(destinationPoint);
             canvas.AddUIELement(scoreBar);
             
             currentSpeed = baseSpeed;
             random = new Random();
-            this.difficulty = /*((Fish)Game1.GetItem(fishID)).difficulty;*/1f;
+            this.difficulty = ((Fish)Game1.GetItem(fishID)).difficulty;
             difficultyBaseSpeedModifier = (int)Math.Pow(difficulty * 7.55,2);
             this.position = position;
             spawnTimer = spawnPointDecreaseSafeguardTime;
+            minigameState = FishingMinigameState.NoPunishment;
 
             LoadContent(Game1.contentManager);
             this.fishID = fishID;
@@ -95,20 +97,12 @@ namespace Fishing.Scripts.Minigames
             CalculateNewPositionToSwimTowards();
 
             OnFishCatchEvent += Game1.player.OnFishCatch;
-            InputManager.OnKeyboardPressEvent += OnKeyHit;
+            OnFishingFailedEvent += Game1.player.OnFishingFailed;
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
             canvas.Draw(spriteBatch);
-        }
-        private void OnKeyHit(Object o,KeyboardInputEventArgs e)
-        {
-            if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.K))
-            {
-                AudioManager.PlayCue("seagull_chirp");
-            }
-
         }
         public void LoadContent(ContentManager contentManager)
         {
@@ -116,52 +110,95 @@ namespace Fishing.Scripts.Minigames
         }
         private float GetRandomSpeed() => random.Next((int)baseSpeed+difficultyBaseSpeedModifier, (int)(baseSpeed +difficultyBaseSpeedModifier+4+(int)Math.Pow(difficulty*1.85,3)));
         private void CalculateNewPositionToSwimTowards()=> fishTargetDestination = Helper.GetRandomPos((int)position.X, (int)position.Y, (int)position.X + 80 - (int)fishShadow.size.X, (int)position.Y + 80 - (int)fishShadow.size.Y);
+        private void ManageMinigameAudio()
+        {
+            switch (minigameState)
+            {
+                case FishingMinigameState.FishReeling:
+                    AudioManager.StopCue("reeling_out");
+                    if (!AudioManager.IsPlayingCue("reeling")) { AudioManager.PlayCue("reeling"); }
+                    break;
+                case FishingMinigameState.FishEscaping:
+                    AudioManager.StopCue("reeling");
+                    if (!AudioManager.IsPlayingCue("reeling_out")) { AudioManager.PlayCue("reeling_out"); }
+                    break;
+                default:
+                    break;
+            }
+        }
+        private void StopReelingSounds()
+        {
+            AudioManager.StopCue("reeling");
+            AudioManager.StopCue("reeling_out");
+        }
         public void Update(GameTime gameTime)
         {
-            velocity = fishTargetDestination- fishShadow.position;
-            noiseTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if(noiseTimer <= 0)
-            {
-                movementNoise = new Vector2
-                (
-                    //rand * (maximum - minimum) + minimum
-                    (float)ReferenceHolder.random.NextDouble() * 2 - 1,
-                    (float)ReferenceHolder.random.NextDouble() * 2 - 1
-                );
-                movementNoise *= noiseStrength;
-                noiseTimer=randomNoiseCalculationInterval;
-            }
 
-            if (!canDecreasePoints)
+            switch (minigameState)
             {
-                spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-                if (spawnTimer <= 0)
-                {
-                    canDecreasePoints = true;
-                }
+                case FishingMinigameState.NoPunishment:
+                    spawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (spawnTimer <= 0)
+                    {
+                        minigameState = FishingMinigameState.FishEscaping;
+                    }
+                    break;
+                case FishingMinigameState.CaughtFish:
+                    pauseTimeOnFishingEnded -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (pauseTimeOnFishingEnded <= 0) { OnFishCatchEvent?.Invoke(this, new FishingMinigameEventArgs { fishID = fishID }); }
+
+                    break;
+                case FishingMinigameState.FailedFishing:
+                    pauseTimeOnFishingEnded -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (pauseTimeOnFishingEnded <= 0) { OnFishingFailedEvent?.Invoke(this, EventArgs.Empty); }
+                    break;
+                default:
+                    velocity = fishTargetDestination - fishShadow.position;
+                    noiseTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (InputManager.GetMouseRect(20).Intersects(fishShadow.GetCollisionBox()))
+                    {
+                        minigameState = FishingMinigameState.FishReeling;
+                        scoreBar.DecreaseValue((float)positiveScoreIncrease * (float)gameTime.ElapsedGameTime.TotalSeconds);
+                    }
+                    else
+                    {
+                        minigameState = FishingMinigameState.FishEscaping;
+                        scoreBar.IncreaseValue(negativeScoreDecrease * (float)gameTime.ElapsedGameTime.TotalSeconds);
+                    }
+
+                    if (Math.Abs(velocity.X) <= distanceThreshold && Math.Abs(velocity.Y) <= distanceThreshold)
+                    {
+                        CalculateNewPositionToSwimTowards();
+                        currentSpeed = GetRandomSpeed();
+                    }
+                    if (fishTargetDestination != fishShadow.position)
+                    {
+                        fishShadow.position += Vector2.Normalize(velocity + movementNoise) * currentSpeed * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    }
+                    if (noiseTimer <= 0)
+                    {
+                        movementNoise = new Vector2
+                        (
+                            //rand * (maximum - minimum) + minimum
+                            (float)ReferenceHolder.random.NextDouble() * 2 - 1,
+                            (float)ReferenceHolder.random.NextDouble() * 2 - 1
+                        );
+                        movementNoise *= noiseStrength;
+                        noiseTimer = randomNoiseCalculationInterval;
+                    }
+                    break;
             }
-            if (InputManager.GetMouseRect(20).Intersects(fishShadow.GetCollisionBox()))
+            if (scoreBar.GetValue()==0)
             {
-                scoreBar.DecreaseValue((float)positiveScoreIncrease*(float)gameTime.ElapsedGameTime.TotalSeconds);
+                StopReelingSounds();
+                minigameState = FishingMinigameState.CaughtFish;
             }
-            else
+            else if(scoreBar.GetValue()==maxPoints)
             {
-                if (canDecreasePoints)
-                {
-                    scoreBar.IncreaseValue(negativeScoreDecrease * (float)gameTime.ElapsedGameTime.TotalSeconds);
-                }
+                StopReelingSounds();
+                minigameState = FishingMinigameState.FailedFishing;
             }
-            if (Math.Abs(velocity.X) <= distanceThreshold && Math.Abs(velocity.Y) <= distanceThreshold)
-            {
-                CalculateNewPositionToSwimTowards();
-                currentSpeed = GetRandomSpeed();
-            }
-            if (fishTargetDestination!= fishShadow.position)
-            {
-                fishShadow.position+=Vector2.Normalize(velocity+movementNoise)*currentSpeed*(float)gameTime.ElapsedGameTime.TotalSeconds;
-            }
-            destinationPoint.position = fishTargetDestination;
-            System.Diagnostics.Debug.WriteLine(velocity);
+            ManageMinigameAudio();
             canvas.Update(gameTime);
         }
     }

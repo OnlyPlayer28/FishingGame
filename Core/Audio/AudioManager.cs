@@ -45,7 +45,6 @@ namespace Core.Audio
         public static SongInfo lastSong;
 
 #nullable disable
-
         public static float musicVolume { get; set; } = 1;
         public const float backdropMusicVolume = .05f;
         public static float sfxVolume = 1f;
@@ -66,20 +65,25 @@ namespace Core.Audio
             musicBank = new WaveBank(audioEngine, "Content/Audio/Music Bank.xwb", 0, 50);
             currentMusicStream = null;
             audioCategory = audioEngine.GetCategory("Default");
-
         }
 
 
         public static void Update(GameTime gameTime)
         {
             audioEngine.Update();
-
         }
         public static void Dispose()
         {
             waveBank.Dispose();
             soundBank.Dispose();
             audioEngine.Dispose();
+        }
+        public static bool IsPlayingCue(string cueName) => cuesPlaying.Any(p => p.Name == cueName && p.IsPlaying);
+        public static bool ContainsCue(string cueName, out Cue cueFound) 
+        { 
+            cueFound = cuesPlaying.Where(p => p.Name == cueName).FirstOrDefault();
+            if(cueFound != null) return true;
+            else return false;
         }
         public static void PlayCue(string cueName)
         {
@@ -98,10 +102,9 @@ namespace Core.Audio
             }
             catch (Exception)
             {
-                System.Diagnostics.Debug.WriteLine(cueName);
+                System.Diagnostics.Debug.WriteLine("There was an issue playing cue {0}",cueName);
                 throw;
             }
-
         }
         public static void SetMusicVolume(float volume)
         {
@@ -120,13 +123,18 @@ namespace Core.Audio
         }
         public static void StopCue(string cueName)
         {
+            Cue cueFound;
             try
             {
-                cuesPlaying.Where(p => p.Name == cueName).First().Stop(AudioStopOptions.Immediate);
+                if(ContainsCue(cueName, out cueFound))
+                {
+                    cueFound.Stop(AudioStopOptions.Immediate);
+                    cuesPlaying.Remove(cueFound);
+                }
             }
             catch(Exception)
             {
-
+                
             }
         }
 
@@ -170,7 +178,6 @@ namespace Core.Audio
                 {
                     if (currentMusicStream != null && !currentMusicStream.Disposed)
                     {
-                        //
                         StreamLoader.FreeStreamedSound(ref currentMusicStream);
                         currentMusicStream = null;
                     }

@@ -13,6 +13,9 @@ using Core.Audio;
 using Core.Animations;
 using Fishing.Scripts.BellsAndWhistles;
 using System.Linq;
+using Core.Debug;
+using Core.Particles;
+using Core.Effects;
 
 namespace Fishing.Scripts.Scenes
 {
@@ -43,7 +46,6 @@ namespace Fishing.Scripts.Scenes
         private Texture2D scrollingWaves;
 
         private InputField inputField;
-
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
@@ -60,6 +62,8 @@ namespace Fishing.Scripts.Scenes
                 backgroundObjectsHolder[i] = backgroundSprites[i].GetSprite();
             }
             //randomBackgroundStuff = new List<BackgroundMovingObject>();
+           /* testParticles = new ParticleEmmiter(new Particle(Vector2.Zero, sprite: new Sprite(Vector2.Zero, new Rectangle(4, 5, 1, 1), "Art/UI/bodyParts", layer: Layer.AlwaysOnTop)),new Rectangle(10, 10, 1, 1),Game1.contentManager,2);
+            testParticles.particleTemplate.AddEffect(new Move(new Vector2(1, 0), 5, testParticles.particleTemplate.objectToDraw, goBackToOriginalState: false));*/
 
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
@@ -84,7 +88,8 @@ namespace Fishing.Scripts.Scenes
         {
             uiCanvas.SetActive(active);
             if (active) { AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name,true); ; }
-            return base.SetActive(active);
+
+                return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)
         {

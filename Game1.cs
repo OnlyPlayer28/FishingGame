@@ -21,6 +21,7 @@ using Fishing.Scripts.Restaurant.Customers;
 using Core.Localization;
 using MonoSound;
 using Fishing.Scripts.Restaurant;
+using System.IO;
 
 
 namespace Fishing
@@ -73,6 +74,7 @@ namespace Fishing
 
         internal static LanguageFile currentLanguage { get; private set; }
         internal static int[] currentLanguageTextlength { get; private set; }
+        public static List<string> allAvailableLanguages { get; private set; }
 
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
@@ -128,6 +130,7 @@ namespace Fishing
         public Game1()
         {
             FileWriter.SetAllowedTypesToDeserialize("Fishing","Core");
+            allAvailableLanguages = new List<string>();
             itemRegistry = new List<IAddableToInventory>();
 
             _graphics = new GraphicsDeviceManager(this);
@@ -142,6 +145,24 @@ namespace Fishing
             contentManager = new ContentManager(Content.ServiceProvider, Content.RootDirectory);
             CameraManager.AddCamera(new Camera(Vector2.Zero, 5, new Vector2(1600, 900), "mainCamera"));
             CameraManager.SetCurrentCamera("mainCamera");
+            foreach (var item in Directory.GetFiles(contentManager.RootDirectory+@"\Data\Localization"))
+            {
+                try
+                {
+                    Object o = FileWriter.ReadJson<LanguageName>(item, false);
+                    if(o is LanguageName) { allAvailableLanguages.Add((o as LanguageName).language); }
+                    o = null;
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            foreach (var item in allAvailableLanguages)
+            {
+                System.Diagnostics.Debug.WriteLine("detected laaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: " + item);
+            }
+            
             LoadLanguage("en");
 
             itemRegistry.AddRange(FileWriter.ReadJson<List<Fish>>(Content.RootDirectory + "/Data/Food/fish.json"));
@@ -151,7 +172,7 @@ namespace Fishing
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             exitGameEvent += ExitGame;
-
+            
         }
 
         protected override void Initialize()

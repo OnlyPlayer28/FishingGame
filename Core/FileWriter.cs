@@ -44,7 +44,7 @@ namespace Core
                 allowedNamespacesToDeserialize.Add(item);
             }
         }
-        public static void WriteJson<T>(T objectToSerialize,string path,bool typeNameHandling = true)
+        public static void WriteJson<T>(T objectToSerialize,string path,bool typeNameHandling = true,FileAttributes fileAttributes = default)
         {
             JsonSerializerSettings settings;
             if (typeNameHandling)
@@ -53,15 +53,23 @@ namespace Core
                 settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.None };
             string textOutput = JsonConvert.SerializeObject(objectToSerialize, Formatting.Indented, settings);
             File.WriteAllText(path,textOutput);
+            File.SetAttributes(path, fileAttributes);
         }
 
         public static T ReadJson<T>(string path, bool typeNameHandling = true)
         {
             //TOOD: SECURITY RISK! 
-            JsonSerializerSettings settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All,SerializationBinder = new AllowedTypes { allowedNamspaces = allowedNamespacesToDeserialize } };
-            string text  =File.ReadAllText(path);
-            System.Diagnostics.Debug.WriteLine(path);
-            return JsonConvert.DeserializeObject<T>(text,settings);
+            try
+            {
+                JsonSerializerSettings settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All, SerializationBinder = new AllowedTypes { allowedNamspaces = allowedNamespacesToDeserialize } };
+                string text = File.ReadAllText(path);
+                System.Diagnostics.Debug.WriteLine(path);
+                return JsonConvert.DeserializeObject<T>(text, settings);
+            }catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine($"{e.Message}");
+                return default;
+            }
         }
     }
 }

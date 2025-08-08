@@ -104,6 +104,7 @@ namespace Core.Components
             {
                 animations = new List<Animation>();
             }
+            effects = sprite.effects;
 
         }
         /// <summary>

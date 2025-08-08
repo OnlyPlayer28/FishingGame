@@ -27,7 +27,7 @@ namespace Core.Effects
         internal AffectableByEffects originalItemState { get; private set; }
         internal bool goBackToOriginalState { get;private set; }
 
-        public IEffect(float length,AffectableByEffects itemAffectableByEffectRef, float startDelay = 0f,bool isLooping= false,bool goBackToOriginalState=true,Func<bool,IActive> setActiveDelegate = null) 
+        public IEffect(float length,AffectableByEffects itemAffectableByEffectRef = default, float startDelay = 0f,bool isLooping= false,bool goBackToOriginalState=true,Func<bool,IActive> setActiveDelegate = null) 
         {
             this.goBackToOriginalState = goBackToOriginalState;
             this.length = length;
@@ -42,6 +42,12 @@ namespace Core.Effects
 
             originalItemState =  (AffectableByEffects)this.itemAffectedByEffectRef.Clone();
 
+        }
+        public  IEffect SetItemAffectedByEffects(AffectableByEffects itemAffectableByEffectRef)
+        {
+            this.itemAffectedByEffectRef = itemAffectableByEffectRef;
+            originalItemState = (AffectableByEffects)this.itemAffectedByEffectRef.Clone();
+            return this;
         }
         internal virtual void OnDestroy(Object o,EventArgs e)
         {
@@ -78,5 +84,8 @@ namespace Core.Effects
                 }
             }
         }
+
+        public abstract IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects);
+
     }
 }

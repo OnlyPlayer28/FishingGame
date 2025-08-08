@@ -36,6 +36,10 @@ namespace Core.Effects
             base.Update(gameTime);
 
         }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Fade(this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
     }
     public class FadeIn : IEffect
     {
@@ -61,10 +65,14 @@ namespace Core.Effects
             base.Update(gameTime);
 
         }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new FadeIn( this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
+
     }
     public class Shake : IEffect
     {
-        private Random random = new Random();
         private float intensity;
 
     
@@ -83,7 +91,11 @@ namespace Core.Effects
         {
             base.Update(gameTime);
 
-            itemAffectedByEffectRef.posOffset = new Vector2(random.Next(-100,100)/10,random.Next(-100,100)/10)*intensity;
+            itemAffectedByEffectRef.posOffset = new Vector2(ReferenceHolder.random.Next(-100,100)/10,ReferenceHolder.random.Next(-100,100)/10)*intensity;
+        }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Shake(this.intensity, this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
     public class Scale:IEffect
@@ -123,6 +135,10 @@ namespace Core.Effects
             }
             base.Update(gameTime);
         }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Scale(this.maxScale,this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
     }
     public class Timer : IEffect
     {
@@ -130,6 +146,39 @@ namespace Core.Effects
             : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
         {
         }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Timer( this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
 
+    }
+    public class Move : IEffect
+    {
+        private Vector2 direction;
+        public Move(Vector2 direction,float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
+        {
+            this.direction = direction;
+        }
+        internal override void OnDestroy(object o, EventArgs e)
+        {
+           // itemAffectedByEffectRef.position
+            base.OnDestroy(o, e);
+        }
+        internal override void OnLoop(object o, EventArgs e)
+        {
+            itemAffectedByEffectRef.position = originalItemState.position;
+            base.OnLoop(o, e);
+        }
+        public override void Update(GameTime gameTime)
+        {
+            itemAffectedByEffectRef.position += direction * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            base.Update(gameTime);
+        }
+
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Move(this.direction, this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
     }
 }

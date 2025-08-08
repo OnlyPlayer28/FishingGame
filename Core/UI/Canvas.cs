@@ -35,6 +35,7 @@ namespace Core.UI
         public IActive SetActive(bool active)
         {
             isActive = active;
+            //dont add automatic activating and deactivating for UI. takes away too much control
             return this;
         }
         public void SetDrawing(bool drawing)

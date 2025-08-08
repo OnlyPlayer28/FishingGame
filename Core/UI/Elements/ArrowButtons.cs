@@ -19,7 +19,7 @@ namespace Core.UI.Elements
     }
     public class ArrowButtons : ICLickable, IUIElement
     {
-        public float value { get;private set; }
+        public float value { get; private set; } = 0;
         private bool loopValueOnBoundaryReached = true;
         public float valueIncrement { get; private set; } = 1f;
         private Button[] arrows = new Button[2];

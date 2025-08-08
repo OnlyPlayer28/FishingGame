@@ -13,6 +13,7 @@ namespace Core
         public static Color Red { get; private set; }= new Color(165, 48, 48);
         public static Color Green { get; private set; } =new Color(117, 167, 67);
         public static Color DarkBrown { get; private set; }= new Color(84, 36, 36);
-        public static Color Brown { get; private set; }= new Color(110, 59, 52);
+        public static Color Brown { get; private set; } = new Color(120, 54, 42);
+        public static Color Gold { get; private set; } = new Color(230, 141, 62);
     }
 }

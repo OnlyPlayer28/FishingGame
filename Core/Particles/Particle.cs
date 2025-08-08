@@ -12,48 +12,21 @@ using System.Threading.Tasks;
 
 namespace Core.Particles
 {
-    class Particle : IComponent,IActive
+    class Particle : IComponent
     {
-        public Vector2 position { get; set; }
-        public bool isActive { get ; set ; }
-        public EventHandler OnParticleDeath { get; set; }
-        public AffectableByEffects objectToDraw;
-        public Particle(Vector2 position,Sprite sprite = null,DebugShape shape = null)
-        {
-            this.position = position;
-            if(sprite is null) { objectToDraw = shape; }
-            else { objectToDraw = sprite; }
+        public Sprite sprite { get;private set; }
 
-            objectToDraw.OnAllEffectsEndedEvent += (Object o,EventArgs e) => { OnParticleDeath?.Invoke(this, EventArgs.Empty); };
-        }
-        public Particle(Particle particle)
+        public void Draw(SpriteBatch spriteBatch)
         {
-            position = particle.position;
-            isActive = particle.isActive;
-            objectToDraw = particle.objectToDraw;
-        }
-
-        public object Clone()
-        {
-            return new Particle(this);
+            throw new NotImplementedException();
         }
 
         public void LoadContent(ContentManager contentManager)
         {
-            return;
+            throw new NotImplementedException();
         }
 
         public void Update(GameTime gameTime)
-        {
-            objectToDraw.Update(gameTime);
-        }
-
-        public void Draw(SpriteBatch spriteBatch)
-        {
-            ((IComponent)objectToDraw).Draw(spriteBatch);
-        }
-
-        public IActive SetActive(bool active)
         {
             throw new NotImplementedException();
         }

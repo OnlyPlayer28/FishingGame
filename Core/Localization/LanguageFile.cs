@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace Core.Localization
 {
+    class LanguageName
+    {
+        public string language { get; set; }
+    }
     class LanguageFile
     {
         public string language { get; private set; }

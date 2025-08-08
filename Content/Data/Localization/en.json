@@ -33,6 +33,10 @@
 	"10": "grilled calamari",
 	"11": "fried calamari",
 	"UpgradeProgression": "level: {0}",
-	"MaxUpgradeLevelReached": "maximum level reached."
+	"MaxUpgradeLevelReached": "maximum level reached.",
+	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",
+	"AudioSettingsTitle":"Audio",
+	"LocalizationSettingsText":"\nlanguage",
+	"LocalizationSettingsTitle": "Localization"
   }
 }
