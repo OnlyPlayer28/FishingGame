@@ -37,11 +37,12 @@ namespace Core.UI.Elements
         private Color color { get; set; }
         public override Vector2 origin { get; set; }
 
-        public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default)
+        public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default,float valueIncrement=1f)
             : base(position, new Vector2((arrowSprite.size.X * 2) + spacing, arrowSprite.size.Y), isActive)
         {
             this.color = color==default?Color.White:color;
-
+            this.isActive = isActive;
+            this.valueIncrement = valueIncrement;
             ignoreMouseInput = true;
             arrows = new Button[2] {
                 new Button(new Sprite(arrowSprite).setPosition(position).SetColor(this.color),true,onCLickSound).SetButtonName("left"),
@@ -54,6 +55,7 @@ namespace Core.UI.Elements
             canvas.AddClickableElement(arrows[1]);
 
             this.name = name;
+            SetActive(this.isActive);
         }
         public ArrowButtons SetloopingValue(bool loopingValue)
         {

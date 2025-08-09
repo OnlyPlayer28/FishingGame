@@ -92,7 +92,7 @@ namespace Fishing
         {
             if(currentLanguage is null) { return ""; }
             string text = currentLanguage.GetText(ID);
-            return String.Format(text, (devMode&&arguments.Length == 0)?new object[] { text.Replace('{', ' ').Replace('}', ' ') } :arguments);
+            return String.Format(text, (/*devMode&&*/arguments.Length == 0)?new object[] { text.Replace('{', ' ').Replace('}', ' ') } :arguments);
         }
         public static int GetLocalizedTextLength(string ID)
         {
@@ -305,7 +305,7 @@ namespace Fishing
             LineTool.Draw(_spriteBatch);
             _spriteBatch.End();
             //========== On canvas UI rendering ==========
-            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointClamp, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
+            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointWrap, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.DrawUI(_spriteBatch);
             _spriteBatch.End();
             //========== Text rendering ==========

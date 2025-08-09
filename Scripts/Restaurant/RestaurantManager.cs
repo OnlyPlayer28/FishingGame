@@ -45,7 +45,7 @@ namespace Fishing.Scripts.Restaurant
         #endregion Customer_Settings
         #region Restaurant_Stats
         public Dictionary<int, int> itemsSoldToday { get; private set; }
-        public int numberOfCustomersToday{ get; private set; }
+        public int numberOfCustomersToday { get; private set; } = 0;
         public float averageSatisfactionToday { get; private set; } = 0f;
         public int profitsToday { get; private set; }
         public int tipsToday { get; private set; }

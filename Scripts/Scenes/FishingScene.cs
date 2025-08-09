@@ -176,7 +176,7 @@ namespace Fishing.Scripts.Scenes
             clouds = new Sprite[cloudCount];
             for (int i = 0; i < cloudCount; i++)
             {
-                clouds[i] = new Sprite(new Vector2(-20+((i * 25)+ReferenceHolder.random.Next(-3,4)), ReferenceHolder.random.Next(maxCloudYPos,minCloudYPos)), cloudBounds[ReferenceHolder.random.Next(0, 3)], "Art/Props/enviroment", "cloud", Layer.EntityOverlay);
+                clouds[i] = new Sprite(new Vector2(-20+((i * 25)+ReferenceHolder.random.Next(-3,4)), ReferenceHolder.random.Next(maxCloudYPos,minCloudYPos)), cloudBounds[ReferenceHolder.random.Next(0, 3)], "Art/Props/enviroment", "cloud", Layer.Entity-.000001f);
                 clouds[i].LoadContent(Game1.contentManager);
                 clouds[i].SetTransparency(.95f);
                 components.Add(clouds[i]);
@@ -196,7 +196,7 @@ namespace Fishing.Scripts.Scenes
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(scrollingWaves, Vector2.Zero, new Rectangle(-(int)waveScrollX, 0, 128, 128), Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, .51f);
+            spriteBatch.Draw(scrollingWaves, Vector2.Zero, new Rectangle(-(int)waveScrollX, 0, 128, 128), Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, Layer.Game);
             foreach (var item in oceanFloorDecorations)
                 {
                     item.Draw(spriteBatch);

@@ -37,6 +37,9 @@
 	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",
 	"AudioSettingsTitle":"Audio",
 	"LocalizationSettingsText":"\nlanguage",
-	"LocalizationSettingsTitle": "Localization"
+	"LocalizationSettingsTitle": "Localization",
+	"MainMenuPlay":"Play",
+	"MainMenuExit":"Exit",
+	"MainMenuSettings":"Settings"
   }
 }

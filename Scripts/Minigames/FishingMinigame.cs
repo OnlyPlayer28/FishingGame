@@ -72,10 +72,11 @@ namespace Fishing.Scripts.Minigames
         public FishingMinigame(Vector2 position, int fishID)
         {
             canvas = new Canvas("canvas", true);
+            this.position = position;
 
-            backdrop = new Image(new Rect(position,new Vector2(80),ReferenceHolder.DarkBrown,true,.000001f).SetFillColor(new Color(131,204,211)));
-            fishShadow = new Image(new Rect(position, new Vector2(10, 5), Color.Gray, true).SetFillColor(Color.Blue));
-            scoreBar = new ProgressBar(position + new Vector2(85, 0), new Vector2(7, 80), ReferenceHolder.Green, ReferenceHolder.DarkBrown, ReferenceHolder.Red, true,layer:.02f).SetMaxAndMinValues(0, maxPoints);
+            backdrop = new Image(new Rect(this.position, new Vector2(80), ReferenceHolder.DarkBrown, true, Layer.Entity-.0001f).SetFillColor(new Color(131, 204, 211)));
+            fishShadow = new Image(new Sprite(this.position + new Vector2((int)(backdrop.objectToDraw.size.X / 2)-10, (int)(backdrop.objectToDraw.size.Y / 2)-5), new Rectangle(100, 24, 10, 5), "Art/UI/UI", layer:Layer.Entity-.01f).SetColor(new Color(32,46,55)));
+            scoreBar = new ProgressBar(this.position + new Vector2(85, 0), new Vector2(7, 80), ReferenceHolder.Green, ReferenceHolder.DarkBrown, ReferenceHolder.Red, true,layer:.02f).SetMaxAndMinValues(0, maxPoints);
             scoreBar.SetValue(scoreBar.maxValue*.8f);
 
             canvas.AddUIELement(backdrop);
@@ -86,7 +87,7 @@ namespace Fishing.Scripts.Minigames
             random = new Random();
             this.difficulty = ((Fish)Game1.GetItem(fishID)).difficulty;
             difficultyBaseSpeedModifier = (int)Math.Pow(difficulty * 7.55,2);
-            this.position = position;
+
             spawnTimer = spawnPointDecreaseSafeguardTime;
             minigameState = FishingMinigameState.NoPunishment;
 
@@ -186,17 +187,24 @@ namespace Fishing.Scripts.Minigames
                         movementNoise *= noiseStrength;
                         noiseTimer = randomNoiseCalculationInterval;
                     }
+
+                    if (scoreBar.GetValue() == 0)
+                    {
+                        StopReelingSounds();
+                        AudioManager.PlayCue("fishCaught");
+                        minigameState = FishingMinigameState.CaughtFish;
+                    }
+                    else if (scoreBar.GetValue() == maxPoints)
+                    {
+                        StopReelingSounds();
+                        AudioManager.PlayCue("fishingFailed");
+                        minigameState = FishingMinigameState.FailedFishing;
+                    }
                     break;
             }
-            if (scoreBar.GetValue()==0)
+            if(minigameState != FishingMinigameState.CaughtFish||minigameState !=FishingMinigameState.FailedFishing)
             {
-                StopReelingSounds();
-                minigameState = FishingMinigameState.CaughtFish;
-            }
-            else if(scoreBar.GetValue()==maxPoints)
-            {
-                StopReelingSounds();
-                minigameState = FishingMinigameState.FailedFishing;
+
             }
             ManageMinigameAudio();
             canvas.Update(gameTime);

@@ -64,7 +64,15 @@ namespace Core.UI.Elements
 
             originalColor = buttonSprite.color;
         }
-
+        public Button(Rectangle positionAndSize, Color outlineColor,Color fillColor,float layer,string name ="", bool isActive = true, string onClickSound = "")
+            :base(new Vector2(positionAndSize.X,positionAndSize.Y), new Vector2(positionAndSize.Width,positionAndSize.Height), isActive)
+        {
+            this.onClickSound= onClickSound;
+            this.isActive = isActive;
+            this.layer = layer;
+            this.name = name;
+            buttonSpriteSimple = new Rect(position, size, outlineColor, true, this.layer).SetFillColor(fillColor);
+        }
         public override IActive SetActive(bool active)
         {
 

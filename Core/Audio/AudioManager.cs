@@ -12,6 +12,7 @@ using MonoSound.Streaming;
 using MonoSound.API;
 using MonoSound.Default;
 using MonoSound.Audio;
+using System.Runtime.CompilerServices;
 
 namespace Core.Audio
 {
@@ -46,7 +47,7 @@ namespace Core.Audio
 
 #nullable disable
         public static float musicVolume { get; set; } = 1;
-        public const float backdropMusicVolume = .05f;
+        public const float backdropMusicVolume = .08f;
         public static float sfxVolume = 1f;
         public static bool isSoundEnabled = true;
 

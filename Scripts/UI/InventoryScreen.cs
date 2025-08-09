@@ -80,9 +80,13 @@ namespace Fishing.Scripts.UI
             }
 
         }
+        private void InventoryModified(Object o,EventArgs e)
+        {
+
+        }
         public void SetIcons(Object o,InventoryEventArgs e)
         {
-            int? removedIndex = null;
+            /*int? removedIndex = null;
             if (e.totalItemAmount <= 0&&icons.Count >0)
             {
 
@@ -126,7 +130,7 @@ namespace Fishing.Scripts.UI
                 itemAmountsText.Add(new Text(spriteToAdd.position+new Vector2(spriteToAdd.size.X+textHorizontalSpacing,textVerticalSpacing), e.totalItemAmount.ToString(), Color.White, Game1.Font_24, layer: this.layer+.0001f));
                 itemAmountsText.Last().isActive = isActive;
                 AddTextEleemnt(itemAmountsText.Last());
-            }
+            }*/
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
