@@ -22,7 +22,7 @@
 	"FishingRodDescription": "Allows you to catch fish more easily",
 	"0": "bluefin tuna",
 	"1": "atlantic salmon",
-	"2": "lonfin squid",
+	"2": "longfin squid",
 	"3": "shortfin squid",
 	"4": "salmon filet",
 	"5": "grilled salmon",
@@ -40,6 +40,8 @@
 	"LocalizationSettingsTitle": "Localization",
 	"MainMenuPlay":"Play",
 	"MainMenuExit":"Exit",
-	"MainMenuSettings":"Settings"
+	"MainMenuSettings":"Settings",
+	"InventoryScreenPage":"page {0}/{1}",
+	"AutomaticSaveInfo":"The game gets automatically saved when exiting."
   }
 }

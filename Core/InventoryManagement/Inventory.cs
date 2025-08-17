@@ -13,6 +13,7 @@ namespace Core.InventoryManagement
         public int ID;
         public int totalItemAmount;
         public IAddableToInventory item;
+        public bool decreasedItemAmount;
     }
     public class Inventory :INameable
     {
@@ -66,7 +67,7 @@ namespace Core.InventoryManagement
             if(inventory.All(p=>p.Item2.ID != @object.ID))
             {
                 inventory.Add(new Tuple<int, IAddableToInventory>(amount, (IAddableToInventory)@object.Clone()));
-                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory.Last().Item2.ID, totalItemAmount = inventory.Last().Item1 ,item = inventory.Last().Item2});
+                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory.Last().Item2.ID, totalItemAmount = inventory.Last().Item1 ,item = inventory.Last().Item2,decreasedItemAmount=false});
                 return;
             }
             for (int i =0; i < inventory.Count;i++)
@@ -74,7 +75,7 @@ namespace Core.InventoryManagement
                 if (inventory[i].Item2.ID == @object.ID)
                 {
                     inventory[i] = new Tuple<int, IAddableToInventory>(inventory[i].Item1 + amount, inventory[i].Item2);
-                    OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory[i].Item2.ID, totalItemAmount = inventory[i].Item1 ,item = inventory[i].Item2 });
+                    OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory[i].Item2.ID, totalItemAmount = inventory[i].Item1 ,item = inventory[i].Item2,decreasedItemAmount = amount<0?true:false });
                     return;
                 }
             }

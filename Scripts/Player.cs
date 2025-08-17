@@ -39,6 +39,10 @@ namespace Fishing.Scripts
             money += amount;
             OnMoneyGivenToPlayerEvent?.Invoke(this, EventArgs.Empty);
         }
+        private void FadeOutFishingMinigame()
+        {
+
+        }
         public void OnFishCatch(Object sender,FishingMinigameEventArgs e)
         {
             ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.FishingResults;

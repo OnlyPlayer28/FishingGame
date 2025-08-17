@@ -15,6 +15,7 @@ using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.Food;
 using Core.Audio;
+using Core.Effects;
 
 namespace Fishing.Scripts.Minigames
 {
@@ -192,6 +193,7 @@ namespace Fishing.Scripts.Minigames
                     {
                         StopReelingSounds();
                         AudioManager.PlayCue("fishCaught");
+                        fishShadow.objectToDraw.AddEffect(new Scale(1.5f, .1f, fishShadow.objectToDraw));
                         minigameState = FishingMinigameState.CaughtFish;
                     }
                     else if (scoreBar.GetValue() == maxPoints)

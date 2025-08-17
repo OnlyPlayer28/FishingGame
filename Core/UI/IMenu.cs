@@ -19,7 +19,7 @@ namespace Core.UI
         public string name { get; set; }
         public float layer { get; set; }
 
-        private Canvas canvas;
+        internal Canvas canvas;
 
         private List<IUIElement> menuElements { get; set; }
         public bool ignoreMouseInput { get ; set; }

@@ -92,7 +92,14 @@ namespace Fishing
         {
             if(currentLanguage is null) { return ""; }
             string text = currentLanguage.GetText(ID);
-            return String.Format(text, (/*devMode&&*/arguments.Length == 0)?new object[] { text.Replace('{', ' ').Replace('}', ' ') } :arguments);
+            try 
+            {
+                 return String.Format(text, arguments); 
+            }
+            catch(Exception)
+            {
+                return text;
+            }
         }
         public static int GetLocalizedTextLength(string ID)
         {
@@ -235,7 +242,7 @@ namespace Fishing
 
             for (int i = 0; i < 5; i++)
             {
-                player.inventory.AddItem(GetItem(i), 10);
+                player.inventory.AddItem(GetItem(i), 2);
             }
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);

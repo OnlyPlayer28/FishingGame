@@ -4,6 +4,7 @@ using Core.Components;
 using Core.Debug;
 using Core.InventoryManagement;
 using Core.UI;
+using Core.UI.Elements;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,167 +16,347 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.UI
 {
+    public class Row : IComponent,IActive
+    {
+        public List<Sprite> items { get; private set; }
+        private List<Text> itemAmounts;
+
+        private int currentWidthOfRow;
+        private int maxWidthOfRow;
+        public Vector2 rowPosition { get;private set; }
+        public int tallestSpriteHeight { get; private set; }
+        public bool isActive { get ; set ; }
+
+        private int horizontalSpacing;
+        private Canvas canvas;
+        private Text displayItemNameReferenceText;
+        public int page { get; private set; }
+        public Row(int maxWidthOfRow,Vector2 position, int page,int horizontalSpacing, Canvas canvas,Text itemNameRef)
+        {
+            this.maxWidthOfRow = maxWidthOfRow;
+            itemAmounts = new List<Text>();
+            this.rowPosition = position;
+            items = new List<Sprite>();
+            this.horizontalSpacing = horizontalSpacing;
+            this.canvas = canvas;
+            displayItemNameReferenceText = itemNameRef;
+            this.page = page;
+        }
+        public Row(int maxWidthOfRow,Vector2 position)
+        {
+            this.maxWidthOfRow = maxWidthOfRow;
+            this.rowPosition = position;
+        }
+        public bool HasItemWithID(int ID) => items.Any(p => p.name == ID.ToString());
+        public bool CanAddItem(int widthOfItemToAdd)=> widthOfItemToAdd+currentWidthOfRow<=maxWidthOfRow;
+        public void AddItemToRow(Sprite itemToAdd,float layer)
+        {
+            if (CanAddItem((int)itemToAdd.size.X))
+            {
+                itemToAdd.layer = layer;
+                items.Add(itemToAdd);
+
+                if (itemToAdd.size.Y > tallestSpriteHeight) { tallestSpriteHeight = (int)itemToAdd.size.Y; }
+
+                itemToAdd.setPosition(rowPosition + new Vector2(currentWidthOfRow, 0));
+                currentWidthOfRow += (int)itemToAdd.size.X+horizontalSpacing;
+                Text text = new Text(itemToAdd.position-Vector2.One, "", Color.White, Game1.Font_24, "item_" + itemToAdd.name, itemToAdd.layer - .0001f,isActive : isActive?true:false);
+                
+                itemAmounts.Add(text);
+                canvas.AddTextElement(text);
+                itemToAdd.LoadContent(Game1.contentManager);
+            }
+        }
+        public void SetPageNumber(int page)=>this.page=page;
+        public void RemoveItemFromRow(int ID)
+        {
+            Sprite @object = items.Where(p => p.name == ID.ToString()).FirstOrDefault();
+            int indexOfRemovedItem = items.IndexOf(@object);
+
+            itemAmounts.Remove(itemAmounts.Where(p => p.name == "item_" + @object.name).FirstOrDefault());
+            canvas.RemoveElement(canvas.textElements.Where(p => p.name == "item_" + @object.name).FirstOrDefault());
+            currentWidthOfRow -=( (int)@object.size.X+horizontalSpacing);
+            items.Remove(@object);
+
+            for (int i = indexOfRemovedItem; i < items.Count()-indexOfRemovedItem; i++)
+            {
+                items[i].position -= new Vector2(@object.size.X+horizontalSpacing, 0);
+                itemAmounts[i].setPosition(itemAmounts[i].GetWorldPosition() - new Vector2(@object.size.X+horizontalSpacing, 0));
+
+            }
+        }
+        public  void LoadContent(ContentManager contentManager)
+        {
+        }
+        public bool IsEmpty()=>items.Count()==0;
+        public void MoveRow(Vector2 newRowPosition)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                items[i].position -= rowPosition;
+                items[i].position += newRowPosition;
+                itemAmounts[i].setPosition(itemAmounts[i].GetWorldPosition() - rowPosition);
+                itemAmounts[i].setPosition(itemAmounts[i].GetWorldPosition() + newRowPosition);
+            }
+            rowPosition = newRowPosition;
+        }
+        public void Update(GameTime gameTime)
+        {
+            if (!isActive) return;
+            foreach (var item in items)
+            {
+                if (displayItemNameReferenceText.name!=item.name&& item.GetCollisionRect().Intersects(InputManager.GetMouseRect()))
+                {
+                    
+                    displayItemNameReferenceText.text= Game1.GetLocalizedText(item.name);
+                    displayItemNameReferenceText.name = item.name;
+                }
+            }
+        }
+
+        public void Draw(SpriteBatch spriteBatch)
+        {
+            if(!isActive) return;
+            items.ForEach(p=>p.Draw(spriteBatch));
+        }
+
+        public IActive SetActive(bool active)
+        {
+            this.isActive = active;
+            itemAmounts.ForEach(p => p.SetActive(active));
+            items.ForEach(p=>p.SetActive(active));
+            return this;
+        }
+        public Vector2 GetPositionWithtallestSpriteHeight() => new Vector2(rowPosition.X, rowPosition.Y + tallestSpriteHeight);
+    }
     public class InventoryScreen : IMenu
     {
+        private List<int> itemIDsStored;
+        private List<Row> rows;
+        private Rect background;
+        private ArrowButtons pageButtons;
+        private Text itemNameText; 
+        private Text pageText; 
 
-        private Rect background { get; set; }
-        private Rect descriptionBackground { get; set; }
-        public List<Sprite> icons { get; set; }
-        public List<Text> itemAmountsText { get; set; }
-        private EmptyUIELement UICollision { get; set; }
+        private int maxWidthOfARow = 18;
+        private int horizontalSpacing=2;
+        private int pageYThreshold;
+        private int highestPageNumber=1;
 
-        private Text itemDescriptionText { get; set; }
-
-        private int verticalSpacing = 5;
-        private int textHorizontalSpacing = 2;
-        private int textVerticalSpacing = 1;
-        private float ySizeFirstColumn = 2;
-        private float ySizeSecondColumn = 2;
         public InventoryScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            descriptionBackground = new Rect(Vector2.One,new Vector2(0,0), new Color(0, 0, 0, 125), true, layer ).SetFillColor(new Color(0,0,0,125));
-            itemDescriptionText = new Text(Vector2.One, "", Color.Wheat, Game1.Font_24);
-            icons  = new List<Sprite>();
-            itemAmountsText = new List<Text>();
+            //maxWidthOfARow = (int)this.size.X - 10;
+            itemIDsStored = new List<int>();
+            rows = new List<Row>();
+
+
             background = new Rect(this.position-new Vector2(2,0) , this.size+new Vector2(3,2), Helper.HexToRgb("#542424"), true, layer + .0005f).SetFillColor(Helper.HexToRgb("#6e3b34"));
-            UICollision = new EmptyUIELement(this.position - new Vector2(2, 0), this.size + new Vector2(3, 2), false, "collsion", 0);
-            Game1.player.inventory.OnInventoryModifyEvent += SetIcons;
-            canvas.AddUIELement(UICollision);
-            AddTextEleemnt(itemDescriptionText);
-            
+            pageButtons = new ArrowButtons(position + new Vector2(18, size.Y - 10), 50, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click",color:ReferenceHolder.DarkBrown);
+            pageText = new Text(pageButtons.position + new Vector2(14, -2), Game1.GetLocalizedText("InventoryScreenPage", "1", "10" ), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            itemNameText = new Text(pageButtons.position + new Vector2(0, -8), "", Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            pageYThreshold = (int)itemNameText.GetWorldPosition().Y - 1;
+            pageButtons.SetMinAndMaxValues(1,1).SetloopingValue(true);
+            pageButtons.SetValue(1);
+
+            canvas.AddUIELement(pageButtons);
+            canvas.AddTextElement(pageText);
+            canvas.AddTextElement(itemNameText);
+
+            Game1.player.inventory.OnInventoryModifyEvent += InventoryModified;
+            pageButtons.OnValueChangedEvent += OnPageButtonsCLicked;
+            AddNewRow();
         }
 
         public override void LoadContent(ContentManager contentManager)
         {
-
             base.LoadContent(contentManager);
         }
 
         public override IActive SetActive(bool active)
         {
-            foreach (var item in itemAmountsText)
-            {
-                item.isActive = active;
-            }
-            UICollision.isActive = active;
-            itemDescriptionText.isActive = active;
+            pageButtons.SetActive(active);
+            background.SetActive(active);
+            pageText.SetActive(active);
+            SetActiveCurrentPage(active);
+            itemNameText.SetActive(active);
             return base.SetActive(active);
         }
-        public Vector2 CalculatePosition(Vector2 objectSize)
+        private void SetActiveCurrentPage(bool active)
         {
-            Vector2 positionToReturn = this.position;
-            if (ySizeFirstColumn + objectSize.Y  > size.Y)
+            foreach (var row in rows)
             {
-                positionToReturn+= new Vector2(size.X / 2, ySizeSecondColumn);
-                ySizeSecondColumn += objectSize.Y + verticalSpacing;
-                return positionToReturn;
-
+                if (row.page > pageButtons.value) { break; }
+                else
+                {
+                    if(row.page == pageButtons.value) 
+                    {
+                        row.SetActive(active);
+                    }
+                }
+            }
+        }
+        private bool IsStoringItemWithID(int ID)=>itemIDsStored.Contains(ID);
+        private void AddNewRow()
+        {
+            Row lastRow = rows.Count() == 0? new Row(maxWidthOfARow, this.position+Vector2.One):rows.FindAll(p=>p.page == highestPageNumber).Last();
+            rows.Add(new Row(maxWidthOfARow,lastRow.rowPosition+new Vector2(0,lastRow.tallestSpriteHeight),highestPageNumber,horizontalSpacing,canvas,itemNameText));
+        }
+        private void MoveRowToNewPage(Row rowToMove)
+        {
+            if(rows.Any(p=>p.page> rowToMove.page))
+            {
+                rowToMove.SetPageNumber(highestPageNumber);
+                Row lastRowOnPage = rows.FindAll(p => p.page == highestPageNumber).Last();
+                rowToMove.MoveRow(lastRowOnPage.GetPositionWithtallestSpriteHeight());
             }
             else
             {
-                positionToReturn+= new Vector2(0, ySizeFirstColumn);
-                ySizeFirstColumn+= objectSize.Y+verticalSpacing;
-                return positionToReturn;
+                highestPageNumber++;
+                pageButtons.SetMinAndMaxValues(1, highestPageNumber);
+                rowToMove.SetPageNumber(highestPageNumber);
+                rowToMove.MoveRow(position + Vector2.One);
             }
-
+            //
         }
-        private void InventoryModified(Object o,EventArgs e)
+        /// <summary>
+        /// Forcefuly moves a row to desired page.
+        /// </summary>
+        private void MoveRowToNewPage(Row rowToMove,int page)
         {
+            Row lastRowOnPage = rows.Last(p => p.page == page);
+            //if()
+            rowToMove.SetPageNumber(page);
 
+            rowToMove.MoveRow(lastRowOnPage.GetPositionWithtallestSpriteHeight());
+            
         }
-        public void SetIcons(Object o,InventoryEventArgs e)
+        private void OnPageButtonsCLicked(Object o,ArrowButtonsEventArgs e)
         {
-            /*int? removedIndex = null;
-            if (e.totalItemAmount <= 0&&icons.Count >0)
+            pageText.text = Game1.GetLocalizedText("InventoryScreenPage", new string[] { e.value.ToString(),highestPageNumber.ToString() });
+            foreach (var item in rows)
             {
-
-                removedIndex = icons.IndexOf(icons.Where(p => p.name == e.ID.ToString()).FirstOrDefault());
-                if (icons[(int)removedIndex].position.X == (size.X / 2) + this.position.X)
+                if(item.page != (int)e.value)
                 {
-                    ySizeSecondColumn = icons[(int)removedIndex].position.Y - this.position.Y;
+                    item.SetActive(false);
                 }
                 else
                 {
-                    ySizeFirstColumn =icons[(int)removedIndex].position.Y-this.position.Y;
+                    item.SetActive(true);
                 }
-                icons.RemoveAt((int)removedIndex);
-                RemoveTextElement(itemAmountsText[(int)removedIndex]);
-                itemAmountsText.RemoveAt((int)removedIndex);
-
             }
-            if(icons.Any(p=>p.name == e.ID.ToString())) 
-            { 
-                 itemAmountsText[icons.IndexOf(icons.Where(p=>p.name ==e.ID.ToString()).First())].text = e.totalItemAmount.ToString();
-            }
-            if(removedIndex != null)
+            
+        }
+        private void InventoryModified(Object o,InventoryEventArgs e)
+        {
+            if (e.decreasedItemAmount)
             {
-                
-                Span<Sprite> iconSpan = icons.Take(new Range((int)removedIndex,icons.Count)).ToArray();
-                foreach(Sprite icon in iconSpan)
+                if (e.totalItemAmount > 0)
                 {
-                    icon.position = CalculatePosition(icon.size);
-                    itemAmountsText[icons.IndexOf(icon)].setPosition(icon.position+new Vector2(icon.size.X+textHorizontalSpacing,textVerticalSpacing));
+                    ModifyExistingItemAmount(e.ID,e.totalItemAmount);
+                }
+                else
+                {
+                    RemoveItem(e.ID);
+                }
+                    return;
+            }
+            if (!e.decreasedItemAmount) 
+            {
+                if(itemIDsStored.Contains(e.ID))
+                {
+                    ModifyExistingItemAmount(e.ID,e.totalItemAmount);
+                }
+                else
+                {
+                    AddNewItem(e.ID);
+                    ModifyExistingItemAmount(e.ID,e.totalItemAmount);
                 }
             }
-            if(icons.All(p=>p.name != e.ID.ToString())&&e.totalItemAmount >0)
+        }
+        private void AddNewItem(int ID)
+        {
+            Sprite @object = Game1.GetItem(ID).sprite.Clone() as Sprite;
+            @object.name = ID.ToString();
+            itemIDsStored.Add(ID);
+            if (rows.Last().CanAddItem((int)@object.size.X))
             {
-                Sprite spriteToAdd = ((IAddableToInventory)Game1.GetItem(e.ID).Clone()).sprite;
-                spriteToAdd.position = CalculatePosition(spriteToAdd.size);
-                spriteToAdd.LoadContent(Game1.contentManager);
-                spriteToAdd.layer = layer + .0001f;
-                spriteToAdd.name = e.ID.ToString();
-                icons.Add(spriteToAdd);
+                rows.Last().AddItemToRow(@object, layer);
+            }
+            else
+            {
+                AddNewRow();
+                rows.Last().AddItemToRow(@object, layer);
+            }
+            if (rows.Last().rowPosition.Y + rows.Last().tallestSpriteHeight > pageYThreshold)
+            {
+                MoveRowToNewPage(rows.Last());
+            }
+        }
+        private void ModifyExistingItemAmount(int ID,int currentAmount)
+        {
+            canvas.textElements.Where(p=>p.name == "item_"+ID.ToString()).FirstOrDefault().text = currentAmount.ToString();
+        }
+        private void RemoveItem(int ID)
+        {
+            itemIDsStored.Remove(ID);
+            foreach (var item in rows.ToList())
+            {
+                if (item.HasItemWithID(ID)) 
+                { 
+                    item.RemoveItemFromRow(ID);
+                    if (item.IsEmpty()) 
+                    {
+                        ReArrangePageAfterRowRemoved(item.page,item.tallestSpriteHeight,rows.IndexOf(item));
+                        rows.Remove(item); 
+                    }
+                }
+            }
+        }
+        private void ReArrangePageAfterRowRemoved(int page,int removedRowHeight,int indexOfRemovedRow)
+        {
+            System.Diagnostics.Debug.WriteLine("re-arranged page to fit.");
+            List<Row> remainingRowsOnPage = new List<Row>();
+            for (int i = indexOfRemovedRow; i < rows.Count; i++)
+            {
+                if (rows[i].page > page) { break; }
+                else {  remainingRowsOnPage.Add(rows[i]);}
+            }
+            foreach (var item in remainingRowsOnPage)
+            {
+                item.MoveRow(item.rowPosition - new Vector2(0,removedRowHeight));
+            }
 
-                itemAmountsText.Add(new Text(spriteToAdd.position+new Vector2(spriteToAdd.size.X+textHorizontalSpacing,textVerticalSpacing), e.totalItemAmount.ToString(), Color.White, Game1.Font_24, layer: this.layer+.0001f));
-                itemAmountsText.Last().isActive = isActive;
-                AddTextEleemnt(itemAmountsText.Last());
-            }*/
+            if(highestPageNumber < page + 1) { return; }
+            Row @object = rows.First(p => p.page == page + 1);
+            if (@object.tallestSpriteHeight <= removedRowHeight)
+            {
+                MoveRowToNewPage(@object, page);
+                ReArrangePageAfterRowRemoved(page + 1, @object.tallestSpriteHeight, rows.IndexOf(@object));
+            }
+
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (isActive)
+            if (!isActive) { return; }
+            rows.ForEach(p => p.Draw(spriteBatch));
+            foreach (var item in rows)
             {
-                if (itemDescriptionText.isActive)
-                {
-                    descriptionBackground.Draw(spriteBatch);
-                }
-                icons.ForEach(p => p.Draw(spriteBatch));
-                background.Draw(spriteBatch);
+
+                if(item.page == (int)pageButtons.value) { item.Draw(spriteBatch); }
             }
+
+            background.Draw(spriteBatch);
+
             base.Draw(spriteBatch);
         }
 
         public override void Update(GameTime gameTime)
         {
-            if (isActive)
+            if (!isActive) { return; }
+            foreach (var item in rows)
             {
-                if (icons.Any(p => InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position, p.size))))
-                {
-                    try
-                    {
-                        Sprite icon = icons.Where(p => InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position, p.size))).FirstOrDefault();
-                        itemAmountsText[icons.IndexOf(icon)].isActive = false;
-                        itemDescriptionText.text = Game1.GetItem(Convert.ToInt16(icon.name)).name;
-                        itemDescriptionText.setPosition(icon.position + new Vector2(icon.size.X + .5f, 0));
-                        itemDescriptionText.isActive = true;
-                        descriptionBackground.position = icon.position + new Vector2(icon.size.X + .5f, 0);
-                        descriptionBackground.SetSize(new Vector2(2.39f * itemDescriptionText.text.Length, 8));
-                    }
-                    catch (Exception)
-                    {
-
-                    }
-
-                }
-                else
-                {
-                    if (itemDescriptionText.isActive)
-                    {
-                        itemAmountsText.ForEach(p => p.isActive = true);
-                        itemDescriptionText.isActive = false;
-                    }
-                }
+                if (item.page == (int)pageButtons.value) { item.Update(gameTime); }
             }
             base.Update(gameTime);
         }
