@@ -32,8 +32,8 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         public SettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
         {
-            enableSFXToggle = new Toggle(position+new Vector2(size.X-8,8), new Vector2(5, 5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false);
-            enableMusicToggle = new Toggle(position + new Vector2(size.X-8, 15), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false);
+            enableSFXToggle = new Toggle(position+new Vector2(size.X-8,8), new Vector2(5, 5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false,"sfxToggle");
+            enableMusicToggle = new Toggle(position + new Vector2(size.X-8, 15), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false,"musicToggle");
             audioSettingsText = new Text(position, Game1.GetLocalizedText("AudioSettingsDescription"),Color.Wheat,Game1.Font_24,layer:layer-.0001f);
             audioTitle= new Text(position + new Vector2((int)(size.X/2-7),0), Game1.GetLocalizedText("AudioSettingsTitle"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
             SFXVolume = new ProgressBar(audioSettingsText.GetWorldPosition()+new Vector2(80,23), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
@@ -68,6 +68,8 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             languageSelectArrows.OnValueChangedEvent += OnArrowsClick;
             musicVolumeArrows.OnValueChangedEvent += OnArrowsClick;
             SFXVolumeArrows.OnValueChangedEvent += OnArrowsClick;
+            enableSFXToggle.OnToggleClickedEvent += OnToggleClick;
+            enableMusicToggle.OnToggleClickedEvent += OnToggleClick;
         }
         
         public override IActive SetActive(bool active)
@@ -86,13 +88,10 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             SFXVolumeArrows.SetActive(active);
             musicVolumeArrows.SetActive(active);
 
-            /*if (isActive)
-            {
-                SFXVolume.SetValue(AudioManager.sfxVolume);
-                musicVolume.SetValue(AudioManager.musicVolume);
-            }*/
-            SFXVolume.SetValue(AudioManager.sfxVolume*10);
-            musicVolume.SetValue(AudioManager.musicVolume*10);
+            enableSFXToggle.SetValue(AudioManager.isSoundEnabled);
+            enableMusicToggle.SetValue(AudioManager.isMusicEnabled);
+            SFXVolume.SetValue((int)(AudioManager.sfxVolume*10));
+            musicVolume.SetValue((int)(AudioManager.musicVolume*10));
             return base.SetActive(active);
         }
         private void OnArrowsClick(Object o,ArrowButtonsEventArgs e)
@@ -111,6 +110,19 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 case "musicVolume":
                     musicVolume.SetValue((int)e.value);
                     AudioManager.SetMusicVolume(e.value/10);
+                    break;
+                default:
+                    break;
+            }
+        }
+        private void OnToggleClick(Object o,ToggleEventArgs e)
+        {
+            switch (e.name)
+            {
+                case "sfxToggle":
+                    AudioManager.SetSFXEnabled(e.isToggled);
+                    break;
+                case "musicToggle":
                     break;
                 default:
                     break;

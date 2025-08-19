@@ -44,12 +44,12 @@ namespace Fishing.Scripts.Scenes
         public FryerScreen fryerScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
 
-        private string[] restaurantTracks { get; set; }
+        private string[] restaurantTracks;
 
-        private ProgressBar testBar { get; set; }
+        private ProgressBar testBar;
 
         public HUD hud { get; set; }
-        private Toggle testToggle { get; set; }
+        private Toggle testToggle;
         public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {

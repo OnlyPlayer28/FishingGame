@@ -16,6 +16,7 @@ namespace Core.UI.Elements
     public class ToggleEventArgs : EventArgs
     {
         public bool isToggled;
+        public string name;
     }
     class Toggle : IUIElement
     {
@@ -77,16 +78,15 @@ namespace Core.UI.Elements
         private void OnButtonCLicked(Object o,ButtonEventArgs e)
         {
             isToggled = !isToggled;
-            OnToggleClickedEvent?.Invoke(this, new ToggleEventArgs { isToggled = isToggled });
+            OnToggleClickedEvent?.Invoke(this, new ToggleEventArgs { isToggled = isToggled,name=name });
 
             toggleIcon.SetActive(isToggled);
         }
         public Toggle SetValue(bool value)
         {
             isToggled = value;
-            OnToggleClickedEvent?.Invoke(this, new ToggleEventArgs { isToggled = isToggled });
-
             toggleIcon.SetActive(isToggled);
+            OnToggleClickedEvent?.Invoke(this, new ToggleEventArgs { isToggled = isToggled,name= name });
             return this;
         }
         public bool GetValue() => isToggled;

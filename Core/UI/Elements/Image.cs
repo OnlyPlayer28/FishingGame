@@ -12,7 +12,11 @@ namespace Core.UI.Elements
         public bool isActive { get; set; }
         public string name { get; set; }
         public bool ignoreMouseInput { get; set; }
-        public Vector2 size { get; set; }
+        public Vector2 size 
+        {
+            get { return objectToDraw.size; }
+            set { objectToDraw.size = value; }
+        }
         public float layer { get ; set ; }
         public Vector2 position 
         {

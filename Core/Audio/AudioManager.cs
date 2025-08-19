@@ -49,7 +49,8 @@ namespace Core.Audio
         public static float musicVolume { get; set; } = 1;
         public const float backdropMusicVolume = .08f;
         public static float sfxVolume = 1f;
-        public static bool isSoundEnabled = true;
+        public static bool isSoundEnabled { get; private set; } = true;
+        public static bool isMusicEnabled {get; private set; } = true;  
 
         public static List<Cue> cuesPlaying;
         private const string defaultAudioPath = "Content/Audio";
@@ -85,6 +86,18 @@ namespace Core.Audio
             cueFound = cuesPlaying.Where(p => p.Name == cueName).FirstOrDefault();
             if(cueFound != null) return true;
             else return false;
+        }
+        public static void SetSFXEnabled(bool enabled)
+        {
+            isSoundEnabled = enabled;
+            if (!enabled)
+            {
+                StopAllCues();
+            }
+        }
+        public static void SetMusicEnabled(bool enabled)
+        {
+            isMusicEnabled = enabled;
         }
         public static void PlayCue(string cueName)
         {
@@ -150,7 +163,7 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            if (!isSoundEnabled) { return; }
+            if (!isMusicEnabled) { return; }
             try
             {
                 if (lastPlayedSongs.Count != 0&& currentMusicStream != null && !currentMusicStream.Disposed)
