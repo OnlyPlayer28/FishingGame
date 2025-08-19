@@ -190,6 +190,6 @@ namespace Core
                 );
         }
         public static Color GetRandomColor() => new Color(ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256));
-        public static Vector2 GetRandomPos(int minX, int minY, int maxX, int maxY) => new Vector2(ReferenceHolder.random.Next(minX, maxX+1), ReferenceHolder.random.Next(minY, maxY+1));
+        public static Vector2 GetRandomPos(int minX, int minY, int maxX, int maxY) => new Vector2(ReferenceHolder.random.Next(minX, maxX), ReferenceHolder.random.Next(minY, maxY));
     }
 }

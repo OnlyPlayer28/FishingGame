@@ -7,7 +7,7 @@
     "rarity": 55.0,
     "difficulty": 0.1,
     "minAndMaxDepth": "1, 1",
-    "tags": "DisplayableOnCounter",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -25,7 +25,7 @@
     "rarity": 45.0,
     "difficulty": 0.35,
     "minAndMaxDepth": "1, 1",
-    "tags": "DisplayableOnCounter",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -43,7 +43,7 @@
     "rarity": 40.0,
     "difficulty": 0.6,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 10,
@@ -61,7 +61,7 @@
     "difficulty": 1.0,
     "rarity": 30.0,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 12,

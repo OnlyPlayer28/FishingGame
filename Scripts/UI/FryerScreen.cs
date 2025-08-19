@@ -89,7 +89,7 @@ namespace Fishing.Scripts.UI
                 if (fryingStage == FryingStage.Burning)
                 {
                     ((Sprite)mesh.objectToDraw).StopAllEffects();
-                    Game1.player.inventory.AddItem(Game1.GetItem(recipes.Where(p => p.input == currentItemBeingFried).First().output));
+                    Game1.player.inventory.AddItem(recipes.First(p => p.input == currentItemBeingFried).output);
                     OnFryingEndEvent?.Invoke(this, EventArgs.Empty);
                     ((Sprite)mesh.objectToDraw).AddEffect( new Scale(1.15f, .095f, mesh.objectToDraw));
                 }
@@ -102,7 +102,7 @@ namespace Fishing.Scripts.UI
                 AudioManager.PlayCue("sizzle");
                 ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f,fryingTime, mesh.objectToDraw));
                 currentItemBeingFried = e.ID;
-                Game1.player.inventory.AddItem(Game1.GetItem((int)currentItemBeingFried), -1);
+                Game1.player.inventory.AddItem((int)currentItemBeingFried, -1);
                 fryingStage = FryingStage.Frying;
 
                 OnFryingStartEvent?.Invoke(this, EventArgs.Empty);

@@ -49,6 +49,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Backdrops/restaurant.png
 
+#begin Art/Backdrops/restaurant.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Backdrops/restaurant.png
+
 #begin Art/Backdrops/waves.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -157,6 +169,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/UI/UI.png
 
+#begin Art/UI/UI.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/UI/UI.png
+
 #begin Audio/error.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -237,6 +261,9 @@
 
 #begin Data/Settings/personalities.json
 /copy:Data/Settings/personalities.json
+
+#begin Data/test.json
+/copy:Data/test.json
 
 #begin Fonts/Font_Pixel.spritefont
 /importer:FontDescriptionImporter

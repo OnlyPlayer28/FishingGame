@@ -3,9 +3,12 @@ using Core.Audio;
 using Core.Cameras;
 using Core.Components;
 using Core.Debug;
+using Core.Effects;
 using Core.InventoryManagement;
+using Core.Particles;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Core.Components;
 using Fishing.Scripts.Crafting;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -21,56 +24,51 @@ namespace Fishing.Scripts.Minigames
 {
     public class SlicingMinigame : IMenu
     {
-        private Rect backdrop;
-        private Button[] inventoryButtons;
-        private Sprite[] inventoryButtonIcons;
-        private Button[] arrowButtons;
-        private int currentInventoryPage = 0;
-        private Rect[] cuttingRectangles;
+        private ItemSelectionBar itemSelectionBar;
+        private List<Rect> cuttingRectangles;
         private Sprite currentIngredientBeingSliced;
         private List<CraftingRecipe> cuttableFoodRecipes;
 
         private int cuttingRectWidth = 2;
         private int currentCuttingRectangle = -1;
-        private float cuttingStartPosition = 0;
-        private int? cuttingDirection = null;
         private bool isCuttingVertically = true;
+        private int currentItemID;
+        private float cuttingStartPosition;
+
+        private List<ParticleEmmiter> guidingParticles;
 
         public SlicingMinigame(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
         {
+            guidingParticles = new List<ParticleEmmiter>();
             cuttableFoodRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory + "/Data/Crafting/cuttableFoodCrafting.json");
-            InputManager.OnMouseDownEvent += OnMouseHold;
-            Game1.player.inventory.OnInventoryModifyEvent += OnInventoryModify;
+            cuttingRectangles = new List<Rect>();
 
             currentIngredientBeingSliced = new Sprite(position + new Vector2(15), new Rectangle(), "Art/UI/UI", "", this.layer);
-            arrowButtons = new Button[2];
-            inventoryButtons = new Button[5];
-            inventoryButtonIcons = new Sprite[5];
-            for (int i = 0; i < 5; i++)
-            {
-                inventoryButtons[i] = new Button(new Sprite(position + new Vector2((i * 12) + (i * 2), 76), new Vector2(12, 12), new Vector2(56, 17), "Art/UI/UI", layer: layer + .0001001f), onClickSound: "click");
-                inventoryButtonIcons[i] = new Sprite(position + new Vector2((i * 12) + (i * 2), 76) + (Vector2.One * 2), new Vector2(0, 0), new Vector2(0, 0), "Art/UI/UI", layer: layer + .0001f);
-                inventoryButtons[i].isActive = false;
-                canvas.AddClickableElement(inventoryButtons[i]);
-                inventoryButtons[i].OnButtonClickEvent += OnSelectButtonsClick;
-            }
-            arrowButtons[0] = new Button(new Sprite(position + new Vector2(-11, 77), new Vector2(9), new Vector2(47, 17), "Art/UI/UI", "leftArrow", layer + .0001f), false, onClickSound: "click");
-            arrowButtons[1] = new Button(new Sprite(position + new Vector2((5 * 12) + (10), 77), new Vector2(9), new Vector2(47, 17), "Art/UI/UI", "rightArrow", layer + .0001f), false, onClickSound: "click");
-            arrowButtons[1].buttonSprite.spriteEffects = SpriteEffects.FlipHorizontally;
-            arrowButtons[0].OnButtonClickEvent += OnArrowButtonsClick;
-            arrowButtons[1].OnButtonClickEvent += OnArrowButtonsClick;
-            canvas.AddClickableElement(arrowButtons[0]);
-            canvas.AddClickableElement(arrowButtons[1]);
-            backdrop = new Rect(position - new Vector2(10, 10), size + new Vector2(20, 50), new Color(0, 0, 0, 125), true, layer + .0005f);
-            LoadContent(Game1.contentManager);
-        }
 
+            itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y + 4), "bar", layer - .001f, 5, 2, Tags.Cuttable, Game1.player.inventory,
+                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
+            
+            canvas.AddUIELement(itemSelectionBar);
+            LoadContent(Game1.contentManager);
+
+            itemSelectionBar.OnSelectionMadeEvent += OnItemSelected;
+            InputManager.OnMouseDownEvent += OnMouseHold;
+        }
+        private void OnItemSelected(Object o,ItemSelectionBarEventArgs e)
+        {
+            currentItemID = e.ID;
+
+            SetCurrentItemSprite(currentItemID);
+            SetupCuttingRectangles();
+
+        }
         private void OnMouseHold(Object o, MouseInputEventArgs e)
         {
             int lastRect = currentCuttingRectangle;
 
             if (!isActive && e.mouseButton == MouseButton.Right) { return; }
+
             if (cuttingRectangles != null && currentCuttingRectangle != -1 && (isCuttingVertically ?
                 cuttingRectangles[currentCuttingRectangle].position.Y + cuttingRectangles[currentCuttingRectangle].size.Y - 1 :
                 cuttingRectangles[currentCuttingRectangle].position.X + cuttingRectangles[currentCuttingRectangle].size.X - 1)
@@ -78,6 +76,8 @@ namespace Fishing.Scripts.Minigames
             {
                 AudioManager.PlayCue("cut");
                 cuttingRectangles[currentCuttingRectangle] = null;
+                guidingParticles[currentCuttingRectangle] = null;
+
             }
             if (cuttingRectangles != null && cuttingRectangles.Any(p => p != null && p.GetCollision().Intersects(InputManager.GetMouseRect())))
             {
@@ -105,9 +105,9 @@ namespace Fishing.Scripts.Minigames
             if (currentCuttingRectangle != -1 && cuttingRectangles.All(p => p is null))
             {
                 //Finished cutting
-                /*AudioManager.PlayCue("cut");*/
                 CameraManager.GetCurrentCamera().SetShaking(true, .15f);
-                GiveItemAfterCutting(cuttableFoodRecipes.Where(p => p.input.ContainsKey(Convert.ToInt16(currentIngredientBeingSliced.name))).First().name);
+                GiveItemAfterCutting();
+                currentIngredientBeingSliced.setPosition(new Vector2(200));
                 currentCuttingRectangle = -1;
             }
             else if (currentCuttingRectangle != -1 && cuttingRectangles[currentCuttingRectangle] == null)
@@ -117,160 +117,78 @@ namespace Fishing.Scripts.Minigames
         }
         public override IActive SetActive(bool active)
         {
-            currentInventoryPage = 0;
-            if (active) { SetButtonIcons(); }
-            foreach (var item in inventoryButtons)
-            {
-                item.isActive = active;
+            itemSelectionBar.SetActive(active);
+            currentIngredientBeingSliced.SetActive(active);
+            cuttingRectangles?.ForEach(p=>p?.SetActive(active));
 
-            }
-            arrowButtons[0].isActive = active;
-            arrowButtons[1].isActive = active;
             return base.SetActive(active);
         }
-        private void GiveItemAfterCutting(string recipe)
+        private void GiveItemAfterCutting()
         {
-            cuttableFoodRecipes.Where(p => p.name == recipe).First().Craft(Game1.player.inventory);
+            cuttableFoodRecipes.First(p => p.input.ContainsKey(currentItemID)).Craft(Game1.player.inventory);
         }
-        private void SetButtonIcons()
+        private int CalculateNumberOfCuttingRects(int numberOfPixels) => numberOfPixels % 2 == 0 ? ((numberOfPixels - 2) / 4) : ((numberOfPixels - 1) / 4);
+        private int GetCurrentItemSizeOrientated(bool isWider) => isWider ? (int)currentIngredientBeingSliced.size.X : (int)currentIngredientBeingSliced.size.Y;
+        private void SetCurrentItemSprite(int ID)
         {
-            for (int i = 0; i < 5; i++)
-            {
+            currentIngredientBeingSliced = Game1.GetItem(currentItemID).sprite;
+            currentIngredientBeingSliced.layer =layer- 0.00001f;
+            currentIngredientBeingSliced.SetScale(2);
+            currentIngredientBeingSliced.setPosition(position + (size / 2)-(currentIngredientBeingSliced.size/2*currentIngredientBeingSliced.scale));
 
-                List<Tuple<int, IAddableToInventory>> cuttableItemsInInventory = Game1.player.inventory.inventory.Where(p => cuttableFoodRecipes.Any(l => l.input.ContainsKey(p.Item2.ID))).ToList();
-                int absoluteIndex = i + (currentInventoryPage * 5);
-                if (cuttableItemsInInventory.Count - 1 >= absoluteIndex && cuttableFoodRecipes.Where(p => p.input.ContainsKey(cuttableItemsInInventory[absoluteIndex].Item2.ID)).First().input.Values.First() <= cuttableItemsInInventory[absoluteIndex].Item1)
-                {
-
-                    inventoryButtonIcons[i].SetNewPathAndLocationRect(cuttableItemsInInventory[absoluteIndex].Item2.sprite.texturePath, cuttableItemsInInventory[absoluteIndex].Item2.sprite.tilemapLocationRect, Game1.contentManager);
-                    inventoryButtonIcons[i].scale = Helper.FitSizeIntoBounds(new Vector2(inventoryButtonIcons[i].tilemapLocationRect.Width, inventoryButtonIcons[i].tilemapLocationRect.Height), new Vector2(9, 9)).X;
-                    inventoryButtons[i].name = cuttableItemsInInventory[absoluteIndex].Item2.ID.ToString();
-                }
-                else
-                {
-                    inventoryButtons[i].name = "-1";
-                    inventoryButtonIcons[i].scale = 1f;
-                    inventoryButtonIcons[i].SetNewPathAndLocationRect("default", new Rectangle(), Game1.contentManager);
-                }
-            }
+            currentIngredientBeingSliced.LoadContent(Game1.contentManager);
         }
-
+        private void SetupGuidingParticles(bool isWider)
+        {
+            guidingParticles.Add(new ParticleEmmiter(new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: layer - .0011f).SetScale(2).SetTransparency(.5f)), Helper.GetRectFromVector2(cuttingRectangles.Last().position, Vector2.One), Game1.contentManager, 1));
+            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Move(new Vector2(isWider ? 0 : 1, isWider ? 1 : 0), 2, guidingParticles.Last().particleTemplate.sprite, 10));
+            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Fade(.1f, guidingParticles.Last().particleTemplate.sprite, 1.9f));
+            guidingParticles.Last().Start();
+        }
         private void SetupCuttingRectangles()
         {
+            cuttingRectangles = new List<Rect>();
+            guidingParticles = new List<ParticleEmmiter>();
 
-            bool isXLargerThanY = currentIngredientBeingSliced.size.X > currentIngredientBeingSliced.size.Y ? true : false;
-            Vector2 startingPos = currentIngredientBeingSliced.position;
-            int numberOfRects = 0;
-            float sizeToOperateWith = isXLargerThanY ? currentIngredientBeingSliced.tilemapLocationRect.Width * currentIngredientBeingSliced.scale : currentIngredientBeingSliced.tilemapLocationRect.Height * currentIngredientBeingSliced.scale;
-            for (int i = 0; i < 5; i++)
-            {
-                if (sizeToOperateWith / 2 >= 3)
-                {
-                    sizeToOperateWith /= 2;
-                    numberOfRects++;
-                }
-                else
-                {
-                    break;
-                }
-            }
-            cuttingRectangles = new Rect[numberOfRects];
-            for (int i = 1; i < numberOfRects + 1; i++)
-            {
-                if (isXLargerThanY)
-                {
-                    cuttingRectangles[i - 1] = new Rect(startingPos + new Vector2((i * 3 * currentIngredientBeingSliced.scale)/*-(2*i)*/, 0), new Vector2(cuttingRectWidth, currentIngredientBeingSliced.tilemapLocationRect.Height * currentIngredientBeingSliced.scale), Color.Red, true);
-                }
-                else
-                {
-                    cuttingRectangles[i - 1] = new Rect(startingPos + new Vector2(0, (i * 3 * currentIngredientBeingSliced.scale) /*- (2 * i)*/), new Vector2(currentIngredientBeingSliced.tilemapLocationRect.Width * currentIngredientBeingSliced.scale, cuttingRectWidth), Color.Red, true);
-                }
-            }
+            bool isWider = currentIngredientBeingSliced.size.X > currentIngredientBeingSliced.size.Y ? true : false;
+            int numberOfRects = CalculateNumberOfCuttingRects(GetCurrentItemSizeOrientated(isWider));
+            int stepSize = GetCurrentItemSizeOrientated(isWider) % 2 == 0 ? 4:5;
+            Vector2 startingPos = currentIngredientBeingSliced.position + new Vector2(isWider?stepSize:0,isWider?0:stepSize);
 
-        }
-
-        private void OnInventoryModify(Object o, InventoryEventArgs e)
-        {
-            if (!isActive) { return; }
-            Debug.WriteLine("cutting rect: " + currentCuttingRectangle);
-            if (currentCuttingRectangle == -1 || cuttingRectangles[currentCuttingRectangle] == null)
-                currentIngredientBeingSliced.SetNewPathAndLocationRect("default", new Rectangle(), Game1.contentManager);
-            SetButtonIcons();
-        }
-
-        public void OnArrowButtonsClick(Object o, ButtonEventArgs e)
-        {
-            currentIngredientBeingSliced.SetNewPathAndLocationRect("default", new Rectangle(), Game1.contentManager);
-            cuttingRectangles = cuttingRectangles != null && cuttingRectangles.Count() != 0 ? cuttingRectangles = new Rect[] { } : cuttingRectangles;
-            if (e.buttonRef.name == "leftArrow")
+            for (int i = 0; i < numberOfRects ; i++)
             {
-                currentInventoryPage = currentInventoryPage == 0 ? (int)MathF.Round(Game1.player.inventory.inventory.Count / 5, MidpointRounding.ToZero) : currentInventoryPage - 1;
-            }
-            else
-            {
-                currentInventoryPage = currentInventoryPage == (int)MathF.Round(Game1.player.inventory.inventory.Count / 5, MidpointRounding.ToZero) ? 0 : currentInventoryPage + 1;
-            }
 
-            SetButtonIcons();
-        }
-        public void OnSelectButtonsClick(Object o, ButtonEventArgs e)
-        {
-            if (!isActive) { return; }
-            cuttingRectangles = cuttingRectangles != null && cuttingRectangles.Count() != 0 ? cuttingRectangles = new Rect[] { } : cuttingRectangles;
-            if (e.buttonRef.name == "-1")
-            {
-                currentIngredientBeingSliced.SetNewPathAndLocationRect("default", new Rectangle(), Game1.contentManager);
-            }
-            else
-            {
-                currentIngredientBeingSliced.name = e.buttonRef.name;
-                currentIngredientBeingSliced.SetNewPathAndLocationRect(Game1.GetItem(Convert.ToInt16(e.buttonRef.name)).sprite.texturePath, Game1.GetItem(Convert.ToInt16(e.buttonRef.name)).sprite.tilemapLocationRect, Game1.contentManager);
-                currentIngredientBeingSliced.size = new Vector2(currentIngredientBeingSliced.tilemapLocationRect.Width, currentIngredientBeingSliced.tilemapLocationRect.Height);
-                currentIngredientBeingSliced.scale = Helper.FitSizeIntoBounds(currentIngredientBeingSliced.size, new Vector2(30, 30), true, 3).X;
-                currentIngredientBeingSliced.layer = 0.00001f;
-                SetupCuttingRectangles();
-
-                Debug.WriteLine(currentIngredientBeingSliced.name);
+                cuttingRectangles.Add(new Rect(
+                    startingPos + new Vector2(isWider? (i * stepSize * currentIngredientBeingSliced.scale):0,isWider?0: (i * stepSize * currentIngredientBeingSliced.scale)),
+                    new Vector2(isWider?cuttingRectWidth: currentIngredientBeingSliced.size.X * currentIngredientBeingSliced.scale,isWider? currentIngredientBeingSliced.size.Y * currentIngredientBeingSliced.scale:cuttingRectWidth),
+                Color.Red, true,layer-.001f));
+                SetupGuidingParticles(isWider);
             }
 
         }
 
         public override void Update(GameTime gameTime)
         {
+            if (!isActive) { return; }
+            guidingParticles.ForEach(p=>p?.Update(gameTime));
             base.Update(gameTime);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
             if (isActive)
             {
+                guidingParticles.ForEach(p => p?.Draw(spriteBatch));
                 currentIngredientBeingSliced.Draw(spriteBatch);
-                if (cuttingRectangles != null)
-                {
                     foreach (var item in cuttingRectangles)
                     {
                         item?.Draw(spriteBatch);
                     }
-                }
-                foreach (var item in inventoryButtonIcons)
-                {
-                    if (item.texture != null)
-                    {
-                        item.Draw(spriteBatch);
-
-                    }
-                }
-                // backdrop.Draw(spriteBatch);
             }
         }
         public override void LoadContent(ContentManager contentManager)
         {
-            foreach (var item in inventoryButtons)
-            {
-                item.LoadContent(contentManager);
-            }
             currentIngredientBeingSliced.LoadContent(contentManager);
-            arrowButtons[0].LoadContent(contentManager);
-            arrowButtons[1].LoadContent(contentManager);
+
         }
     }
 }

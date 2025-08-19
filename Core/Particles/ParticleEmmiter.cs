@@ -45,16 +45,16 @@ namespace Core.Particles
         }
         private void AddParticleToList(Vector2 position)
         {
-           /* Particle particleToAdd = new Particle(particleTemplate.Clone(),content);
-            particleToAdd.OnParticleDeath += OnParticleDeath;*/
+            Particle particleToAdd = new Particle(particleTemplate,content);
+            particleToAdd.OnParticleDeathEvent += OnParticleDeath;
+            particleToAdd.sprite.setPosition(position);
 
-            //particles.Add(particleToAdd);
+            particles.Add(particleToAdd);
 
         }
         private void SpawnParticle()
         {
             AddParticleToList(Helper.GetRandomPos(minSpawningPoint.X, minSpawningPoint.Y, maxSpawningPoint.X, maxSpawningPoint.Y));
-            System.Diagnostics.Debug.WriteLine("Spawned particle: {0}", particles.Count);
         }
 
         public void LoadContent(ContentManager contentManager)
@@ -66,7 +66,7 @@ namespace Core.Particles
         {
             timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(timer <= 0) { timer = spawnfrequency; SpawnParticle();  }
-            particles.ForEach(p=>p.Update(gameTime));
+            particles.ToList().ForEach(p=>p.Update(gameTime));
         }
 
         public void Draw(SpriteBatch spriteBatch)

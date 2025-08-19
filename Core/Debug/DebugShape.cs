@@ -42,6 +42,13 @@ namespace Core.Debug
 
             SetSize(size);
         }
+        public Rect(Vector2 position, Vector2 size, Color outlineColor,Color fillColor, bool fillCenter = false, float layer = 0f)
+            : base(position, size, outlineColor, layer)
+        {
+            this.fillCenter = fillCenter;
+            SetSize(size);
+            SetFillColor(fillColor);
+        }
 
         public Rect SetFillColor(Color color)
         {
@@ -98,12 +105,9 @@ namespace Core.Debug
         public Texture2D texture { get; set; }
         public Color color { get; set; } = Color.White;
         public Color originalColor { get; set; }
-
-
-        public float layer { get; set; } = 0f;
         public Vector2 origin { get; internal set; }
         public bool isActive { get; set; } = true;
-        public DebugShape(Vector2 position, Vector2 size, Color color, float layer = 0f)
+        public DebugShape(Vector2 position, Vector2 size, Color color, float layer)
         {
             this.position = position;
             this.texture = LineTool.pointTexture;

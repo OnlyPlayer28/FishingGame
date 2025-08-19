@@ -21,8 +21,9 @@ namespace Core.Effects
         internal float timer = 0;
         internal float? delayTimer = 0f;
         internal bool isLooping = false;
+#nullable enable
         internal Func< bool, IActive>? setActiveDelegate = null;
-
+#nullable disable
         internal AffectableByEffects itemAffectedByEffectRef {  get; set; }
         internal AffectableByEffects originalItemState { get; private set; }
         internal bool goBackToOriginalState { get;private set; }

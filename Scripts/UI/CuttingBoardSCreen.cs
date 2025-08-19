@@ -3,6 +3,7 @@ using Core.Components;
 using Core.Debug;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Scripts.Minigames;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,30 +16,78 @@ namespace Fishing.Scripts.UI
     public class CuttingBoardScreen : IMenu
     {
         private Image cuttingBoardSprite;
+        private Button slicingMinigameButton;
+        private Button craftingMinigameButton;
+        private Text currentMenuText;
+
+        private SlicingMinigame slicingMinigame;
+        private CraftingMinigame craftingMinigame;
         public CuttingBoardScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            cuttingBoardSprite = new Image(new Rect(position, size, Helper.HexToRgb("#61748d"), true, layer).SetFillColor(Helper.HexToRgb("#8694ad")), false,false);
+            slicingMinigame =new SlicingMinigame(position, size, layer, canvas, name);
+            craftingMinigame= new CraftingMinigame(position,size, layer, canvas, name);
+
+            cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, true, layer), false,false);
+            slicingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+cuttingBoardSprite.size.X,position.Y+ (cuttingBoardSprite.size.Y / 2)-3), new Vector2(6)),Color.Red,Color.White, layer, "slicingMinigame", false, "click");
+            craftingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+ cuttingBoardSprite.size.X, position.Y+(cuttingBoardSprite.size.Y / 2) +3), new Vector2(6)), Color.Red, Color.White, layer, "craftingMinigame", false, "click");
+            currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_24,layer:layer-.0001f);
 
             canvas.AddUIELement(cuttingBoardSprite);
+            canvas.AddClickableElement(slicingMinigameButton);
+            canvas.AddClickableElement(craftingMinigameButton);
+            canvas.AddTextElement(currentMenuText);
+
             LoadContent(Game1.contentManager);
+
+            slicingMinigameButton.OnButtonClickEvent += OnButtonClick;
+            craftingMinigameButton.OnButtonClickEvent += OnButtonClick;
         }
         public override IActive SetActive(bool active)
         {
             cuttingBoardSprite.SetActive(active);
+            slicingMinigameButton.SetActive(active);
+            craftingMinigameButton.SetActive(active);
+            slicingMinigame.SetActive(active);
+            craftingMinigame.SetActive(false);
+            currentMenuText.SetActive(active);
             return base.SetActive(active);
         }
+        private void OnButtonClick(Object o,ButtonEventArgs e)
+        {
+            switch (e.buttonRef.name)
+            {
+                case "slicingMinigame":
+                    slicingMinigame.SetActive(true);
+                    craftingMinigame.SetActive(false);
+                    currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard");
+                    break;
+                case "craftingMinigame":
+                    slicingMinigame.SetActive(false);
+                    craftingMinigame.SetActive(true);
+                    currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_Crafting");
+                    break;
+                default:
+                    break;
+            }
+        } 
         public override void Update(GameTime gameTime)
         {
+            slicingMinigame.Update(gameTime);
+            craftingMinigame.Update(gameTime);
             base.Update(gameTime);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
+            slicingMinigame.Draw(spriteBatch);
+            craftingMinigame.Draw(spriteBatch);
             base.Draw(spriteBatch);
         }
         public override void LoadContent(ContentManager contentManager)
         {
-            
+            slicingMinigame.LoadContent(contentManager);
+            craftingMinigame.LoadContent(contentManager);
+            base.LoadContent(contentManager);
         }
     }
 }

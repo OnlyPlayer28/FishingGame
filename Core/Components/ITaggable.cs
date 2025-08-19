@@ -12,10 +12,13 @@ namespace Fishing.Core.Components
     public enum Tags
     {
         None = 0,
-        AddableToMenu = 1 << 1,
-        DisplayableOnCounter = 1 << 2,
-        Cuttable = 1 << 3,
-        Friable = 1<<4
+        AddableToMenu = 1 << 0,
+        DisplayableOnCounter = 1 << 1,
+        Cuttable = 1 << 2,
+        Friable = 1<<3,
+        Craftable=1<<4,
+        Cephalopods= 1<<5,
+        Fish = 1<<6,
     }
     public interface ITaggable
     {

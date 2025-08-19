@@ -54,7 +54,7 @@ namespace Core.UI
                     if(elements.Any(
                         p=>p.isActive
                         && !p.ignoreMouseInput
-                        &&p.layer <= item.layer 
+                        && p.layer < item.layer
                         && Helper.GetRectFromVector2(p.position, p.size).Intersects(InputManager.GetMouseRect())))
                     {
                         break;

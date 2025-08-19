@@ -62,14 +62,11 @@ namespace Fishing.Scripts.Scenes
                 backgroundObjectsHolder[i] = backgroundSprites[i].GetSprite();
             }
             //randomBackgroundStuff = new List<BackgroundMovingObject>();
-           /* testParticles = new ParticleEmmiter(new Particle(Vector2.Zero, sprite: new Sprite(Vector2.Zero, new Rectangle(4, 5, 1, 1), "Art/UI/bodyParts", layer: Layer.AlwaysOnTop)),new Rectangle(10, 10, 1, 1),Game1.contentManager,2);
-            testParticles.particleTemplate.AddEffect(new Move(new Vector2(1, 0), 5, testParticles.particleTemplate.objectToDraw, goBackToOriginalState: false));*/
 
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
             inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_24);
 
-            // uiCanvas.AddUIELement(fishingResultsScreen);
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);
             components.Add(boat);
@@ -82,11 +79,11 @@ namespace Fishing.Scripts.Scenes
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent+= OnHUDEnable;
             InputManager.OnKeyboardPressEvent += Onkeyboard;
-
         }
         public override IScene SetActive(bool active)
         {
             uiCanvas.SetActive(active);
+            
             if (active) { AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name,true); ; }
 
                 return base.SetActive(active);
@@ -202,7 +199,7 @@ namespace Fishing.Scripts.Scenes
                     item.Draw(spriteBatch);
                 }
                 components.ForEach(p => p.Draw(spriteBatch));
-
+            
         }
 
         public override void DrawUI(SpriteBatch spriteBatch)

@@ -17,7 +17,11 @@ namespace Core.UI.Elements
             get { return objectToDraw.size; }
             set { objectToDraw.size = value; }
         }
-        public float layer { get ; set ; }
+        public float layer 
+        { 
+            get { return (objectToDraw).layer; }
+            set { objectToDraw.layer = value; } 
+        }
         public Vector2 position 
         {
             get { return objectToDraw.position; }

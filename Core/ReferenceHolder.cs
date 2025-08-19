@@ -1,9 +1,12 @@
-﻿using System;
+﻿using Core.InventoryManagement;
+using Fishing.Scripts.Food;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.Xna.Framework;
 
 namespace Core
 {
@@ -15,5 +18,9 @@ namespace Core
         public static Color DarkBrown { get; private set; }= new Color(84, 36, 36);
         public static Color Brown { get; private set; } = new Color(120, 54, 42);
         public static Color Gold { get; private set; } = new Color(230, 141, 62);
+        public static Color DarkGray { get; private set; } = new Color(168, 181, 178);
+        public static Color LightGray { get; private set; } = new Color(199, 207, 204);
+        public static Color White { get; private set; } = new Color(235, 237, 233);
+       
     }
 }

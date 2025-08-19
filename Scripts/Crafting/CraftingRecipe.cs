@@ -1,4 +1,5 @@
 ﻿using Core.InventoryManagement;
+using Fishing.Core.Components;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,32 +17,23 @@ namespace Fishing.Scripts.Crafting
         public Dictionary<int,int> output { get; set; }
         public int specialRequirements { get; set; } 
 
-        public string name { get; set; }
-
-        public CraftingRecipe(Dictionary<int,int> input,Dictionary<int,int> output,int specialRequirements,string name)
+        public CraftingRecipe(Dictionary<int,int> input,Dictionary<int,int> output,int specialRequirements)
         {
             this.output = output;
             this.input = input;
             this.specialRequirements = specialRequirements;
-            this.name = name;
         }
 
         public void Craft(Inventory inventory,int amount = 1)
         {
-            foreach (KeyValuePair<int,int> item in input)
-            {
-                if (inventory.GetItemAmount(item.Key) < item.Value)
-                {
-                    return;
-                }
-            }
+            if (!CanCraft(inventory, amount)) { return; }
             foreach (var item in output)
             {
-                inventory.AddItem(Game1.GetItem(item.Key), item.Value);
+                inventory.AddItem(item.Key, item.Value);
             }
             foreach (var item in input)
             {
-                inventory.AddItem(Game1.GetItem(item.Key), -item.Value);
+                inventory.AddItem(item.Key, -item.Value);
             }
 
         }
@@ -51,21 +43,17 @@ namespace Fishing.Scripts.Crafting
         /// <param name="inventory"></param>
         /// <param name="canCraft"></param>
         /// <param name="amount"></param>
-        public void Craft(Inventory inventory,out bool canCraft, int amount = 1)
+        public bool CanCraft(Inventory inventory, int amount = 1)
         {
             foreach (KeyValuePair<int, int> item in input)
             {
                 if (inventory.GetItemAmount(input[item.Key]) < item.Value)
                 {
-                    canCraft = false;
-                    return;
+                    return false;
                 }
 
             }
-            canCraft = true;
+            return true;
         }
-        
-
-
     }
 }

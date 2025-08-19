@@ -59,7 +59,7 @@ namespace Core.UI.Elements
             this.font = font;
             this.canvas = canvas;
 
-            this.arrows = new ArrowButtons(position+new Vector2(-10,slotSprite.size.Y/4), (int)((slotSprite.size.X+slotSpacing)*slotCountPerPage), new Sprite(Vector2.Zero, new Rectangle(47, 17, 9, 9), "Art/UI/UI", "", layer),false,this.canvas,"click","arrows");
+            this.arrows = new ArrowButtons(position+new Vector2(-10,(slotSprite.size.Y/4)-1), (int)((slotSprite.size.X+slotSpacing)*slotCountPerPage), new Sprite(Vector2.Zero, new Rectangle(47, 17, 9, 9), "Art/UI/UI", "", layer),false,this.canvas,"click","arrows");
             this.canvas.AddUIELement(arrows);
             arrows.SetloopingValue(true);
 
@@ -74,7 +74,7 @@ namespace Core.UI.Elements
         private void OnInventoryModified(Object o,InventoryEventArgs e)
         {
             
-            if (e.item.tags.HasTag(this.acceptedTags))
+            if (Fishing.Game1.GetItem(e.ID).tags.HasTag(this.acceptedTags))
             {
 
                 if (itemIDs.Exists(p => p == e.ID))
@@ -99,7 +99,7 @@ namespace Core.UI.Elements
                 {
                     itemIDs.Add(e.ID);
                     slots.Add(new Button(new Sprite(slotSprite).setPosition(CalculatePositionForLastButton()),onClickSound: "click",isActive:false)
-                        .SetButtonIcon(new Sprite(inventory.GetItem(e.ID).sprite), content, new Vector2(2), true)
+                        .SetButtonIcon(new Sprite(Fishing.Game1.GetItem(e.ID).sprite), content, new Vector2(2), true)
                         .SetButtonText(e.totalItemAmount.ToString(), Color.White, font)
                         .ModifyButonTextPosition(new Vector2(5))
                         .SetButtonName(e.ID.ToString())
@@ -124,6 +124,10 @@ namespace Core.UI.Elements
             Vector2 position = new Vector2();
             position = this.position + new Vector2(((itemIDs.Count-1)-(slotCountPerPage*((itemIDs.Count-1)/slotCountPerPage)))*(slotSprite.size.X+slotSpacing),0);
             return position;
+        }
+        public Vector2 GetPositionOfItem(int ID)
+        {
+            return slots.FirstOrDefault(p => p.name == ID.ToString()).position;
         }
         private void UpdateItemSlotPositions(int startIndex)
         {

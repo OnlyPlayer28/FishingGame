@@ -50,7 +50,7 @@ namespace Fishing.Scripts.UI
         {
             if (e.buttonRef.name.Length !=0)
             {
-                Game1.player.inventory.AddItem(Game1.GetItem(Convert.ToInt16(e.buttonRef.name)), 1);
+                Game1.player.inventory.AddItem(Convert.ToInt16(e.buttonRef.name), 1);
                 itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().RemoveButtonIcon();
                 itemSlots.Where(p => p.buttonSprite.GetCollisionRect().Intersects(InputManager.GetMouseRect())).FirstOrDefault().name = "";
                 AudioManager.PlayCue("error");
@@ -92,7 +92,7 @@ namespace Fishing.Scripts.UI
                 {
                     itemSlots[i].name = e.ID.ToString();
                     itemSlots[i].SetButtonIcon(Game1.GetItem(e.ID).sprite,Game1.contentManager,Vector2.One,true);
-                    Game1.player.inventory.AddItem(Game1.GetItem(e.ID), -1);
+                    Game1.player.inventory.AddItem(e.ID, -1);
 
                     break;
                 }

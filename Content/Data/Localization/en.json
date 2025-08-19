@@ -42,6 +42,8 @@
 	"MainMenuExit":"Exit",
 	"MainMenuSettings":"Settings",
 	"InventoryScreenPage":"page {0}/{1}",
-	"AutomaticSaveInfo":"The game gets automatically saved when exiting."
+	"AutomaticSaveInfo":"The game gets automatically saved when exiting.",
+	"CuttingBoardScreen_CuttingBoard":"cutting board",
+	"CuttingBoardScreen_Crafting":"prep station"	
   }
 }

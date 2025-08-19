@@ -22,6 +22,7 @@ using Core.Localization;
 using MonoSound;
 using Fishing.Scripts.Restaurant;
 using System.IO;
+using Fishing.Scripts.Crafting;
 
 
 namespace Fishing
@@ -79,7 +80,7 @@ namespace Fishing
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
 
-
+        #region ItemLoading
         /// <summary>
         /// Returns a new instance of an inventory item.
         /// </summary>
@@ -88,6 +89,15 @@ namespace Fishing
         {
             return ID == -1?new IAddableToInventory(-1,default,new Sprite(),0,Tags.None):(IAddableToInventory)itemRegistry.Where(p=>p.ID == ID).FirstOrDefault().Clone();
         }
+        private static void LoadItemsIntoItemRegistry()
+        {
+            itemRegistry.AddRange(FileWriter.ReadJson<List<Fish>>(contentManager.RootDirectory + "/Data/Food/fish.json"));
+            itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(contentManager.RootDirectory + "/Data/Food/consumables.json"));
+
+            itemRegistry.OrderBy(p => p.ID);
+        }
+        #endregion ItemLoading
+        #region Localization
         public static string GetLocalizedText(string ID,params string[] arguments)
         {
             if(currentLanguage is null) { return ""; }
@@ -134,6 +144,27 @@ namespace Fishing
             currentLanguage = null;
             currentLanguage = FileWriter.ReadJson<LanguageFile>(contentManager.RootDirectory + "/Data/Localization/" + lang_abr + ".json");
         }
+        private static void LoadAllAvailableLanguages()
+        {
+            foreach (var item in Directory.GetFiles(contentManager.RootDirectory + @"\Data\Localization"))
+            {
+                try
+                {
+                    Object o = FileWriter.ReadJson<LanguageName>(item, false);
+                    if (o is LanguageName) { allAvailableLanguages.Add((o as LanguageName).language); }
+                    o = null;
+                }
+                catch (Exception)
+                {
+                    throw;
+                }
+            }
+            foreach (var item in allAvailableLanguages)
+            {
+                System.Diagnostics.Debug.WriteLine("detected language: " + item);
+            }
+        }
+        #endregion Localization
         public Game1()
         {
             FileWriter.SetAllowedTypesToDeserialize("Fishing","Core");
@@ -146,40 +177,21 @@ namespace Fishing
             _graphics.IsFullScreen = true;
             _graphics.IsFullScreen = false;
             isFocused = true;
-            Content.RootDirectory = "Content";
             IsMouseVisible = true;
 
+            Content.RootDirectory = "Content";
             contentManager = new ContentManager(Content.ServiceProvider, Content.RootDirectory);
+
             CameraManager.AddCamera(new Camera(Vector2.Zero, 5, new Vector2(1600, 900), "mainCamera"));
             CameraManager.SetCurrentCamera("mainCamera");
-            foreach (var item in Directory.GetFiles(contentManager.RootDirectory+@"\Data\Localization"))
-            {
-                try
-                {
-                    Object o = FileWriter.ReadJson<LanguageName>(item, false);
-                    if(o is LanguageName) { allAvailableLanguages.Add((o as LanguageName).language); }
-                    o = null;
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-            }
-            foreach (var item in allAvailableLanguages)
-            {
-                System.Diagnostics.Debug.WriteLine("detected laaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: " + item);
-            }
-            
+
+            LoadAllAvailableLanguages();
             LoadLanguage("en");
 
-            itemRegistry.AddRange(FileWriter.ReadJson<List<Fish>>(Content.RootDirectory + "/Data/Food/fish.json"));
-            itemRegistry.AddRange(FileWriter.ReadJson<List<IAddableToInventory>>(contentManager.RootDirectory + "/Data/Food/consumables.json"));
-
-            itemRegistry.OrderBy(p => p.ID);
+            LoadItemsIntoItemRegistry();
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             exitGameEvent += ExitGame;
-            
         }
 
         protected override void Initialize()
@@ -232,7 +244,7 @@ namespace Fishing
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
-            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
+            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -242,7 +254,7 @@ namespace Fishing
 
             for (int i = 0; i < 5; i++)
             {
-                player.inventory.AddItem(GetItem(i), 2);
+                player.inventory.AddItem(i, 2);
             }
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
@@ -256,34 +268,24 @@ namespace Fishing
         {
             if (e.keys.Contains(ControlsManager.GetInputKey("PAUSE")))
             {
-                stateManager.SetActiveAndPause(!stateManager.GetGameState("pauseScene").isActive,"pauseScene");
+                stateManager.SetActiveAndPause(!stateManager.GetGameState("pauseScene").isActive, "pauseScene");
             }
-
+            else if (devMode&& e.keys.First() == Keys.L)
+            {
+                player.inventory.AddItem(1,1);
+            }
+            else if (devMode&&e.keys.First() == Keys.P)
+            {
+                player.inventory.AddItem(1, -1);
+            }
         }
-
         protected override void Update(GameTime gameTime)
-
         {
-
             dayNightSystem.Update(gameTime);
             FPS = 1/(float)gameTime.ElapsedGameTime.TotalSeconds;
 
             AudioManager.Update(gameTime);
             player.Update(gameTime);
-            
-            if (InputManager.AreKeysBeingPressedDown(false, Keys.L))
-            {
-                AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name, true);
-                //player.inventory.AddItem(GetItem(4),1);
-            }
-            if (InputManager.AreKeysBeingPressedDown(false, Keys.P))
-            {
-
-                player.inventory.AddItem(GetItem(1), -1);
-
-            }
-
-
 
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
@@ -298,9 +300,6 @@ namespace Fishing
             DepthBufferEnable = true,
             DepthBufferWriteEnable = true,
             DepthBufferFunction = CompareFunction.LessEqual
-           
-
-
         };
         protected override void Draw(GameTime gameTime)
         {

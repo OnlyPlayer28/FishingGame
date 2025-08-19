@@ -146,7 +146,7 @@ namespace Fishing.Scripts.UI
         public InventoryScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            //maxWidthOfARow = (int)this.size.X - 10;
+            maxWidthOfARow = (int)this.size.X - 10;
             itemIDsStored = new List<int>();
             rows = new List<Row>();
 
@@ -279,7 +279,7 @@ namespace Fishing.Scripts.UI
             Sprite @object = Game1.GetItem(ID).sprite.Clone() as Sprite;
             @object.name = ID.ToString();
             itemIDsStored.Add(ID);
-            if (rows.Last().CanAddItem((int)@object.size.X))
+            if (rows.Count!=0&&rows.Last().CanAddItem((int)@object.size.X))
             {
                 rows.Last().AddItemToRow(@object, layer);
             }

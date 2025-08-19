@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace Core.Components
 {
 
-    public abstract class AffectableByEffects :ICloneable,IPosition,IComponent
+    public abstract class AffectableByEffects :ICloneable,IPosition,IComponent,ILayerable
     {
         public float scale { get; set; } = 1f;
         public Vector2 size { get;internal set; }
@@ -22,12 +22,13 @@ namespace Core.Components
         public List<IEffect> effects { get; set; }
         public EventHandler OnAllEffectsEndedEvent { get; set; }
         public Vector2 position { get; set ; }
+        public virtual float layer { get; set; }
 
         public AffectableByEffects()
         {
             effects = new List<IEffect>();
         }
-        public void AddEffect(IEffect effectToAdd)
+        public virtual void AddEffect(IEffect effectToAdd)
         {
             effectToAdd.OnDestroyEvent += OnEffectDestroy;
             effects.Add(effectToAdd);

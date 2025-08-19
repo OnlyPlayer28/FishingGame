@@ -20,8 +20,8 @@ namespace Core.Effects
         public Fade(float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool,IActive> setActiveDelegate = null) 
             : base(length, itemAffectableByEffectRef, startDelay, isLooping,goBackToOriginalState,setActiveDelegate)
         {
-            fadeIncrement = 1/length;
             originalTransparency = base.itemAffectedByEffectRef.transparency;
+            fadeIncrement = originalTransparency / length;
         }
         internal override void OnLoop(object o, EventArgs e)
         {
@@ -38,7 +38,7 @@ namespace Core.Effects
         }
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
         {
-            return new Fade(this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+            return new Fade(this.length, affectableByEffects, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
     public class FadeIn : IEffect
@@ -137,7 +137,7 @@ namespace Core.Effects
         }
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
         {
-            return new Scale(this.maxScale,this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+            return new Scale(this.maxScale,this.length, affectableByEffects, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
     public class Timer : IEffect
@@ -148,17 +148,19 @@ namespace Core.Effects
         }
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
         {
-            return new Timer( this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+            return new Timer( this.length, affectableByEffects, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
 
     }
     public class Move : IEffect
     {
         private Vector2 direction;
-        public Move(Vector2 direction,float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
+        private float speed;
+        public Move(Vector2 direction,float length, AffectableByEffects itemAffectableByEffectRef,float speed =1f, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
             : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
         {
             this.direction = direction;
+            this.speed = speed;
         }
         internal override void OnDestroy(object o, EventArgs e)
         {
@@ -172,13 +174,13 @@ namespace Core.Effects
         }
         public override void Update(GameTime gameTime)
         {
-            itemAffectedByEffectRef.position += direction * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            itemAffectedByEffectRef.position += direction * (float)gameTime.ElapsedGameTime.TotalSeconds*speed;
             base.Update(gameTime);
         }
 
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
         {
-            return new Move(this.direction, this.length, this.itemAffectedByEffectRef, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+            return new Move(this.direction, this.length, affectableByEffects, speed,this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
 }

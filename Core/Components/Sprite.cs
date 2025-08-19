@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Diagnostics;
+using Core.Debug;
 
 namespace Core.Components
 {
@@ -37,7 +38,7 @@ namespace Core.Components
         public Color color { get; set; } = Color.White;
         public string texturePath { get; private set; }
         [JsonIgnore]
-        public float layer { get; set; }
+        public override float layer { get; set; }
         public Vector2 tilemapPosition { get; set; }
         public SpriteEffects spriteEffects { get; set; }
         public List<Animation> animations { get;private set; } = new List<Animation> ();
@@ -83,16 +84,34 @@ namespace Core.Components
             this.color = Color.White;
             this.spriteRect = new Rectangle();
         }
+        public Sprite(Vector2 position, Texture2D texture, string name = "", float layer = 0, params Animation[] animations)
+        {
+            this.name = name;
+            this.position = position;
+            this.texture = LineTool.pointTexture;
+            this.tilemapLocationRect =new Rectangle(0,0,this.texture.Width,this.texture.Height) ;
+            this.layer = layer;
+            this.size = new Vector2(this.tilemapLocationRect.Width, this.tilemapLocationRect.Height);//
+            if (animations != null)
+                this.animations = animations.ToList();
+            else
+                this.animations = new List<Animation>();
+            this.color = Color.White;
+            this.spriteRect = new Rectangle();
+        }
         public Sprite(Sprite sprite)
         {
             name = sprite.name;
             position = sprite.position;
             size = sprite.size;
             texturePath = sprite.texturePath;
+            texture = sprite.texture;
             layer = sprite.layer;
             spriteRect = sprite.spriteRect;
             tilemapLocationRect = sprite.tilemapLocationRect;
             color = sprite.color;
+            scale= sprite.scale;
+            transparency = sprite.transparency;
             if (sprite.animations.Count > 0)
             {
                 foreach (var item in sprite.animations)
@@ -104,7 +123,7 @@ namespace Core.Components
             {
                 animations = new List<Animation>();
             }
-            effects = sprite.effects;
+            effects = new List<IEffect>();
 
         }
         /// <summary>
@@ -143,7 +162,11 @@ namespace Core.Components
             this.color = color;
             return this;
         }
-
+        public Sprite AddEffect(IEffect effectToAdd)
+        {
+            base.AddEffect(effectToAdd);
+            return this;
+        }
         public Sprite SetTransparency(float transparency)
         {
             this.transparency = transparency;
@@ -225,7 +248,10 @@ namespace Core.Components
         }
         public override void LoadContent(ContentManager contentManager)
         {
-            texture =contentManager.Load<Texture2D>(texturePath);
+            if(texturePath == null) { return; }
+
+                texture = contentManager.Load<Texture2D>(texturePath);
+
         }
         public Sprite AddAnimation(Animation animationToAdd)
         {
@@ -274,9 +300,9 @@ namespace Core.Components
                 {
                     spriteBatch.Draw(texture, position+posOffset, tilemapLocationRect, color * transparency, rotation, origin, scale, spriteEffects, layer);
                 }
-            }catch(Exception )
+            }catch(Exception e )
             {
-                System.Diagnostics.Debug.WriteLine($"Error drawing sprite: Missing texture; sprite: {name}");
+                System.Diagnostics.Debug.WriteLine(e);
             }
         }
 

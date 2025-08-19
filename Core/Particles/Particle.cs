@@ -15,20 +15,45 @@ namespace Core.Particles
     class Particle : IComponent
     {
         public Sprite sprite { get;private set; }
+        public EventHandler OnParticleDeathEvent {  get; set; }
 
+        public Particle(Sprite sprite)
+        {
+            this.sprite = sprite;
+        }
+        public Particle( Particle particleTemplate,ContentManager contentManager)
+        {
+            sprite = particleTemplate.sprite.Clone() as Sprite;
+            foreach (var item in particleTemplate.sprite.effects)
+            {
+                sprite.AddEffect(item.CloneWithNewBaseObject(sprite));
+                sprite.effects.Last().OnDestroyEvent+= OnEffectEnded;
+            }
+            LoadContent(contentManager);
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
-            throw new NotImplementedException();
+            sprite.Draw(spriteBatch);
         }
+        public void AddEffect()
+        {
 
+        }
         public void LoadContent(ContentManager contentManager)
         {
-            throw new NotImplementedException();
+            sprite.LoadContent(contentManager);
         }
 
         public void Update(GameTime gameTime)
         {
-            throw new NotImplementedException();
+            sprite.Update(gameTime);
+        }
+        private void OnEffectEnded(Object o,EventArgs e)
+        {
+            if(sprite.effects.Count == 0)
+            {
+                OnParticleDeathEvent?.Invoke(this, e);
+            }
         }
     }
 }

@@ -45,6 +45,7 @@ namespace Fishing.Scripts.UI
             waitAndCloseTimer = timeUntilClose;
             selectionButtons = new List<Button>();
             backdrop = new Image(new Rect(position, size+new Vector2(0,-11), Helper.HexToRgb("#542424"), true, layer).SetFillColor(Helper.HexToRgb("#6e3b34")), isActive: false);
+            backdrop.name = "backdrop";
             titleText = new Text(position + new Vector2(1, 1), "choose an item:", Color.White, Game1.Font_24, layer:layer);
             pageSelectionArrows = new ArrowButtons(new Vector2(12,size.Y-3), 97, new Sprite(Vector2.Zero, new Rectangle(7, 37, 4, 7),"Art/UI/UI",layer:layer-.000001f), false, canvas, "click", "pageSelectionButtons", Color.White);
             pageSelectionArrows.SetActive(false);
@@ -59,7 +60,7 @@ namespace Fishing.Scripts.UI
             {
                 if (item.tags.HasTag(Tags.AddableToMenu)) {
                     selectionButtons.Add(
-                    new Button(position + new Vector2(1, 10)+new Vector2(0,i*10), new Vector2(size.X - 1, 10), layer - .0000001f, item.ID.ToString(),isActive: false, "")
+                    new Button(position + new Vector2(1, 10)+new Vector2(0,i*10), new Vector2(size.X - 1, 10), layer - .00001f, item.ID.ToString(),isActive: false, "")
                     .SetButtonText(item.name,Color.Wheat,Game1.Font_24)
                     .SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34"))
 

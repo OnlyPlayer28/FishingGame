@@ -95,7 +95,7 @@ namespace Fishing.Scripts.UI
             if (active == false)
             {
                 ((FishingScene)Game1.stateManager.GetGameState("fishingScene")).boat.fishingState = FishingState.WaitingForFish;
-                Game1.player.inventory.AddItem(Game1.GetItem(fishID));
+                Game1.player.inventory.AddItem(fishID);
             }
             else
             {

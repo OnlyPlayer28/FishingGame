@@ -43,27 +43,11 @@ namespace Fishing.Scripts.Scenes
         public DisplayCounterScreen displayCounterScreen { get; private set; }
         public FryerScreen fryerScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
-
         private string[] restaurantTracks;
-
-        private ProgressBar testBar;
-
         public HUD hud { get; set; }
-        private Toggle testToggle;
-        public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
-            : base(name, isActive, isDrawing)
+        #region Initialization
+        private void InitializeSprites()
         {
-            uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
-            hud = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
-            restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
-            //AudioManager.LoadSongs(Game1.contentManager, "Audio/Songs/", restaurantTracks);
-            openableMenus = new List<IMenu>();
-            //menus
-            inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
-            cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
-            displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
-            fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
-            //sprites
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
             tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
             tippingJar = new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center);
@@ -74,7 +58,9 @@ namespace Fishing.Scripts.Scenes
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Sprite[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
-            //UI
+        }
+        private void InitializeUI()
+        {
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
             inventoryButton = new Button(new Sprite(new Vector2(91, 89), new Vector2(30, 34), new Vector2(70, 0), "Art/UI/UI", layer: Layer.Overlay), onClickSound: "fridge_opening_and_closing")
@@ -88,17 +74,32 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
+        }
+        private void SetupEvents()
+        {
+            Game1.disableHUDGloballyEvent += OnHUDDisable;
+            Game1.enableHUDGloballyEvent += OnHUDEnable;
 
-            //uiCanvas.isActive = true;
+            InputManager.OnKeyboardPressEvent += OnKeyboardPress;
+            InputManager.OnMouseClickEvent += OnMouseButtonPress;
+            Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
+            fryerScreen.OnBurningStartEvent += OnBurningStart;
+            fryerScreen.OnFryingEndEvent += OnFryingEnd;
+            fryerScreen.OnFryingStartEvent += OnFryingStart;
+            displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
+        }
+        private void AddElementsToCanvas()
+        {
             uiCanvas.AddClickableElement(goToOceanButton);
             uiCanvas.AddClickableElement(inventoryButton);
             uiCanvas.AddClickableElement(cuttingBoardButton);
             uiCanvas.AddClickableElement(displayCounterButton);
             uiCanvas.AddClickableElement(fryerButton);
             uiCanvas.AddClickableElement(cashRegister);
-            //
             uiCanvas.AddUIELement(hud);
-
+        }
+        private void AddElementsToComponents()
+        {
             components.Add(backdrop);
             components.Add(window);
             components.Add(windowView);
@@ -112,20 +113,30 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(displayCounterScreen);
             openableMenus.Add(fryerScreen);
             components.Add(displayCounterWindow);
+        }
+        private void InitializeMenus()
+        {
+            openableMenus = new List<IMenu>();
+            inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
+            cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
+            displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
+            fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
+        }
+        #endregion Initialization
 
+        public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
+            : base(name, isActive, isDrawing)
+        {
+            uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
+            hud = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
+            restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
+            InitializeMenus();
+            InitializeSprites();
+            InitializeUI();
+            AddElementsToCanvas();
+            AddElementsToComponents();
+            SetupEvents();
             LoadContent(Game1.contentManager);
-
-            Game1.disableHUDGloballyEvent += OnHUDDisable;
-            Game1.enableHUDGloballyEvent += OnHUDEnable;
-
-            InputManager.OnKeyboardPressEvent += OnKeyboardPress;
-            InputManager.OnMouseClickEvent += OnMouseButtonPress;
-            Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
-            fryerScreen.OnBurningStartEvent += OnBurningStart;
-            fryerScreen.OnFryingEndEvent += OnFryingEnd;
-            fryerScreen.OnFryingStartEvent += OnFryingStart;
-            displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
-
         }
         public override void LoadContent(ContentManager contentManager)
         {

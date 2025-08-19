@@ -12,16 +12,25 @@ namespace Core.InventoryManagement
     {
         public int ID;
         public int totalItemAmount;
-        public IAddableToInventory item;
         public bool decreasedItemAmount;
+    }
+    public struct InventoryItemHolder
+    {
+        public int ID { get; private set; }
+        public int amount { get; private set; }
+        public InventoryItemHolder(int ID, int amount)
+        {
+            this.ID = ID;
+            this.amount = amount;
+        }
     }
     public class Inventory :INameable
     {
         public string name { get; set ; }
         /// <summary>
-        /// <see cref="int"/> is item amount; <see cref="IAddableToInventory"/> is the item reference
+        /// <see cref="int"/> is item amount; <see cref="IAddableToInventory"/> is the item ID
         /// </summary>
-        public List<Tuple<int,IAddableToInventory>> inventory { get; set; }
+        public List<InventoryItemHolder> inventory { get; set; }
 
         public int maxStackSize { get; private set; } 
 
@@ -30,7 +39,7 @@ namespace Core.InventoryManagement
         {
             this.name = name;
             this.maxStackSize = maxStackSIze;
-            inventory = new List<Tuple<int, IAddableToInventory>> ();
+            inventory = new List<InventoryItemHolder> ();
             OnInventoryModifyEvent += OnInventoryModify;
 
         }
@@ -39,7 +48,7 @@ namespace Core.InventoryManagement
 
             if (e.totalItemAmount <= 0)
             {
-                inventory.Remove(new Tuple<int,IAddableToInventory> (e.totalItemAmount,e.item));
+                inventory.Remove(new InventoryItemHolder(e.totalItemAmount,e.ID));
             }
 
         }
@@ -50,32 +59,39 @@ namespace Core.InventoryManagement
         /// <returns>A positive int if item was found, otherwise returns -1</returns>
         public int GetItemAmount(int ID)
         {
-            return inventory.Any(p=>p.Item2.ID == ID)?inventory.Find(p=>p.Item2.ID ==ID).Item1:-1;
+            return inventory.Any(p=>p.ID == ID)?inventory.Find(p=>p.ID ==ID).amount:-1;
 
         }
-
-        public IAddableToInventory GetItem(int ID)
+        public void MoveAllItemsToNewInventory(Inventory inventoryToMoveTo)
         {
-            return inventory.Where(p=>p.Item2.ID == ID).FirstOrDefault().Item2;
+            foreach (var item in inventory)
+            {
+                inventoryToMoveTo.AddItem(item.ID, item.amount);
+            }
+            inventory.RemoveAll(p=>p is InventoryItemHolder);
         }
-        public void AddItem( IAddableToInventory @object,int amount=1)
+        public InventoryItemHolder GetItem(int ID)
         {
-            if(inventory.Any(p=>p.Item2.ID==@object.ID&&amount<0&&p.Item1==0))
+            return inventory.FirstOrDefault(p=>p.ID==ID);
+        }
+        public void AddItem( int itemIDtoAdd,int amount=1)
+        {
+            if(inventory.Any(p=>p.ID==itemIDtoAdd&&amount<0&&p.amount==0))
             {
                 return;
             }
-            if(inventory.All(p=>p.Item2.ID != @object.ID))
+            if(inventory.All(p=>p.ID != itemIDtoAdd))
             {
-                inventory.Add(new Tuple<int, IAddableToInventory>(amount, (IAddableToInventory)@object.Clone()));
-                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory.Last().Item2.ID, totalItemAmount = inventory.Last().Item1 ,item = inventory.Last().Item2,decreasedItemAmount=false});
+                inventory.Add(new InventoryItemHolder(itemIDtoAdd,amount));
+                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory.Last().ID, totalItemAmount = inventory.Last().amount ,decreasedItemAmount=false});
                 return;
             }
             for (int i =0; i < inventory.Count;i++)
             {
-                if (inventory[i].Item2.ID == @object.ID)
+                if (inventory[i].ID == itemIDtoAdd)
                 {
-                    inventory[i] = new Tuple<int, IAddableToInventory>(inventory[i].Item1 + amount, inventory[i].Item2);
-                    OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory[i].Item2.ID, totalItemAmount = inventory[i].Item1 ,item = inventory[i].Item2,decreasedItemAmount = amount<0?true:false });
+                    inventory[i] = new InventoryItemHolder( inventory[i].ID, inventory[i].amount + amount);
+                    OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory[i].ID, totalItemAmount = inventory[i].amount ,decreasedItemAmount = amount<0?true:false });
                     return;
                 }
             }

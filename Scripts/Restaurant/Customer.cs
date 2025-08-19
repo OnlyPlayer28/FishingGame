@@ -217,7 +217,7 @@ namespace Fishing.Scripts.Restaurant
         {
             if (!orderedFromDisplayCounter)
             {
-                Game1.player.inventory.AddItem(Game1.GetItem(foodWanted.ID), -1);
+                Game1.player.inventory.AddItem(foodWanted.ID, -1);
             }
             else
             {

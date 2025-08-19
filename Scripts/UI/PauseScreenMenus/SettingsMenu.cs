@@ -28,29 +28,29 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private Text localizationSettingsText;
         private ArrowButtons languageSelectArrows;
         private Text currentLanguage;
-
-        public SettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
-            : base(position, size, layer, canvas, name)
+        private void InitializeElements()
         {
-            enableSFXToggle = new Toggle(position+new Vector2(size.X-8,8), new Vector2(5, 5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false,"sfxToggle");
-            enableMusicToggle = new Toggle(position + new Vector2(size.X-8, 15), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false,"musicToggle");
-            audioSettingsText = new Text(position, Game1.GetLocalizedText("AudioSettingsDescription"),Color.Wheat,Game1.Font_24,layer:layer-.0001f);
-            audioTitle= new Text(position + new Vector2((int)(size.X/2-7),0), Game1.GetLocalizedText("AudioSettingsTitle"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
-            SFXVolume = new ProgressBar(audioSettingsText.GetWorldPosition()+new Vector2(80,23), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
-            musicVolume = new ProgressBar(audioSettingsText.GetWorldPosition()+new Vector2(80,30), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
+            enableSFXToggle = new Toggle(position + new Vector2(size.X - 8, 8), new Vector2(5, 5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false, "sfxToggle");
+            enableMusicToggle = new Toggle(position + new Vector2(size.X - 8, 15), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false, "musicToggle");
+            audioSettingsText = new Text(position, Game1.GetLocalizedText("AudioSettingsDescription"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            audioTitle = new Text(position + new Vector2((int)(size.X / 2 - 7), 0), Game1.GetLocalizedText("AudioSettingsTitle"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            SFXVolume = new ProgressBar(audioSettingsText.GetWorldPosition() + new Vector2(80, 23), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
+            musicVolume = new ProgressBar(audioSettingsText.GetWorldPosition() + new Vector2(80, 30), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
             localizationTitle = new Text(position + new Vector2((int)(size.X / 2 - 15), 40), Game1.GetLocalizedText("LocalizationSettingsTitle"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
             localizationSettingsText = new Text(position + new Vector2(0, 40), Game1.GetLocalizedText("LocalizationSettingsText"), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
             languageSelectArrows = new ArrowButtons(position + new Vector2(40, 49), 30, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "languageSelect", ReferenceHolder.DarkBrown);
-            currentLanguage = new Text(languageSelectArrows.position+new Vector2(5,-2), "hihi", Color.Wheat, Game1.Font_24, layer: layer - .0001f);
-            languageSelectArrows.SetMinAndMaxValues(0, Game1.allAvailableLanguages.Count-1).SetloopingValue(true);
-            musicVolumeArrows = new ArrowButtons(audioSettingsText.GetWorldPosition() + new Vector2(76, 22), 17, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "SFXVolume", ReferenceHolder.DarkBrown,valueIncrement:1);
-            SFXVolumeArrows = new ArrowButtons(audioSettingsText.GetWorldPosition() + new Vector2(76, 30), 17, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "musicVolume", ReferenceHolder.DarkBrown,valueIncrement:1);
+            currentLanguage = new Text(languageSelectArrows.position + new Vector2(5, -2), "hihi", Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            languageSelectArrows.SetMinAndMaxValues(0, Game1.allAvailableLanguages.Count - 1).SetloopingValue(true);
+            musicVolumeArrows = new ArrowButtons(audioSettingsText.GetWorldPosition() + new Vector2(76, 22), 17, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "SFXVolume", ReferenceHolder.DarkBrown, valueIncrement: 1);
+            SFXVolumeArrows = new ArrowButtons(audioSettingsText.GetWorldPosition() + new Vector2(76, 30), 17, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "musicVolume", ReferenceHolder.DarkBrown, valueIncrement: 1);
             musicVolumeArrows.SetMinAndMaxValues(0, 10).SetloopingValue(false);
             SFXVolumeArrows.SetMinAndMaxValues(0, 10).SetloopingValue(false);
             musicVolume.SetMaxAndMinValues(0, 10);
             SFXVolume.SetMaxAndMinValues(0, 10);
-            OnArrowsClick(this,new ArrowButtonsEventArgs { name=languageSelectArrows.name,value = 0 });
-
+            OnArrowsClick(this, new ArrowButtonsEventArgs { name = languageSelectArrows.name, value = 0 });
+        }
+        private void AddElementsToCanvas()
+        {
             canvas.AddTextElement(audioTitle);
             canvas.AddTextElement(audioSettingsText);
             canvas.AddUIELement(enableSFXToggle);
@@ -63,15 +63,22 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             canvas.AddUIELement(SFXVolume);
             canvas.AddUIELement(musicVolumeArrows);
             canvas.AddUIELement(SFXVolumeArrows);
-            //canvas.AddUIELement()
-
+        }
+        private void SetupEvents()
+        {
             languageSelectArrows.OnValueChangedEvent += OnArrowsClick;
             musicVolumeArrows.OnValueChangedEvent += OnArrowsClick;
             SFXVolumeArrows.OnValueChangedEvent += OnArrowsClick;
             enableSFXToggle.OnToggleClickedEvent += OnToggleClick;
             enableMusicToggle.OnToggleClickedEvent += OnToggleClick;
         }
-        
+        public SettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
+            : base(position, size, layer, canvas, name)
+        {
+            InitializeElements();
+            AddElementsToCanvas();
+            SetupEvents();
+        }
         public override IActive SetActive(bool active)
         {
 
