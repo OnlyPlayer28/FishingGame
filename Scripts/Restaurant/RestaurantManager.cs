@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.SceneManagement;
 using Core.UI.Elements;
+using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Restaurant.Customers;
 using Fishing.Scripts.Scenes;
 using Fishing.Scripts.UI;
@@ -182,8 +183,8 @@ namespace Fishing.Scripts.Restaurant
             Game1.player.GiveMoney(-(taxPerCustomer * numberOfCustomersToday));
             Game1.player.GiveMoney(-rent);
 
-            Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");
-
+            NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", DayNightSystem.GetCurrentDate().day.ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene"); }));
+            
             averageSatisfactionToday = 0;
             itemsSoldToday.Clear();
             numberOfCustomersToday = 0;

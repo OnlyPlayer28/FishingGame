@@ -22,9 +22,6 @@ namespace Core.UI.Elements
     {
         public override bool isActive { get; set; }
         public string name { get; set; }
-        public override Vector2 position{get;set;}
-        public override Vector2 size { get; set; }
-
         public Text buttonText { get; set; }
         public override float layer { get; set; }
 
@@ -37,9 +34,9 @@ namespace Core.UI.Elements
 
         public Sprite buttonIcon { get; set; }
 
-        private Color originalColor { get; set; } = Color.White;
-        private Color highlightColor { get; set; } = Color.LightGray;
-        private string onClickSound { get; set; } = "";
+        private Color originalColor = Color.White;
+        private Color highlightColor  = Color.LightGray;
+        private string onClickSound = "";
         public bool ignoreMouseInput { get; set; }
         public override Vector2 origin { get; set; }
 
@@ -71,7 +68,7 @@ namespace Core.UI.Elements
             this.isActive = isActive;
             this.layer = layer;
             this.name = name;
-            buttonSpriteSimple = new Rect(position, size, outlineColor, true, this.layer).SetFillColor(fillColor);
+            buttonSpriteSimple = new Rect(new Vector2(positionAndSize.X,positionAndSize.Y), new Vector2(positionAndSize.Width,positionAndSize.Height), outlineColor, true, this.layer).SetFillColor(fillColor);
         }
         public override IActive SetActive(bool active)
         {
@@ -169,9 +166,8 @@ namespace Core.UI.Elements
         public Button SetButtonText(string text,Color color,SpriteFont font)
         {
   
-            float _layer = layer - .00000001f;
-            _layer = Math.Clamp(_layer, 0, 1);
-            buttonText = new Text(position+Vector2.One+origin, text, color, font,layer:_layer);
+            float _layer = layer ==0?0:layer-.000001f;
+            buttonText = new Text(new Vector2((int)(position.X+1+origin.X),(int)(position.Y+1+origin.Y)), text, color, font,layer:_layer);
             return this;
         }
 
@@ -186,16 +182,13 @@ namespace Core.UI.Elements
         public void DrawText(SpriteBatch spriteBatch)
         {
             if (!isActive) { return; }
-            if (buttonText != null)
-            {
-                buttonText.Draw(spriteBatch);
-            }
+                buttonText?.Draw(spriteBatch);
+            
         }
 
         public override void LoadContent(ContentManager contentManager)
         {
-            if (buttonSprite != null)
-                buttonSprite.LoadContent(contentManager);
+                buttonSprite?.LoadContent(contentManager);
         }
 
         public override void Update(GameTime gameTime)
@@ -264,7 +257,6 @@ namespace Core.UI.Elements
             if(!isActive) { return; }
             if (buttonSprite == null) 
             {
-
                 buttonSpriteSimple?.SetOverlayColor(highlightColor);
             }
             else 

@@ -23,6 +23,7 @@ using MonoSound;
 using Fishing.Scripts.Restaurant;
 using System.IO;
 using Fishing.Scripts.Crafting;
+using Fishing.Scripts.NotificationSystem;
 
 
 namespace Fishing
@@ -272,13 +273,26 @@ namespace Fishing
             }
             else if (devMode&& e.keys.First() == Keys.L)
             {
+                NotificationManager.AddNotification(new Notification("hi!", () => { System.Diagnostics.Debug.WriteLine("test one :)"); }, "this is a default description"));
                 player.inventory.AddItem(1,1);
             }
             else if (devMode&&e.keys.First() == Keys.P)
             {
+                NotificationManager.AddNotification(new Notification("today is monday", () => { System.Diagnostics.Debug.WriteLine("test two :)"); }, "this is a default description"));
+                player.inventory.AddItem(1, -1);
+            }
+            else if (devMode && e.keys.First() == Keys.G)
+            {
+                NotificationManager.AddNotification(new Notification("bottle?", () => { System.Diagnostics.Debug.WriteLine("test two :)"); }, "this is a default description"));
+                player.inventory.AddItem(1, -1);
+            }
+            else if (devMode && e.keys.First() == Keys.J)
+            {
+                NotificationManager.RemoveNotification("hi!");
                 player.inventory.AddItem(1, -1);
             }
         }
+        int previousScrollValue;
         protected override void Update(GameTime gameTime)
         {
             dayNightSystem.Update(gameTime);
@@ -290,8 +304,9 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = "";
-
+            //debugText = "horizontalScrollWheelVal: "+Mouse.GetState().HorizontalScrollWheelValue+"\nscroll wheel value: "+ Mouse.GetState().HorizontalScrollWheelValue+"\nprevious:"+previousScrollValue;
+            previousScrollValue = Mouse.GetState().ScrollWheelValue;
+            debugText = (Mouse.GetState().Position/new Point(5)).ToString();
             base.Update(gameTime);
         }
 

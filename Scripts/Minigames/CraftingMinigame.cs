@@ -10,6 +10,8 @@ using System.Text;
 using System.Threading.Tasks;
 using Core;
 using Core.InventoryManagement;
+using Fishing.Scripts.Crafting;
+using Core.Audio;
 
 namespace Fishing.Scripts.Minigames
 {
@@ -25,6 +27,7 @@ namespace Fishing.Scripts.Minigames
 
         private Inventory craftingAreaInventory;
         private List<Image> spritesInCraftingArea;
+        private List<CraftingRecipe> craftingRecipes;
 
         public CraftingMinigame(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
@@ -43,7 +46,7 @@ namespace Fishing.Scripts.Minigames
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
 
             canvas.AddUIELement(craftingArea);
-            canvas.AddUIELement(craftButton);
+            canvas.AddClickableElement(craftButton);
             canvas.AddUIELement(itemSelectionBar);
             canvas.AddUIELement(arrow);
             canvas.AddUIELement(arrow2);
@@ -54,6 +57,9 @@ namespace Fishing.Scripts.Minigames
             craftButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnInventoryBarClick;
             resetCraftButton.OnButtonClickEvent += OnButtonClick;
+
+            craftingRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory+"/Data/Crafting/dishCraftingRecipes.json");
+            craftingAreaInventory.OnInventoryModifyEvent += OnCraftingInventoryModified;
         }
         public override IActive SetActive(bool active)
         {
@@ -70,8 +76,20 @@ namespace Fishing.Scripts.Minigames
         private void OnInventoryBarClick(Object o,ItemSelectionBarEventArgs e)
         {
             craftingAreaInventory.AddItem(e.ID);
-            Game1.player.inventory.AddItem(e.ID,-1);
-            MoveItemToCraftArea(e.ID);
+        }
+        private void OnCraftingInventoryModified(Object o,InventoryEventArgs e)
+        {
+            if(e.totalItemAmount <= 0)
+            {
+                System.Diagnostics.Debug.WriteLine("ID is : " + Game1.GetItem(e.ID).name +" amount is; "+e.totalItemAmount);
+                canvas.RemoveElement(spritesInCraftingArea.First(p => p.name == e.ID.ToString()));
+                spritesInCraftingArea.RemoveAll(p=>p.name==e.ID.ToString());
+            }
+            else
+            {
+                Game1.player.inventory.AddItem(e.ID, -1);
+                MoveItemToCraftArea(e.ID);
+            }
         }
         private void MoveItemToCraftArea(int ID)
         {
@@ -83,8 +101,21 @@ namespace Fishing.Scripts.Minigames
                 (int)craftingArea.position.X, (int)craftingArea.position.Y, (int)craftingArea.position.X + 19-(int)(spriteToAdd.size.X*scale), (int)craftingArea.position.Y + 19- (int)(spriteToAdd.size.Y * scale)
             ));
             spritesInCraftingArea.Add(new Image(spriteToAdd, true, true));
+            spritesInCraftingArea.Last().name = ID.ToString();
             canvas.AddUIELement(spritesInCraftingArea.Last());
             spritesInCraftingArea.Last().LoadContent(Game1.contentManager);
+        }
+        private void TryCraftItem(out CraftingRecipe recipe)
+        {
+            foreach (var item in craftingRecipes)
+            {
+                if (item.CanCraft(craftingAreaInventory,1))
+                {
+                    recipe = item;
+                    return;
+                }
+            }
+            recipe = null;
         }
         private void OnButtonClick(Object o,ButtonEventArgs e)
         {
@@ -98,6 +129,15 @@ namespace Fishing.Scripts.Minigames
                     }
                     spritesInCraftingArea.RemoveAll(p=>p is  Image);    
                     craftingAreaInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
+                    break;
+                case "craftButton":
+                    CraftingRecipe recipe = new CraftingRecipe();
+                    TryCraftItem(out recipe);
+                    if (recipe != null)
+                    {
+                        recipe.Craft(craftingAreaInventory, Game1.player.inventory);
+                        AudioManager.PlayCue("success");
+                    }
                     break;
                 default:
                     break;

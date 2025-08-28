@@ -11,29 +11,43 @@ namespace Fishing.Scripts.Crafting
 {
     public class CraftingRecipe
     {
-        /// <summary>/// Key=item,Value=amount/// </summary>
-        public Dictionary<int, int> input { get; set; }
-        /// <summary>/// Key=item,Value=amount/// </summary>
-        public Dictionary<int,int> output { get; set; }
-        public int specialRequirements { get; set; } 
-
-        public CraftingRecipe(Dictionary<int,int> input,Dictionary<int,int> output,int specialRequirements)
+        public List<InventoryItemHolder> input { get; set; }
+        public List<InventoryItemHolder> output { get; set; }
+        public int specialRequirements { get; set; }
+        public CraftingRecipe(List<InventoryItemHolder>input, List<InventoryItemHolder> output, int specialRequirements)
         {
             this.output = output;
             this.input = input;
             this.specialRequirements = specialRequirements;
         }
-
-        public void Craft(Inventory inventory,int amount = 1)
+        public CraftingRecipe()
         {
-            if (!CanCraft(inventory, amount)) { return; }
+            input = new List<InventoryItemHolder>();
+            output = new List<InventoryItemHolder>();
+        }
+        public void Craft(Inventory inventory)
+        {
+            //if (!CanCraft(inventory, amount)) { return; }
             foreach (var item in output)
             {
-                inventory.AddItem(item.Key, item.Value);
+                inventory.AddItem(item.ID, item.amount);
             }
             foreach (var item in input)
             {
-                inventory.AddItem(item.Key, -item.Value);
+                inventory.AddItem(item.ID, -item.amount);
+            }
+
+        }
+        public void Craft(Inventory inputInventory,Inventory outputInventory)
+        {
+            //if (!CanCraft(inventory, amount)) { return; }
+            foreach (var item in output)
+            {
+                outputInventory.AddItem(item.ID, item.amount);
+            }
+            foreach (var item in input)
+            {
+                inputInventory.AddItem(item.ID, -item.amount);
             }
 
         }
@@ -45,9 +59,9 @@ namespace Fishing.Scripts.Crafting
         /// <param name="amount"></param>
         public bool CanCraft(Inventory inventory, int amount = 1)
         {
-            foreach (KeyValuePair<int, int> item in input)
+            foreach (var item in input)
             {
-                if (inventory.GetItemAmount(input[item.Key]) < item.Value)
+                if (inventory.GetItemAmount(item.ID) < item.amount)
                 {
                     return false;
                 }

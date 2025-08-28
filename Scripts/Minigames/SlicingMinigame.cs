@@ -42,6 +42,7 @@ namespace Fishing.Scripts.Minigames
         {
             guidingParticles = new List<ParticleEmmiter>();
             cuttableFoodRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory + "/Data/Crafting/cuttableFoodCrafting.json");
+
             cuttingRectangles = new List<Rect>();
 
             currentIngredientBeingSliced = new Sprite(position + new Vector2(15), new Rectangle(), "Art/UI/UI", "", this.layer);
@@ -125,7 +126,7 @@ namespace Fishing.Scripts.Minigames
         }
         private void GiveItemAfterCutting()
         {
-            cuttableFoodRecipes.First(p => p.input.ContainsKey(currentItemID)).Craft(Game1.player.inventory);
+            cuttableFoodRecipes.Find(p => p.input.Exists(l=>l.ID==currentItemID)).Craft(Game1.player.inventory);
         }
         private int CalculateNumberOfCuttingRects(int numberOfPixels) => numberOfPixels % 2 == 0 ? ((numberOfPixels - 2) / 4) : ((numberOfPixels - 1) / 4);
         private int GetCurrentItemSizeOrientated(bool isWider) => isWider ? (int)currentIngredientBeingSliced.size.X : (int)currentIngredientBeingSliced.size.Y;

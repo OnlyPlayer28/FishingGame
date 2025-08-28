@@ -17,7 +17,7 @@ namespace Fishing.Scripts.UI
 {
     public class DisplayCounterScreenEventArgs : EventArgs
     {
-        public Sprite[] slots;
+        public Image[] slots;
     }
     public class DisplayCounterScreen : IMenu
     {
@@ -68,14 +68,14 @@ namespace Fishing.Scripts.UI
             OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots = GetSlotIconsAsSprites() });
         }
 
-        private Sprite[] GetSlotIconsAsSprites()
+        private Image[] GetSlotIconsAsSprites()
         {
-            Sprite[] sprites = new Sprite[itemSlots.Length];
+            Image[] sprites = new Image[itemSlots.Length];
             for (int i = 0; i < sprites.Length; i++)
             {
                 if (itemSlots[i].buttonIcon != null)
                 {
-                        sprites[i] = new Sprite(itemSlots[i].buttonIcon);
+                        sprites[i] = new Image(itemSlots[i].buttonIcon,true,true);
                 }
                 else
                 {

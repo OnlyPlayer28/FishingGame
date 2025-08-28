@@ -13,9 +13,9 @@ namespace Core.Components
 {
     public abstract class ICLickable : IActive,ILayerable,IHoverable,IComponent
     {
-        public  abstract Vector2 position { get; set; }
-        public abstract Vector2 size { get; set; }
-        public abstract Vector2 origin { get; set; }
+        public  virtual Vector2 position { get; set; }
+        public virtual Vector2 size { get; set; }
+        public virtual Vector2 origin { get; set; }
 
         public  abstract bool isActive { get; set; }
         public  abstract float layer { get; set; }

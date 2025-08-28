@@ -44,6 +44,8 @@
 	"InventoryScreenPage":"page {0}/{1}",
 	"AutomaticSaveInfo":"The game gets automatically saved when exiting.",
 	"CuttingBoardScreen_CuttingBoard":"cutting board",
-	"CuttingBoardScreen_Crafting":"prep station"	
+	"CuttingBoardScreen_Crafting":"prep station",
+	"NotificationPanelTitle":"Notifications",
+	"NotificationTitle_ShiftEnded":"shift report: day {0}"
   }
 }

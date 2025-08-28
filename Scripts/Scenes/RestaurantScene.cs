@@ -28,7 +28,7 @@ namespace Fishing.Scripts.Scenes
         private Plant cactus;
         private Plant tallPlant;
         private Sprite displayCounterWindow;
-        private Sprite[] displayCounterSlots;
+        private Image[] displayCounterSlots;
         private OpenCloseSign openSign;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
@@ -38,6 +38,7 @@ namespace Fishing.Scripts.Scenes
         private Button fryerButton;
         private Button cashRegister;
         private Sprite tippingJar;
+        private Button ovenButton;
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
@@ -56,7 +57,7 @@ namespace Fishing.Scripts.Scenes
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
-            displayCounterSlots = new Sprite[1];
+            displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
         }
         private void InitializeUI()
@@ -72,6 +73,8 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
             fryerButton = new Button(new Sprite(new Vector2(70, 74), new Rectangle(113, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
+            ovenButton = new Button(new Sprite(new Vector2(25, 97), new Rectangle(9, 84, 52, 12), "Art/UI/UI", "ovenButton", Layer.Overlay), true, "click");
+                /*.SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });*/
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
         }
@@ -97,6 +100,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(fryerButton);
             uiCanvas.AddClickableElement(cashRegister);
             uiCanvas.AddUIELement(hud);
+            uiCanvas.AddClickableElement(ovenButton);
         }
         private void AddElementsToComponents()
         {
@@ -112,7 +116,7 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
             openableMenus.Add(fryerScreen);
-            components.Add(displayCounterWindow);
+            //components.Add(displayCounterWindow);
         }
         private void InitializeMenus()
         {
@@ -186,7 +190,7 @@ namespace Fishing.Scripts.Scenes
                 if (displayCounterSlots[i] != null)
                 {
                     displayCounterSlots[i].LoadContent(Game1.contentManager);
-                    components.Add(displayCounterSlots[i].setPosition(new Vector2(24+5+(12*i),77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6,5)).X).SetLayer(Layer.Overlay-.000001f));
+                    uiCanvas.AddUIELement(new Image((displayCounterSlots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X).SetLayer(Layer.Overlay - .000001f),true,isActive));
                 }
             }
         }

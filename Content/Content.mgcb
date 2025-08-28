@@ -49,18 +49,6 @@
 /processorParam:TextureFormat=Color
 /build:Art/Backdrops/restaurant.png
 
-#begin Art/Backdrops/restaurant.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Backdrops/restaurant.png
-
 #begin Art/Backdrops/waves.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -169,18 +157,6 @@
 /processorParam:TextureFormat=Color
 /build:Art/UI/UI.png
 
-#begin Art/UI/UI.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/UI/UI.png
-
 #begin Audio/error.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -231,6 +207,9 @@
 
 #begin Data/Crafting/cuttableFoodCrafting.json
 /copy:Data/Crafting/cuttableFoodCrafting.json
+
+#begin Data/Crafting/dishCraftingRecipes.json
+/copy:Data/Crafting/dishCraftingRecipes.json
 
 #begin Data/Crafting/frierRecipes.json
 /copy:Data/Crafting/frierRecipes.json

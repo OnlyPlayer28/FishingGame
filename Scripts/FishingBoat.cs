@@ -6,16 +6,11 @@ using Core.Effects;
 using Core.InventoryManagement;
 using Fishing.Scripts.Food;
 using Fishing.Scripts.Minigames;
-using Fishing.Scripts.Scenes;
-using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Fishing.Scripts
 {
@@ -162,38 +157,19 @@ namespace Fishing.Scripts
             fishHookedWarningSprite.AddEffect(new Shake(.05f, Game1.player.fishHookReactionTime, fishHookedWarningSprite));
             fishingState = FishingState.HookingFish;
         }
-        public void Update(GameTime gameTime)
+        private void UpdateFishingState(GameTime gameTime)
         {
-
-            boat.Update(gameTime);
-
-            boat.position= Helper.MoveToward(boat.position,positionToMoveTo,moveSpeed*(float)gameTime.ElapsedGameTime.TotalSeconds);
-            fisherman.position = boat.getPosition() + new Vector2(12, -7);
-            if(boat.position== positionToMoveTo&&fishingState==FishingState.BoatIsMoving){  fishingState = FishingState.Default; }
-
-            bobberRestingPosition = boat.getPosition() + new Vector2(boat.size.X +5, -(boat.size.Y/2)+3);
-
-            fishingLine.position = fishingLine.position == bobberRestingPosition ? fishingLine.position : bobberRestingPosition;
-            fishingLine.size = new Vector2(1,bobber.position.Y- bobberRestingPosition.Y);
-
-            if (fishingState == FishingState.FishingMinigame)
-            {
-                minigame.Update(gameTime);
-            }
-
-   
-
             switch (fishingState)
             {
                 case FishingState.Default:
-                    if(bobber.position!= bobberRestingPosition) { bobber.position = bobberRestingPosition; }
+                    if (bobber.position != bobberRestingPosition) { bobber.position = bobberRestingPosition; }
                     break;
                 case FishingState.Descending:
                     bobber.position += new Vector2(0, bobberDescendingSpeed) * (float)gameTime.ElapsedGameTime.TotalSeconds;
                     break;
                 case FishingState.WaitingForFish:
                     waitingTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if(waitingTime>= currentTimeToCatchFish)
+                    if (waitingTime >= currentTimeToCatchFish)
                     {
                         OnFishAppearEvent?.Invoke(this, EventArgs.Empty);
                     }
@@ -216,20 +192,43 @@ namespace Fishing.Scripts
                 default:
                     break;
             }
-
-            if(stopBobberAfterReachingWaterlevel&&bobber.position.Y > waterLevel)
+        }
+        private void CheckBobberPositionAgainstSurfaceAndSeafloor()
+        {
+            if (stopBobberAfterReachingWaterlevel && bobber.position.Y > waterLevel)
             {
                 ResetFishCatchTime();
                 fishingState = FishingState.WaitingForFish;
                 stopBobberAfterReachingWaterlevel = false;
             }
-            if((bobber.position.Y< bobberRestingPosition.Y||bobber.position.Y > maxDepth)&&fishingState!=FishingState.BoatIsMoving) 
-            { 
-                bobber.position = new Vector2(bobberRestingPosition.X, Math.Clamp(bobber.position.Y, bobberRestingPosition.Y, maxDepth)); 
-                if(bobber.position.Y == maxDepth) { fishingState = FishingState.Stopped; }
+            if ((bobber.position.Y < bobberRestingPosition.Y || bobber.position.Y > maxDepth) && fishingState != FishingState.BoatIsMoving)
+            {
+                bobber.position = new Vector2(bobberRestingPosition.X, Math.Clamp(bobber.position.Y, bobberRestingPosition.Y, maxDepth));
+                if (bobber.position.Y == maxDepth) { fishingState = FishingState.Stopped; }
                 else { fishingState = FishingState.Default; }
             }
+        }
+        public void Update(GameTime gameTime)
+        {
 
+            boat.Update(gameTime);
+
+            boat.position= Helper.MoveToward(boat.position,positionToMoveTo,moveSpeed*(float)gameTime.ElapsedGameTime.TotalSeconds);
+            fisherman.position = boat.getPosition() + new Vector2(12, -7);
+            if(boat.position== positionToMoveTo&&fishingState==FishingState.BoatIsMoving){  fishingState = FishingState.Default; }
+
+            bobberRestingPosition = boat.getPosition() + new Vector2(boat.size.X +5, -(boat.size.Y/2)+3);
+
+            fishingLine.position = fishingLine.position == bobberRestingPosition ? fishingLine.position : bobberRestingPosition;
+            fishingLine.size = new Vector2(1,bobber.position.Y- bobberRestingPosition.Y);
+
+            if (fishingState == FishingState.FishingMinigame)
+            {
+                minigame.Update(gameTime);
+            }
+
+            UpdateFishingState(gameTime);
+            CheckBobberPositionAgainstSurfaceAndSeafloor();
         }
 
         public void Draw(SpriteBatch spriteBatch)

@@ -1,40 +1,70 @@
-{
-  "$values": [
+[
     {
       "input": {
-        "1": 1
+        "$values": [
+          {
+            "ID": 1,"amount": 1
+          }
+        ]
       },
       "output": {
-        "4": 3
+        "$values": [
+          {
+            "ID": 4,"amount": 3
+          }
+        ]
       },
       "specialRequirements": 0
     },
     {
       "input": {
-        "0": 1
+        "$values": [
+          {
+            "ID": 0,"amount": 1
+          }
+        ]
       },
       "output": {
-        "7": 3
+        "$values": [
+          {
+            "ID": 7,"amount": 3
+          }
+        ]
       },
       "specialRequirements": 0
     },
     {
       "input": {
-        "2": 1
+        "$values": [
+          {
+            "ID": 2,"amount": 1
+          }
+        ]
       },
       "output": {
-        "9": 5
+        "$values": [
+          {
+            "ID": 9,"amount": 5
+          }
+        ]
       },
       "specialRequirements": 0
     },
     {
       "input": {
-        "3": 1
+        "$values": [
+          {
+            "ID": 3,"amount": 1
+          }
+        ]
       },
       "output": {
-        "9": 5
+        "$values": [
+          {
+            "ID": 9,"amount": 5
+          }
+        ]
       },
       "specialRequirements": 0
     }
-  ]
-}
+]
