@@ -22,8 +22,8 @@ using Core.Localization;
 using MonoSound;
 using Fishing.Scripts.Restaurant;
 using System.IO;
-using Fishing.Scripts.Crafting;
 using Fishing.Scripts.NotificationSystem;
+using Fishing.Scripts.Crafting;
 
 
 namespace Fishing
@@ -193,6 +193,7 @@ namespace Fishing
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             exitGameEvent += ExitGame;
+
         }
 
         protected override void Initialize()

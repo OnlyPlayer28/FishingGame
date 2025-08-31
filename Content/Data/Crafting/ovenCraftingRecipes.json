@@ -1,0 +1,62 @@
+[
+  {
+    "input": [
+      {
+        "ID": 1,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 5,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
+    {
+    "input": [
+      {
+        "ID": 0,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 8,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {
+        "ID": 2,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 10,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {
+        "ID": 3,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 10,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  }
+]

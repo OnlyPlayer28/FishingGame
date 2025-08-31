@@ -48,7 +48,7 @@ namespace Core.InventoryManagement
 
             if (e.totalItemAmount <= 0)
             {
-                inventory.Remove(new InventoryItemHolder(e.totalItemAmount,e.ID));
+                inventory.Remove(inventory.First(p=>p.ID==e.ID));
             }
 
         }
@@ -67,8 +67,8 @@ namespace Core.InventoryManagement
             foreach (var item in inventory.ToArray())
             {
                 inventoryToMoveTo.AddItem(item.ID, item.amount);
+                AddItem(item.ID, -item.amount);
             }
-            inventory = new List<InventoryItemHolder>();
             
         }
         public InventoryItemHolder GetItem(int ID)
@@ -93,7 +93,6 @@ namespace Core.InventoryManagement
                 {
                     inventory[i] = new InventoryItemHolder( inventory[i].ID, inventory[i].amount + amount);
                     OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory[i].ID, totalItemAmount = inventory[i].amount ,decreasedItemAmount = amount<0?true:false });
-                    if (inventory[i].amount <= 0) { inventory.Remove(inventory[i]); }
                     return;
                 }
             }

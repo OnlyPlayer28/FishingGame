@@ -82,8 +82,9 @@ namespace Fishing.Scripts.Minigames
         {
             if(e.totalItemAmount <= 0)
             {
-                canvas.RemoveElement(spritesInCraftingArea.First(p => p.name == e.ID.ToString()));
-                spritesInCraftingArea.RemoveAll(p=>p.name==e.ID.ToString());
+
+                canvas.RemoveElement(spritesInCraftingArea.FirstOrDefault(p => p.name == e.ID.ToString()+"crafting"));
+                spritesInCraftingArea.RemoveAll(p=>p.name==e.ID.ToString() + "crafting");
             }
             else
             {
@@ -101,7 +102,7 @@ namespace Fishing.Scripts.Minigames
                 (int)craftingArea.position.X, (int)craftingArea.position.Y, (int)craftingArea.position.X + 19-(int)(spriteToAdd.size.X*scale), (int)craftingArea.position.Y + 19- (int)(spriteToAdd.size.Y * scale)
             ));
             spritesInCraftingArea.Add(new Image(spriteToAdd, true, true));
-            spritesInCraftingArea.Last().name = ID.ToString();
+            spritesInCraftingArea.Last().name = ID.ToString()+ "crafting";
             canvas.AddUIELement(spritesInCraftingArea.Last());
             spritesInCraftingArea.Last().LoadContent(Game1.contentManager);
         }

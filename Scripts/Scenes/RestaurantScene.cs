@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.Audio;
 using Core.Components;
+using Core.Debug;
 using Core.Effects;
 using Core.SceneManagement;
 using Core.UI;
@@ -29,6 +30,7 @@ namespace Fishing.Scripts.Scenes
         private Plant tallPlant;
         private Sprite displayCounterWindow;
         private Image[] displayCounterSlots;
+        private Rect ovenLight;
         private OpenCloseSign openSign;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
@@ -60,6 +62,7 @@ namespace Fishing.Scripts.Scenes
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
+            ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.UI - .0001f);
         }
         private void InitializeUI()
         {
@@ -91,6 +94,7 @@ namespace Fishing.Scripts.Scenes
             fryerScreen.OnFryingEndEvent += OnFryingEnd;
             fryerScreen.OnFryingStartEvent += OnFryingStart;
             displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
+            ovenScreen.OnOvenLightChangeEvent += OnOvenLightChange;
         }
         private void AddElementsToCanvas()
         {
@@ -118,6 +122,7 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(displayCounterScreen);
             openableMenus.Add(fryerScreen);
             openableMenus.Add(ovenScreen);
+            components.Add(ovenLight);
             //components.Add(displayCounterWindow);
         }
         private void InitializeMenus()
@@ -127,7 +132,7 @@ namespace Fishing.Scripts.Scenes
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
             fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
-            ovenScreen = new OvenScreen(new Vector2(30), new Vector2(60,30), Layer.UI, uiCanvas, "ovenScreen");
+            ovenScreen = new OvenScreen(new Vector2(30), new Vector2(68,30), Layer.UI, uiCanvas, "ovenScreen");
         }
         #endregion Initialization
 
@@ -144,6 +149,7 @@ namespace Fishing.Scripts.Scenes
             AddElementsToComponents();
             SetupEvents();
             LoadContent(Game1.contentManager);
+            OnOvenLightChange(this, new OvenEventArgs { isLightTurnedOn = false });
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -181,6 +187,12 @@ namespace Fishing.Scripts.Scenes
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
             {
             }
+        }
+        private void OnOvenLightChange(Object o,OvenEventArgs e)
+        {
+           // if (!isActive) { return; }
+            ovenLight.SetTransparency( e.isLightTurnedOn? 1f:0f);
+            ovenLight.SetActive(e.isLightTurnedOn);
         }
         private void OnDisplayCounterUpdate(Object o,DisplayCounterScreenEventArgs e)
         {

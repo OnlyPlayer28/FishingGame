@@ -59,6 +59,10 @@ namespace Core.Debug
         }
         public Rect SetTransparency(float transparency)
         {
+            for (int i = 0; i < lines.Length; i++)
+            {
+                lines[i].transparency = transparency;
+            }
             return this;
         }
         public Color GetColor() => lines[4].originalColor;
@@ -123,7 +127,7 @@ namespace Core.Debug
         public override void Draw(SpriteBatch spriteBatch)
         {
             if(isActive)
-                spriteBatch.Draw(texture, position+posOffset, new Rectangle(0,0,texture.Width,texture.Height),Helper.MultiplyColors(originalColor,color)*transparency, rotation, origin, size, SpriteEffects.None, layer);
+                spriteBatch.Draw(texture, position+posOffset, new Rectangle(0,0,texture.Width,texture.Height),Helper.MultiplyColors(originalColor,color)*base.transparency, rotation, origin, size, SpriteEffects.None, layer);
         }
 
         public override void LoadContent(ContentManager contentManager)
