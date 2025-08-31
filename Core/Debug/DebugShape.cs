@@ -42,10 +42,10 @@ namespace Core.Debug
 
             SetSize(size);
         }
-        public Rect(Vector2 position, Vector2 size, Color outlineColor,Color fillColor, bool fillCenter = false, float layer = 0f)
+        public Rect(Vector2 position, Vector2 size, Color outlineColor,Color fillColor, float layer = 0f)
             : base(position, size, outlineColor, layer)
         {
-            this.fillCenter = fillCenter;
+            this.fillCenter = true;
             SetSize(size);
             SetFillColor(fillColor);
         }

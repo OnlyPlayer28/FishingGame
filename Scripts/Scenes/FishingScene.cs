@@ -24,11 +24,8 @@ namespace Fishing.Scripts.Scenes
 
         public Sprite backgroundSprite { get; set; }
         public FishingBoat boat { get; set; }
-
         public Canvas uiCanvas { get; set; }
-
         public FishingResultsScreen fishingResultsScreen { get; set; }
-
         public HUD hud { get; set; }
 
         private Sprite[] oceanFloorDecorations;

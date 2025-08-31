@@ -304,9 +304,8 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            //debugText = "horizontalScrollWheelVal: "+Mouse.GetState().HorizontalScrollWheelValue+"\nscroll wheel value: "+ Mouse.GetState().HorizontalScrollWheelValue+"\nprevious:"+previousScrollValue;
             previousScrollValue = Mouse.GetState().ScrollWheelValue;
-            debugText = (Mouse.GetState().Position/new Point(5)).ToString();
+            debugText = "";
             base.Update(gameTime);
         }
 

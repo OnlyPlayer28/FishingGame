@@ -25,19 +25,12 @@ namespace Core.UI.Elements
         private Button[] arrows = new Button[2];
 
         public EventHandler<ArrowButtonsEventArgs> OnValueChangedEvent;
-
         private Vector2? minAndMaxValues { get; set; } = null;
-
-        public override Vector2 position { get ; set ; }
-        public override Vector2 size { get; set ; }
-        public override bool isActive { get; set; }
-        public override float layer { get; set      ; }
         public bool ignoreMouseInput { get ; set ; }
         public string name { get; set; }
         private Color color { get; set; }
-        public override Vector2 origin { get; set; }
 
-        public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default,float valueIncrement=1f)
+        public ArrowButtons(Vector2 position, int spacing, Sprite arrowSprite, bool isActive, Canvas canvas, string onCLickSound = "", string name = "default", Color color = default,float valueIncrement=1f,bool isVertical=false)
             : base(position, new Vector2((arrowSprite.size.X * 2) + spacing, arrowSprite.size.Y), isActive)
         {
             this.color = color==default?Color.White:color;
@@ -46,7 +39,7 @@ namespace Core.UI.Elements
             ignoreMouseInput = true;
             arrows = new Button[2] {
                 new Button(new Sprite(arrowSprite).setPosition(position).SetColor(this.color),true,onCLickSound).SetButtonName("left"),
-                new Button(new Sprite(arrowSprite).SetSpriteEffects(SpriteEffects.FlipHorizontally).SetColor(this.color).setPosition(new Vector2(position.X+arrowSprite.size.X+spacing,position.Y)),true,onCLickSound).SetButtonName("right")
+                new Button(new Sprite(arrowSprite).SetSpriteEffects(isVertical?SpriteEffects.FlipVertically:SpriteEffects.FlipHorizontally).SetColor(this.color).setPosition(isVertical?new Vector2(position.X,position.Y+arrowSprite.size.Y+spacing):new Vector2(position.X+arrowSprite.size.X+spacing,position.Y)),true,onCLickSound).SetButtonName("right")
             };
 
             arrows[0].OnButtonClickEvent += OnArrowsClick;

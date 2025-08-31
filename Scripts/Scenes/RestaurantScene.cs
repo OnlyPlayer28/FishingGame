@@ -43,6 +43,7 @@ namespace Fishing.Scripts.Scenes
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
         public FryerScreen fryerScreen { get; private set; }
+        public OvenScreen ovenScreen { get; private set; }
         internal List<IMenu> openableMenus { get; set; }
         private string[] restaurantTracks;
         public HUD hud { get; set; }
@@ -73,8 +74,8 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("displayCounterScreen"); });
             fryerButton = new Button(new Sprite(new Vector2(70, 74), new Rectangle(113, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay), true, "click")
                 .SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });
-            ovenButton = new Button(new Sprite(new Vector2(25, 97), new Rectangle(9, 84, 52, 12), "Art/UI/UI", "ovenButton", Layer.Overlay), true, "click");
-                /*.SetOnButtonCLickAction(() => { OpenMenu("frierScreen"); });*/
+            ovenButton = new Button(new Sprite(new Vector2(25, 97), new Rectangle(9, 84, 52, 12), "Art/UI/UI", "ovenButton", Layer.Overlay), true, "open_oven")
+                .SetOnButtonCLickAction(() => { OpenMenu("ovenScreen"); });
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
         }
@@ -116,6 +117,7 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
             openableMenus.Add(fryerScreen);
+            openableMenus.Add(ovenScreen);
             //components.Add(displayCounterWindow);
         }
         private void InitializeMenus()
@@ -125,13 +127,14 @@ namespace Fishing.Scripts.Scenes
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
             fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
+            ovenScreen = new OvenScreen(new Vector2(30), new Vector2(60,30), Layer.UI, uiCanvas, "ovenScreen");
         }
         #endregion Initialization
 
         public RestaurantScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
-            uiCanvas = new Canvas("uiCanvas-RestaurantScene", isActive);
+            uiCanvas = new Canvas("uiCanvas", isActive);
             hud = new HUD(Vector2.Zero, Vector2.Zero, .05f, uiCanvas).SetActive(true);
             restaurantTracks = FileWriter.ReadJson<string[]>(Game1.contentManager.RootDirectory + "/Data/Audio/restaurantTracks.json");
             InitializeMenus();
@@ -147,6 +150,7 @@ namespace Fishing.Scripts.Scenes
             inventoryScreen.LoadContent(contentManager);
             cuttingBoardScreen.LoadContent(contentManager);
             fryerScreen.LoadContent(contentManager);
+            ovenScreen.LoadContent(contentManager);
             components.ForEach(p => p.LoadContent(contentManager));
             uiCanvas.LoadContent(contentManager);
         }
@@ -182,7 +186,7 @@ namespace Fishing.Scripts.Scenes
         {
             foreach (var item in displayCounterSlots)
             {
-                components.Remove(item);
+                uiCanvas.RemoveElement(item);
             }
             displayCounterSlots = e.slots;
             for (int i = 0; i < displayCounterSlots.Length; i++)

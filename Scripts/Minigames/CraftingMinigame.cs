@@ -57,6 +57,7 @@ namespace Fishing.Scripts.Minigames
             craftButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnInventoryBarClick;
             resetCraftButton.OnButtonClickEvent += OnButtonClick;
+            craftingResults.onButtonClickAction = TryGetCraftingResults;
 
             craftingRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory+"/Data/Crafting/dishCraftingRecipes.json");
             craftingAreaInventory.OnInventoryModifyEvent += OnCraftingInventoryModified;
@@ -81,7 +82,6 @@ namespace Fishing.Scripts.Minigames
         {
             if(e.totalItemAmount <= 0)
             {
-                System.Diagnostics.Debug.WriteLine("ID is : " + Game1.GetItem(e.ID).name +" amount is; "+e.totalItemAmount);
                 canvas.RemoveElement(spritesInCraftingArea.First(p => p.name == e.ID.ToString()));
                 spritesInCraftingArea.RemoveAll(p=>p.name==e.ID.ToString());
             }
@@ -117,6 +117,17 @@ namespace Fishing.Scripts.Minigames
             }
             recipe = null;
         }
+        private void SetCraftingResultsButtonIcon(Sprite itemSprite)
+        {
+            craftingResults.SetButtonIcon(itemSprite, Game1.contentManager, scaleToFitButton: true);
+        }
+        private void TryGetCraftingResults()
+        {
+            if(craftingResults.buttonIcon != null)
+            {
+                craftingResults.buttonIcon = null;
+            }
+        }
         private void OnButtonClick(Object o,ButtonEventArgs e)
         {
             switch (e.buttonRef.name)
@@ -125,18 +136,20 @@ namespace Fishing.Scripts.Minigames
                     foreach (var item in spritesInCraftingArea)
                     {
                         canvas.RemoveElement<Image>(item);
-
                     }
-                    spritesInCraftingArea.RemoveAll(p=>p is  Image);    
+                    spritesInCraftingArea.RemoveAll(p=>p is  Image);
+                    System.Diagnostics.Debug.WriteLine("item count is: "+craftingAreaInventory.inventory.Count());
                     craftingAreaInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
                     break;
                 case "craftButton":
+                    if (craftingResults.buttonIcon != null) { break; }
                     CraftingRecipe recipe = new CraftingRecipe();
                     TryCraftItem(out recipe);
                     if (recipe != null)
                     {
                         recipe.Craft(craftingAreaInventory, Game1.player.inventory);
-                        AudioManager.PlayCue("success");
+                        AudioManager.PlayCue("craft_sound");
+                        SetCraftingResultsButtonIcon(Game1.GetItem(recipe.output.First().ID).sprite);
                     }
                     break;
                 default:

@@ -34,7 +34,7 @@ namespace Core
     }
     public static class InputManager
     {
-        private static MouseState previousMouseState;
+        public static MouseState previousMouseState;
         public static MouseState currentMouseState;
 
         private static KeyboardState previousKeyobardState;
@@ -76,6 +76,7 @@ namespace Core
             previousMouseState = Mouse.GetState();
             previousKeyobardState = Keyboard.GetState();
         }
+
 
         /// <summary>
         /// Don't use for checking input!Subscribe to the events instead.
@@ -157,5 +158,8 @@ namespace Core
             }
             return true;
         }
+
+        public static bool HasScrolledUp() => currentMouseState.ScrollWheelValue < previousMouseState.ScrollWheelValue;
+        public static bool HasScrolledDown() => currentMouseState.ScrollWheelValue > previousMouseState.ScrollWheelValue;
     }
 }

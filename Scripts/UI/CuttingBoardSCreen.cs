@@ -28,7 +28,7 @@ namespace Fishing.Scripts.UI
             slicingMinigame =new SlicingMinigame(position, size, layer, canvas, name);
             craftingMinigame= new CraftingMinigame(position,size, layer, canvas, name);
 
-            cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, true, layer), false,false);
+            cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, layer), false,false);
             slicingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+cuttingBoardSprite.size.X,position.Y+ (cuttingBoardSprite.size.Y / 2)-3), new Vector2(6)),Color.Red,Color.White, layer, "slicingMinigame", false, "click");
             craftingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+ cuttingBoardSprite.size.X, position.Y+(cuttingBoardSprite.size.Y / 2) +3), new Vector2(6)), Color.Red, Color.White, layer, "craftingMinigame", false, "click");
             currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_24,layer:layer-.0001f);

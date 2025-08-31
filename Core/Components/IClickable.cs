@@ -17,8 +17,8 @@ namespace Core.Components
         public virtual Vector2 size { get; set; }
         public virtual Vector2 origin { get; set; }
 
-        public  abstract bool isActive { get; set; }
-        public  abstract float layer { get; set; }
+        public  virtual bool isActive { get; set; }
+        public  virtual float layer { get; set; }
         public ICLickable(Vector2 position, Vector2 size, bool isActive)
         {
             this.position = position;

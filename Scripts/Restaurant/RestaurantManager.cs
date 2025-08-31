@@ -40,7 +40,7 @@ namespace Fishing.Scripts.Restaurant
         #region Customer_Settings
         private int maxCostumersPerHour { get; set; } = 5;
         private int currentCustomerCountPerHour { get; set; }
-        private int totalCustumersPerDay { get; set; }
+        private int totalCustumersPerDay;
         private float minTimeBetweenCustumers { get; set; } = 6;
         private Vector2 customerSpawnPosition = new Vector2(50, 58);
         #endregion Customer_Settings
@@ -57,11 +57,11 @@ namespace Fishing.Scripts.Restaurant
         #endregion GameSettings
 
         public bool isPeakHour { get; private set; } = false;
-        private float customerTimer { get; set; }
+        private float customerTimer;
         public bool isOpen { get; private set; } = false;
         private bool isInResScene = false;
         private int moneyInTippingJar;
-        private Customer currentCustomer { get; set; }
+        private Customer currentCustomer;
         public RestaurantMenu currentRestaurantMenu { get;private set; }
         public RestaurantState restaurantState { get; set; }
         private CustomerPersonality[] customerPersonalities;

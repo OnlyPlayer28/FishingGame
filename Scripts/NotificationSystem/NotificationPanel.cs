@@ -4,6 +4,7 @@ using Core.Debug;
 using Core.UI;
 using Core.UI.Elements;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +29,9 @@ namespace Fishing.Scripts.NotificationSystem
         private List<Button> openNotificationButtons;
         private Image backdrop;
         private Text windowTitle;
+        private int currentDrawingStartIndex=0;
+        private int buttonsPerPage=7;
+        private ArrowButtons pageMovingArrows;
        
         public NotificationPanel(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
@@ -37,13 +41,21 @@ namespace Fishing.Scripts.NotificationSystem
 
             backdrop = new Image(new Rect(position,size,Color.Purple,true,layer),isActive:false);
             windowTitle = new Text(position, Game1.GetLocalizedText("NotificationPanelTitle"), Color.Wheat, Game1.Font_24, layer: layer - .001f);
+            pageMovingArrows = new ArrowButtons(position+new Vector2(size.X-6,15), 67, new Sprite(Vector2.Zero, new Rectangle(56, 29, 5, 4), "Art/UI/UI",layer:layer-.0001f).SetSpriteEffects(SpriteEffects.FlipVertically), false, canvas,"click", isVertical: true).SetloopingValue(false);
 
             canvas.AddUIELement(backdrop);
             canvas.AddTextElement(windowTitle);
+            canvas.AddUIELement(pageMovingArrows);
+            pageMovingArrows.LoadContent(Game1.contentManager);
             NotificationManager.OnNotificationCreatedEvent += OnNotificationCreated;
             NotificationManager.OnNotificationOpenedEvent += OnNotificationDeleted;
+            pageMovingArrows.OnValueChangedEvent += OnArrowClicked;
         }
-
+        private void OnArrowClicked(Object o,ArrowButtonsEventArgs e)
+        {
+            currentDrawingStartIndex = (int)e.value;
+            SetCurrentPageActive(true);
+        }
         private void OnNotificationCreated(Object o,NotificationEventArgs e)
         {
             notifications.Add(e.notification);
@@ -60,31 +72,51 @@ namespace Fishing.Scripts.NotificationSystem
             canvas.RemoveElement(openNotificationButtons[indexOfNotification]);
             notifications.Remove(notification);
             openNotificationButtons.Remove(openNotificationButtons[indexOfNotification]);
-            MoveAllButtonsToCorrectPositions(indexOfNotification);
-        }
-        private void MoveAllButtonsToCorrectPositions(int indexOfRemovedNotification)
-        {
-            for (int i = indexOfRemovedNotification; i < notifications.Count; i++)
-            {
-                openNotificationButtons[i].AddPosition(-new Vector2(0, 12));
-            }
+            SetCurrentPageActive(true);
+            pageMovingArrows.SetMinAndMaxValues(0, openNotificationButtons.Count );
         }
         private int GetLastButtonYPositionAndYSize() => openNotificationButtons.Count==0?0:(int)(openNotificationButtons.Last().position.Y);
         private void AddNewButton(Notification notification)
         {
-            Button buttonToAdd = new Button(new Rectangle((int)position.X, 14+(int)position.Y+openNotificationButtons.Count*12, (int)size.X, 12), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, layer - .0001f, notification.name, false, "click");
+            Button buttonToAdd = new Button(new Rectangle(0,0, (int)size.X-7, 12), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, layer - .0001f, notification.name, false, "click");
             buttonToAdd.SetButtonText(notification.name, Color.Wheat, Game1.Font_24);
             buttonToAdd.onButtonClickAction += ()=> { NotificationManager.RemoveNotification(buttonToAdd.name); };
             buttonToAdd.onButtonClickAction += notification.OpenNotification;
+            pageMovingArrows.SetMinAndMaxValues(0, openNotificationButtons.Count + 1);
+
             openNotificationButtons.Add(buttonToAdd);
             canvas.AddClickableElement(buttonToAdd);
-            if(isActive) { buttonToAdd.SetActive(true); }
+            SetCurrentPageActive(isActive);
+        }
+        private void SetCurrentPageActive(bool active)
+        {
+            int y = 0;
+            for (int i = 0; i < openNotificationButtons.Count; i++)
+            {
+                if (i >= currentDrawingStartIndex &&i< currentDrawingStartIndex + buttonsPerPage)
+                {
+                    openNotificationButtons[i].SetActive(active);
+                    openNotificationButtons[i].SetPosition(new Vector2(position.X, (int)position.Y+14+(y*12)));
+                    y++;
+                }
+                else
+                {
+                    openNotificationButtons[i].SetActive(false);
+                }
+            }
+        }
+        public override void Update(GameTime gameTime)
+        {
+            if (!isActive) { return; }
+                base.Update(gameTime);
         }
         public override IActive SetActive(bool active)
         {
             backdrop.SetActive(active);
             windowTitle.SetActive(active);
-            openNotificationButtons.ForEach(p=>p.SetActive(active));
+            SetCurrentPageActive(active);
+            pageMovingArrows.SetActive(active);
+            
             return base.SetActive(active);
         }
     }
