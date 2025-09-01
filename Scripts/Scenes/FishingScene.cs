@@ -28,7 +28,7 @@ namespace Fishing.Scripts.Scenes
         public FishingResultsScreen fishingResultsScreen { get; set; }
         public HUD hud { get; set; }
 
-        private Sprite[] oceanFloorDecorations;
+        private List<Sprite> oceanFloorDecorations;
         private Sprite[] clouds;
         private Sprite[] backgroundObjectsHolder;
         public Button goToRestaurantButton { get; set; }
@@ -43,10 +43,17 @@ namespace Fishing.Scripts.Scenes
         private Texture2D scrollingWaves;
 
         private InputField inputField;
+
+        private List<SeaplantSpawnPoint> seafloorFaunaSpawns;
+        private List<SeaPlant> seafloorFauna;
+        private ParticleEmmiter waterBubbles;
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
+            seafloorFauna = FileWriter.ReadJson<List<SeaPlant>>(Game1.contentManager.RootDirectory + "/Data/Settings/BellsAndWhistles/seafloorFlora.json");
+            seafloorFaunaSpawns = FileWriter.ReadJson<List<SeaplantSpawnPoint>>(Game1.contentManager.RootDirectory + "/Data/Settings/BellsAndWhistles/seafloorFloraSpawnPoints.json");
 
+           // waterBubbles = new ParticleEmmiter(new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Entity)),new Rectangle(0,111,128,1),Game1.contentManager);
             uiCanvas = new Canvas("fishingSceneCanvas", true);
             hud = new HUD(Vector2.Zero, Vector2.Zero, Layer.UI, uiCanvas).SetActive(true);
             boat = new FishingBoat(new Vector2(0, 51), new Vector2(50, 51));
@@ -106,60 +113,18 @@ namespace Fishing.Scripts.Scenes
         public void OnHUDEnable(Object o, EventArgs e) => hud.SetActive(true);
         private void GenerateSeafloor(int maxSeaweed = 10,int maxRocks = 4)
         {
-            Rectangle[] seaweeDimensions = new Rectangle[] {new Rectangle(12,18,12,21),new Rectangle(11,39,11,17),new Rectangle(9,56,9,14)/*,new Rectangle(22,14,3,10),new Rectangle(25,14,5,14)*/ };
-            Rectangle[] rockDimensions = new Rectangle[] { new Rectangle(30, 14, 3, 2), new Rectangle(33, 14, 5, 3) };
-            oceanFloorDecorations = new Sprite[maxSeaweed + maxRocks];
-            int currentSeaweed = 0;
-            int currentRocks = 0;
-            Vector2 positionToSpawn = new Vector2(9, 126);
-            for (int i = 0; i < oceanFloorDecorations.Length; i++)
+
+            oceanFloorDecorations = new List<Sprite>();
+            int y = 0;
+            foreach (var item in seafloorFaunaSpawns)
             {
-                float randomNum = (float)ReferenceHolder.random.NextDouble();
-                
-                if (randomNum <= .65f&&currentSeaweed<maxSeaweed)
-                {
-                    int index = ReferenceHolder.random.Next(0, seaweeDimensions.Length);
-                    oceanFloorDecorations[i] = new Sprite(positionToSpawn, seaweeDimensions[index], "Art/Props/enviroment", $"seaweed_{currentSeaweed}", Layer.Entity-.0001f,
-                        new Animation("move",1,
-                            new Rectangle(seaweeDimensions[index].X, seaweeDimensions[index].Y, seaweeDimensions[index].Width, seaweeDimensions[index].Height),
-                            new Rectangle(seaweeDimensions[index].X + seaweeDimensions[index].Width, seaweeDimensions[index].Y , seaweeDimensions[index].Width, seaweeDimensions[index].Height),
-                            new Rectangle(seaweeDimensions[index].X, seaweeDimensions[index].Y, seaweeDimensions[index].Width, seaweeDimensions[index].Height),
-                            new Rectangle(seaweeDimensions[index].X - seaweeDimensions[index].Width, seaweeDimensions[index].Y, seaweeDimensions[index].Width, seaweeDimensions[index].Height)
-                        )
-                        
-                        ).SetOrigin(Origin.BottomCenter);
-                    oceanFloorDecorations[i].SetOrigin(oceanFloorDecorations[i].origin - (Vector2.One*2));
-                    currentSeaweed++;
-                    oceanFloorDecorations[i].PlayAnimation("move");
-                }else if(randomNum > .65f&&currentRocks < maxRocks)
-                {
-                    oceanFloorDecorations[i] = new Sprite(positionToSpawn, rockDimensions[ReferenceHolder.random.Next(0, rockDimensions.Length )], "Art/Props/enviroment", $"rock_{currentRocks}", Layer.Entity - .0001f).SetOrigin(Origin.BottomCenter);
-                    currentRocks++;
-                }
-                else
-                {
-                    int randomSeaweed = ReferenceHolder.random.Next(0, seaweeDimensions.Length);
-                    oceanFloorDecorations[i] = currentSeaweed < maxSeaweed ? 
-                        new Sprite(positionToSpawn, seaweeDimensions[randomSeaweed], "Art/Props/enviroment", $"seaweed_{currentSeaweed+=1}", Layer.Entity - .0001f, 
-                            new Animation("move", 1,
-                                new Rectangle(seaweeDimensions[randomSeaweed].X, seaweeDimensions[randomSeaweed].Y, seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Height),
-                                new Rectangle(seaweeDimensions[randomSeaweed].X + seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Y, seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Height),
-                                new Rectangle(seaweeDimensions[randomSeaweed].X, seaweeDimensions[randomSeaweed].Y, seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Height),
-                                new Rectangle(seaweeDimensions[randomSeaweed].X - seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Y, seaweeDimensions[randomSeaweed].Width, seaweeDimensions[randomSeaweed].Height)
-                        )).SetOrigin(Origin.BottomCenter) :
-                        new Sprite(positionToSpawn, rockDimensions[ReferenceHolder.random.Next(0, rockDimensions.Length )], "Art/Props/enviroment", $"rock_{currentRocks+=1}", Layer.Entity - .0001f).SetOrigin(Origin.BottomCenter);
-                    if (oceanFloorDecorations[i].name == "seaweed_" + currentSeaweed)
-                    {
-                        oceanFloorDecorations[i].PlayAnimation("move");
-                    }
-                }
-
-                positionToSpawn += new Vector2(oceanFloorDecorations[i].name.StartsWith("seaweed")? oceanFloorDecorations[i].size.X-2 : oceanFloorDecorations[i].size.X + ReferenceHolder.random.Next(1, 5),0);
-                positionToSpawn = new Vector2(positionToSpawn.X, 125 + ReferenceHolder.random.Next(0, 2));
-
-                oceanFloorDecorations[i].LoadContent(Game1.contentManager);
+                SeaPlant[] eligiblePlantsForSpawn= seafloorFauna.Where(p => p.plantType == item.seaplantType).ToArray();
+                oceanFloorDecorations.Add(eligiblePlantsForSpawn[ReferenceHolder.random.Next(0, eligiblePlantsForSpawn.Count())].GetSprite(item.spawnPoint, (Layer.Entity - .000001f)+(.000001f*y)));
+                oceanFloorDecorations.Last().SetOrigin(Origin.BottomCenter);
+                oceanFloorDecorations.Last().LoadContent(Game1.contentManager);
+                oceanFloorDecorations.Last().PlayAnimation("move");
+                y++;
             }
-
 
         }
 
@@ -221,7 +186,7 @@ namespace Fishing.Scripts.Scenes
                 uiCanvas.Update(gameTime);
                 hud.Update(gameTime);
                 components.ToList().ForEach(p => p.Update(gameTime));
-                foreach (var item in oceanFloorDecorations)
+                foreach (var item in oceanFloorDecorations.ToList())
                 {
                     item.Update(gameTime);
                 }

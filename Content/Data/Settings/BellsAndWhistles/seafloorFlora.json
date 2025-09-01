@@ -1,0 +1,81 @@
+[
+  {
+    "spriteRect": [
+      {"X": 70,"Y": 17,"Width": 7,"Height": 17},
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "Seaweed"
+  },
+  {
+    "spriteRect": [
+      {"X": 0,"Y": 17,"Width": 7,"Height": 14},
+      {"X": 7,"Y": 17,"Width": 7,"Height": 14}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "CoralTall"
+  },
+  {
+    "spriteRect": [
+      {"X": 14,"Y": 17,"Width": 5,"Height": 13},
+      {"X": 19,"Y": 17,"Width": 5,"Height": 13}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "CoralTall"
+  },
+  {
+    "spriteRect": [
+      {"X": 24,"Y": 17,"Width": 7,"Height": 7},
+      {"X": 31,"Y": 17,"Width": 7,"Height": 7}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "SeaGrasses"
+  },
+  {
+    "spriteRect": [
+      {"X": 24,"Y": 24,"Width": 7,"Height": 6},
+      {"X": 31,"Y": 24,"Width": 7,"Height": 6}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "SeaGrasses"
+  },
+  {
+    "spriteRect": [
+      {"X": 56,"Y": 24,"Width": 6,"Height": 13},
+      {"X": 62,"Y": 24,"Width": 6,"Height": 13}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "SeaGrasses"
+  },
+  {
+    "spriteRect": [
+      {"X": 37,"Y": 17,"Width": 11,"Height": 7}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "CoralShort"
+  },
+  {
+    "spriteRect": [
+      {"X": 38,"Y": 24,"Width": 9,"Height": 6},
+      {"X": 47,"Y": 24,"Width": 9,"Height": 6}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "CoralShort"
+  },
+  {
+    "spriteRect": [
+      {"X": 0,"Y": 31,"Width": 10,"Height": 8},
+      {"X": 10,"Y": 31,"Width": 10,"Height": 8}
+    ],
+    "texturePath": "Art/Props/enviroment",
+    "animationFPS": 1,
+    "plantType": "CoralShort"
+  }
+]

@@ -24,6 +24,7 @@ using Fishing.Scripts.Restaurant;
 using System.IO;
 using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Crafting;
+using Fishing.Scripts.BellsAndWhistles;
 
 
 namespace Fishing
@@ -193,7 +194,6 @@ namespace Fishing
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             exitGameEvent += ExitGame;
-
         }
 
         protected override void Initialize()
@@ -246,7 +246,7 @@ namespace Fishing
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
-            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
+            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);

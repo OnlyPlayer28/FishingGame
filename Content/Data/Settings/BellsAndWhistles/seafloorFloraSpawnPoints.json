@@ -1,0 +1,21 @@
+[
+  {"spawnPoint": "4, 123","seaplantType": "CoralTall"},
+  {"spawnPoint": "9, 124","seaplantType": "Seaweed"},
+  {"spawnPoint": "16, 122","seaplantType": "SeaGrasses"},
+  {"spawnPoint": "23, 125","seaplantType": "SeaGrasses"},
+  {"spawnPoint": "27, 121","seaplantType": "Seaweed"},
+  {"spawnPoint": "32, 123","seaplantType": "CoralShort"},
+  {"spawnPoint": "41, 122","seaplantType": "Seaweed"},
+  {"spawnPoint": "48, 126","seaplantType": "Seaweed"},
+  {"spawnPoint": "57, 122","seaplantType": "CoralTall"},
+  {"spawnPoint": "57, 125","seaplantType": "CoralShort"},
+  {"spawnPoint": "61, 122","seaplantType": "Seaweed"},
+  {"spawnPoint": "68, 123","seaplantType": "SeaGrasses"},
+  {"spawnPoint": "74, 122","seaplantType": "Seaweed"},
+  {"spawnPoint": "80, 122","seaplantType": "CoralShort"},
+  {"spawnPoint": "85, 122","seaplantType": "SeaGrasses"},
+  {"spawnPoint": "95, 122","seaplantType": "CoralTall"},
+  {"spawnPoint": "101, 123","seaplantType": "CoralShort"},
+  {"spawnPoint": "116, 121","seaplantType": "Seaweed"},
+  {"spawnPoint": "121, 125","seaplantType": "CoralShort"}
+]
