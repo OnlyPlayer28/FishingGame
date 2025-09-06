@@ -1,10 +1,13 @@
 [
   {
     "spriteRect": [
-      {"X": 70,"Y": 17,"Width": 7,"Height": 17},
+      {"X": 0,"Y": 51,"Width": 9,"Height": 17},
+      {"X": 9,"Y": 51,"Width": 9,"Height": 17},
+      {"X": 18,"Y": 51,"Width": 9,"Height": 17},
+      {"X": 9,"Y": 51,"Width": 9,"Height": 17}
     ],
     "texturePath": "Art/Props/enviroment",
-    "animationFPS": 1,
+    "animationFPS": 2,
     "plantType": "Seaweed"
   },
   {

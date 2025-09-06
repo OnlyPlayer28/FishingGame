@@ -47,22 +47,7 @@ namespace Fishing.Scripts.BellsAndWhistles
             this.texturePath = path;
             this.animationFPS = animationFPS;
         }
-        private Rectangle[] GenerateAnimationFrames()
-        {
-            if(spriteRect.Length <= 2) { return spriteRect; }
-
-            Rectangle[] rectToReturn = new Rectangle[(2*spriteRect.Count())-2];
-            for(int i = 0; i < spriteRect.Length; i++)
-            {
-                rectToReturn[i] = spriteRect[i];
-                if (i != 0&&i!= spriteRect.Length-1) 
-                {
-                    rectToReturn[i] = spriteRect[spriteRect.Length-1-i];
-                }
-            }
-            return rectToReturn;
-        }
-        public Sprite GetSprite(Vector2 position, float layer)=> new Sprite(position, spriteRect[0], texturePath, "", layer).AddAnimation(new Animation("move", animationFPS, GenerateAnimationFrames()));
+        public Sprite GetSprite(Vector2 position, float layer)=> new Sprite(position, spriteRect[0], texturePath, "", layer).AddAnimation(new Animation("move", animationFPS, spriteRect));
   
     }
 }

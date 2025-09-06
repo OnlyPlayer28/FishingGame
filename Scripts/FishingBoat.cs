@@ -11,6 +11,7 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Fishing.Scripts
 {
@@ -61,6 +62,7 @@ namespace Fishing.Scripts
         public string name { get; set; } = "fishingBoat";
         public FishingState fishingState { get; set; } = FishingState.BoatIsMoving;
         private List<Fish> catchableFish;
+        private int currentSeaLevel;
         public FishingBoat(Vector2 spawnPosition,Vector2 positionToMoveTo)
         {
             catchableFish = new List<Fish>();
@@ -143,9 +145,22 @@ namespace Fishing.Scripts
         {
             currentTimeToCatchFish = Game1.player.CalculateCurrentFishCatchTime(minAndMaxWaitingTimeForFish);
         }
-        public int GenerateFishToCatch()
+        //TODO: this should probably be made into a class that is more descriptive. Also it should be serialized into a json.for now it works just fine, i'm sure there won't be any hard to track down bugs because of this...
+        private int CheckCurrentSeaLevel()
         {
-            return Inventory.GenerateLoot(catchableFish.ToArray());
+            if(bobber.position.Y >= 94) { return 3; }
+            if (bobber.position.Y >= 67) { return 2; }
+            return 1; 
+        }
+        private int GenerateFishToCatch()
+        {
+            currentSeaLevel = CheckCurrentSeaLevel();
+            System.Diagnostics.Debug.WriteLine("current sea level: " + currentSeaLevel+"\nFound fish:");
+            foreach (var item in catchableFish.Where(p => p.minAndMaxDepth.Y >= currentSeaLevel && p.minAndMaxDepth.X <= currentSeaLevel).ToArray())
+            {
+                System.Diagnostics.Debug.WriteLine(">"+Game1.GetLocalizedText(item.ID.ToString()));
+            }
+            return Inventory.GenerateLoot(catchableFish.Where(p => p.minAndMaxDepth.Y >= currentSeaLevel && p.minAndMaxDepth.X <= currentSeaLevel).ToArray());
         }
 
         public void OnFishAppear(Object o,EventArgs e)

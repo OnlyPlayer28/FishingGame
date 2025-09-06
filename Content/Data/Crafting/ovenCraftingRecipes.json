@@ -2,7 +2,7 @@
   {
     "input": [
       {
-        "ID": 1,
+        "ID": 4,
         "amount": 1
       }
     ],
@@ -17,7 +17,7 @@
     {
     "input": [
       {
-        "ID": 0,
+        "ID": 7,
         "amount": 1
       }
     ],
@@ -32,7 +32,7 @@
    {
     "input": [
       {
-        "ID": 2,
+        "ID": 9,
         "amount": 1
       }
     ],
@@ -44,19 +44,4 @@
     ],
     "specialRequirements": 0
   },
-   {
-    "input": [
-      {
-        "ID": 3,
-        "amount": 1
-      }
-    ],
-    "output": [
-      {
-        "ID": 10,
-        "amount": 1
-      }
-    ],
-    "specialRequirements": 0
-  }
 ]

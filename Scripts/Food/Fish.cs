@@ -16,7 +16,13 @@ namespace Fishing.Scripts.Food
     {
         Squid,
         Tuna,
-        Salmon
+        Salmon,
+        Octopus,
+        Crab,
+        Lobster,
+        Shrimp,
+        Trout,
+        Oysters
     }
     public class Fish : IAddableToInventory,ISellable
     {

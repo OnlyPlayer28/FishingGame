@@ -3,331 +3,180 @@
   "$values": [
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 0,
+      "foodState": "Raw",
       "price": 20,
       "ID": 4,
       "name": "salmon filet",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+      "spriteBounds": {
           "X": 0,
           "Y": 5,
           "Width": 12,
           "Height": 5
-        },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "12, 5",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
-        "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
       },
+      "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu,DisplayableOnCounter,Friable"
+      "tags": "AddableToMenu,DisplayableOnCounter,Friable,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 1,
+      "foodState": "Grilled",
       "price": 30,
       "ID": 5,
       "name": "grilled salmon",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 12,
           "Y": 5,
           "Width": 12,
           "Height": 5
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "12, 5",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
       "tags": "AddableToMenu"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 2,
+      "foodState": "Fried",
       "price": 25,
       "ID": 6,
       "name": "fried salmon",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 24,
           "Y": 5,
           "Width": 12,
           "Height": 5
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "12, 5",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
       "tags": "AddableToMenu"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 0,
+      "foodState": "Raw",
       "price": 24,
       "ID": 7,
       "name": "tuna filet",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 0,
           "Y": 0,
           "Width": 7,
           "Height": 5
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "7, 5",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
-      "tags": "None"
+      "tags": "Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 1,
+      "foodState": "Grilled",
       "price": 30,
       "ID": 8,
       "name": "grilled tuna",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 7,
           "Y": 0,
           "Width": 7,
           "Height": 5
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "7, 5",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
       "tags": "AddableToMenu"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 0,
+      "foodState": "Raw",
       "price": 15,
       "ID": 9,
       "name": "calamari",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 0,
           "Y": 10,
           "Width": 7,
           "Height": 6
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "7, 6",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
-      "tags": "AddableToMenu,Friable"
+      "tags": "AddableToMenu,Friable,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 1,
+      "foodState": "Grilled",
       "price": 30,
       "ID": 10,
       "name": "grilled calamari",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 7,
           "Y": 10,
           "Width": 7,
           "Height": 6
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "7, 6",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
-        },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
-        },
-        "posOffset": "0, 0"
-      },
       "rarity": 0.0,
       "tags": "AddableToMenu"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
-      "foodState": 2,
+      "foodState": "Fried",
       "price": 25,
       "ID": 11,
       "name": "fried calamari",
-      "sprite": {
-        "$type": "Core.Components.Sprite, Fishing",
-        "name": "",
-        "tilemapLocationRect": {
-          "$type": "Microsoft.Xna.Framework.Rectangle, MonoGame.Framework",
+        "spriteBounds": {
           "X": 14,
           "Y": 10,
           "Width": 7,
           "Height": 6
         },
-        "position": "0, 0",
-        "origin": "0, 0",
-        "size": "7, 6",
-        "color": {
-          "$type": "Microsoft.Xna.Framework.Color, MonoGame.Framework",
-          "B": 255,
-          "G": 255,
-          "R": 255,
-          "A": 255
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 30,
+      "ID": 18,
+      "name": "octopus tentacle",
+        "spriteBounds": {
+          "X": 0,
+          "Y": 16,
+          "Width": 11,
+          "Height": 9
         },
         "texturePath": "Art/Food/consumables",
-        "transparency": 1.0,
-        "rotation": 0.0,
-        "layer": 0.0,
-        "tilemapPosition": "0, 0",
-        "spriteEffects": 0,
-        "animations": {
-          "$type": "System.Collections.Generic.List`1[[Core.Animations.Animation, Fishing]], System.Private.CoreLib",
-          "$values": []
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 50,
+      "ID": 19,
+      "name": "lobster tail",
+        "spriteBounds": {
+          "X": 0,
+          "Y": 25,
+          "Width": 7,
+          "Height": 11
         },
-        "posOffset": "0, 0"
-      },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 28,
+      "ID": 20,
+      "name": "crab leg",
+        "spriteBounds": {
+          "X": 36,
+          "Y": 0,
+          "Width": 18,
+          "Height": 7
+        },
+        "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
       "tags": "AddableToMenu"
     }
+
   ]
 }

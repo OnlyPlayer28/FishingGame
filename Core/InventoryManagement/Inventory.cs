@@ -103,7 +103,7 @@ namespace Core.InventoryManagement
         {
             float sumOfPropabilities = items.Sum(p => p.rarity)/**100*/;
 
-            float randomValue = ReferenceHolder.random.Next(1, (int)(sumOfPropabilities));
+            float randomValue = ReferenceHolder.random.Next(0, (int)(sumOfPropabilities));
             //randomValue /= 100;
 
             int IDToReturn = -1;

@@ -84,8 +84,11 @@ namespace Core.SceneManagement
                 fadeTimer.Start();
                 fadeRect.isActive = true;
 
+                fadeRect.transparency = 0;
                 fadeRect.AddEffect(new FadeIn(fadeHalfTime, fadeRect, goBackToOriginalState: false));
+                fadeRect.transparency = 1;
                 fadeRect.AddEffect(new Fade(fadeHalfTime, fadeRect, goBackToOriginalState: false,startDelay:fadeHalfTime*2,setActiveDelegate:fadeRect.SetActive));
+                fadeRect.transparency = 0;
                 
             }
             else 

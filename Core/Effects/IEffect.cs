@@ -62,7 +62,11 @@ namespace Core.Effects
         }
         public virtual void Update(GameTime gameTime)
         {
-            if(delayTimer != null&&delayTimer >= 0) {  delayTimer-= (float)gameTime.ElapsedGameTime.TotalSeconds; return; }
+            if(delayTimer != null&&delayTimer >= 0) 
+            {  
+                delayTimer-= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                return; 
+            }
             else 
             { 
                  delayTimer = null;

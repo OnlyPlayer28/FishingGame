@@ -66,5 +66,56 @@
         ]
       },
       "specialRequirements": 0
+    },
+    {
+      "input": {
+        "$values": [
+          {
+            "ID": 12,"amount": 1
+          }
+        ]
+      },
+      "output": {
+        "$values": [
+          {
+            "ID": 18,"amount": 6
+          }
+        ]
+      },
+      "specialRequirements": 0
+    },
+    {
+      "input": {
+        "$values": [
+          {
+            "ID": 16,"amount": 1
+          }
+        ]
+      },
+      "output": {
+        "$values": [
+          {
+            "ID": 19,"amount": 1
+          }
+        ]
+      },
+      "specialRequirements": 0
+    },
+    {
+      "input": {
+        "$values": [
+          {
+            "ID": 13,"amount": 1
+          }
+        ]
+      },
+      "output": {
+        "$values": [
+          {
+            "ID": 20,"amount": 3
+          }
+        ]
+      },
+      "specialRequirements": 0
     }
 ]

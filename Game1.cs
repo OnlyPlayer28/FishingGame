@@ -254,10 +254,10 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            for (int i = 0; i < 5; i++)
+            /*for (int i = 0; i < itemRegistry.Count; i++)
             {
                 player.inventory.AddItem(i, 2);
-            }
+            }*/
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
 

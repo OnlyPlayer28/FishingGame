@@ -53,7 +53,11 @@ namespace Fishing.Scripts.Scenes
             seafloorFauna = FileWriter.ReadJson<List<SeaPlant>>(Game1.contentManager.RootDirectory + "/Data/Settings/BellsAndWhistles/seafloorFlora.json");
             seafloorFaunaSpawns = FileWriter.ReadJson<List<SeaplantSpawnPoint>>(Game1.contentManager.RootDirectory + "/Data/Settings/BellsAndWhistles/seafloorFloraSpawnPoints.json");
 
-           // waterBubbles = new ParticleEmmiter(new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Entity)),new Rectangle(0,111,128,1),Game1.contentManager);
+            Particle particle = new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Entity).SetColor(new Color(164,221,219)).SetTransparency(.8f));
+            particle.sprite.AddEffect(new Move(new Vector2(0, -1), 20f, particle.sprite, goBackToOriginalState: false,speed:3f));
+            particle.sprite.AddEffect(new Fade(10,particle.sprite,10,goBackToOriginalState:false));
+            waterBubbles = new ParticleEmmiter(particle, new Rectangle(0, 111, 128, 1), Game1.contentManager,.8f);
+
             uiCanvas = new Canvas("fishingSceneCanvas", true);
             hud = new HUD(Vector2.Zero, Vector2.Zero, Layer.UI, uiCanvas).SetActive(true);
             boat = new FishingBoat(new Vector2(0, 51), new Vector2(50, 51));
@@ -74,6 +78,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);
             components.Add(boat);
+            components.Add(waterBubbles);
             uiCanvas.AddClickableElement(goToRestaurantButton);
             uiCanvas.AddClickableElement(inputField);
 
@@ -83,6 +88,7 @@ namespace Fishing.Scripts.Scenes
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent+= OnHUDEnable;
             InputManager.OnKeyboardPressEvent += Onkeyboard;
+            waterBubbles.Start();
         }
         public override IScene SetActive(bool active)
         {

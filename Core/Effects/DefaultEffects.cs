@@ -29,11 +29,11 @@ namespace Core.Effects
         }
         public override void Update(GameTime gameTime)
         {
+            base.Update(gameTime);
             if (base.delayTimer == null)
             {
                 itemAffectedByEffectRef.transparency -= fadeIncrement * (float)gameTime.ElapsedGameTime.TotalSeconds;
             }
-            base.Update(gameTime);
 
         }
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
@@ -58,11 +58,11 @@ namespace Core.Effects
         }
         public override void Update(GameTime gameTime)
         {
+            base.Update(gameTime);
             if (base.delayTimer == null)
             {
                 itemAffectedByEffectRef.transparency += fadeIncrement * (float)gameTime.ElapsedGameTime.TotalSeconds;
             }
-            base.Update(gameTime);
 
         }
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)

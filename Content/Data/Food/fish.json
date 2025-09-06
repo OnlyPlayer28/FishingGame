@@ -6,8 +6,8 @@
     "species": "Tuna",
     "rarity": 55.0,
     "difficulty": 0.1,
-    "minAndMaxDepth": "1, 1",
-    "tags": "DisplayableOnCounter,Cuttable,Bakeable",
+    "minAndMaxDepth": "1, 2",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -24,8 +24,8 @@
     "species": "Salmon",
     "rarity": 45.0,
     "difficulty": 0.35,
-    "minAndMaxDepth": "1, 1",
-    "tags": "DisplayableOnCounter,Cuttable,Bakeable",
+    "minAndMaxDepth": "2, 2",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -43,7 +43,7 @@
     "rarity": 40.0,
     "difficulty": 0.6,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter,Cuttable,Bakeable",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 10,
@@ -61,13 +61,121 @@
     "difficulty": 1.0,
     "rarity": 30.0,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter,Cuttable,Bakeable",
+    "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 12,
       "Y": 21,
       "Width": 11,
       "Height": 20
+    },
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 12,
+    "name": "octopus",
+    "species": "Octopus",
+    "price": 30,
+    "difficulty": 0.8,
+    "rarity": 25.0,
+    "minAndMaxDepth": "3, 3",
+    "tags": "Cuttable",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 22,
+      "Y": 14,
+      "Width": 21,
+      "Height": 23
+    },
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 13,
+    "name": "deep-sea red crab",
+    "species": "Crab",
+    "price": 50,
+    "difficulty": 0.75,
+    "rarity": 20.0,
+    "minAndMaxDepth": "3, 3",
+    "tags": "Cuttable",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 18,
+      "Y": 0,
+      "Width": 16,
+      "Height": 14
+    },
+    "texturePath": "Art/Food/fish"
+  },
+  {
+    "ID": 14,
+    "name": "oysters",
+    "species": "Oysters",
+    "price": 35,
+    "difficulty": 0.05,
+    "rarity": 43.0,
+    "minAndMaxDepth": "3, 3",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 34,
+      "Y": 0,
+      "Width": 13,
+      "Height": 13
+    },
+    "texturePath": "Art/Food/fish"
+  },
+    {
+    "ID": 15,
+    "name": "shrimp",
+    "species": "Shrimp",
+    "price": 10,
+    "difficulty": 0.12,
+    "rarity": 51.0,
+    "minAndMaxDepth": "1, 1",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 19,
+      "Y": 43,
+      "Width": 8,
+      "Height": 6
+    },
+    "texturePath": "Art/Food/fish"
+  },
+    {
+    "ID": 16,
+    "name": "lobster",
+    "species": "Lobster",
+    "price": 80,
+    "difficulty": 1,
+    "rarity": 10.0,
+    "minAndMaxDepth": "3, 3",
+    "tags": "DisplayableOnCounter,Cuttable",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 20,
+      "Y": 48,
+      "Width": 15,
+      "Height": 21
+    },
+    "texturePath": "Art/Food/fish"
+  },
+    {
+    "ID": 17,
+    "name": "sea trout",
+    "species": "Trout",
+    "price": 46,
+    "difficulty": 0.55,
+    "rarity": 25.0,
+    "minAndMaxDepth": "1, 2",
+    "tags": "DisplayableOnCounter",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 27,
+      "Y": 37,
+      "Width": 23,
+      "Height": 11
     },
     "texturePath": "Art/Food/fish"
   }
