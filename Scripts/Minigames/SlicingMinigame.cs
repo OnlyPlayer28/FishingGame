@@ -48,7 +48,7 @@ namespace Fishing.Scripts.Minigames
             currentIngredientBeingSliced = new Sprite(position + new Vector2(15), new Rectangle(), "Art/UI/UI", "", this.layer);
 
             itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y + 4), "bar", layer - .001f, 5, 2, Tags.Cuttable, Game1.player.inventory,
-                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
+                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
             
             canvas.AddUIELement(itemSelectionBar);
             LoadContent(Game1.contentManager);

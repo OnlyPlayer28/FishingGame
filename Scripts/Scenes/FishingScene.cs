@@ -73,7 +73,7 @@ namespace Fishing.Scripts.Scenes
 
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
-            inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_24);
+            inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_Big);
 
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);

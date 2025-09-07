@@ -84,7 +84,7 @@ namespace Core.InventoryManagement
             if(inventory.All(p=>p.ID != itemIDtoAdd))
             {
                 inventory.Add(new InventoryItemHolder(itemIDtoAdd,amount));
-                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = inventory.Last().ID, totalItemAmount = inventory.Last().amount ,decreasedItemAmount=false});
+                OnInventoryModifyEvent?.Invoke(this, new InventoryEventArgs { ID = itemIDtoAdd, totalItemAmount =amount ,decreasedItemAmount=false});
                 return;
             }
             for (int i =0; i < inventory.Count;i++)

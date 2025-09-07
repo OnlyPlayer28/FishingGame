@@ -37,11 +37,11 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             : base(position, size, layer, canvas, name)
         {
             satisfactionColorGradient.OrderBy(p => p.percentage).ToArray();
-            restaurantOpeningHoursText = new Text(position + new Vector2(1, 1)+new Vector2(0,10), "openingHours",Color.Wheat, Game1.Font_24, layer:layer);
-            bestSellingItemsText = new Text(position + Vector2.One + new Vector2(0, 20), "", Color.Wheat, Game1.Font_24, layer: layer);
-            customersThisWeekText = new Text(position+Vector2.One +new Vector2(0,50),"",Color.Wheat,Game1.Font_24, layer:layer);  
-            averageCustomerSatisfactionText = new Text(position+Vector2.One+new Vector2(0,55),"",Color.Wheat,Game1.Font_24,layer:layer);
-            openRestaurantToggleText = new Text(position + Vector2.One, Game1.GetLocalizedText("Restaurant_option_1"), Color.Wheat, Game1.Font_24, layer: layer);
+            restaurantOpeningHoursText = new Text(position + new Vector2(1, 1)+new Vector2(0,10), "openingHours",Color.Wheat, Game1.Font_Big, layer:layer);
+            bestSellingItemsText = new Text(position + Vector2.One + new Vector2(0, 20), "", Color.Wheat, Game1.Font_Big, layer: layer);
+            customersThisWeekText = new Text(position+Vector2.One +new Vector2(0,50),"",Color.Wheat,Game1.Font_Big, layer:layer);  
+            averageCustomerSatisfactionText = new Text(position+Vector2.One+new Vector2(0,55),"",Color.Wheat,Game1.Font_Big,layer:layer);
+            openRestaurantToggleText = new Text(position + Vector2.One, Game1.GetLocalizedText("Restaurant_option_1"), Color.Wheat, Game1.Font_Big, layer: layer);
             openRestaurantToggle = new Toggle(position+Vector2.One+new Vector2(50,2), new Vector2(5), layer: layer, new Color(160,111,81), new Color(84,36,36), Helper.HexToRgb("#da863e"), canvas).SetValue(false);
             arrowsDisableScreen = new Image(new Rect(position + new Vector2(1, 11), new Vector2(100, 9), Helper.HexToRgb("#6e3b34"), true, layer - .001f));
 

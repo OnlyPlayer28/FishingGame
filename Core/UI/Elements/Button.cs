@@ -134,6 +134,7 @@ namespace Core.UI.Elements
             buttonIcon.position = position+iconOffset;
             buttonIcon.LoadContent(contentManager);
             if (scaleToFitButton) buttonIcon.scale = Helper.FitSizeIntoBounds(buttonIcon.size, size -( new Vector2(1)+iconOffset)).X;
+            buttonIcon.SetLayer(this.layer - .0000001f);
             return this;
         }
 
@@ -163,11 +164,12 @@ namespace Core.UI.Elements
             buttonText.setPosition( (buttonText.position/CameraManager.GetCurrentCamera().zoom) + newPos+origin);
             return this;
         }
-        public Button SetButtonText(string text,Color color,SpriteFont font)
+        public Button SetButtonText(string text,Color color,SpriteFont font,string name = "default")
         {
   
             float _layer = layer ==0?0:layer-.000001f;
-            buttonText = new Text(new Vector2((int)(position.X+1+origin.X),(int)(position.Y+1+origin.Y)), text, color, font,layer:_layer);
+            buttonText = new Text(new Vector2((int)(position.X+1+origin.X),(int)(position.Y+1+origin.Y)), text, color, font,layer:_layer,name:name);
+            buttonText.name = this.name;
             return this;
         }
 
@@ -219,7 +221,7 @@ namespace Core.UI.Elements
         public void AddPosition(Vector2 positionToAdd)
         {
             this.position += positionToAdd;
-            buttonText.setPosition(buttonText.GetWorldPosition() + positionToAdd);
+            buttonText?.setPosition(buttonText.GetWorldPosition() + positionToAdd);
             if(buttonIcon is not null)
                 buttonIcon.position += positionToAdd;
             if (buttonSprite != null)

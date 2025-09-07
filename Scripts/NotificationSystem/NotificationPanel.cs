@@ -40,7 +40,7 @@ namespace Fishing.Scripts.NotificationSystem
             notifications = new List<Notification>();
 
             backdrop = new Image(new Rect(position,size,Color.Purple,true,layer),isActive:false);
-            windowTitle = new Text(position, Game1.GetLocalizedText("NotificationPanelTitle"), Color.Wheat, Game1.Font_24, layer: layer - .001f);
+            windowTitle = new Text(position, Game1.GetLocalizedText("NotificationPanelTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .001f);
             pageMovingArrows = new ArrowButtons(position+new Vector2(size.X-6,15), 67, new Sprite(Vector2.Zero, new Rectangle(56, 29, 5, 4), "Art/UI/UI",layer:layer-.0001f).SetSpriteEffects(SpriteEffects.FlipVertically), false, canvas,"click", isVertical: true).SetloopingValue(false);
 
             canvas.AddUIELement(backdrop);
@@ -79,7 +79,7 @@ namespace Fishing.Scripts.NotificationSystem
         private void AddNewButton(Notification notification)
         {
             Button buttonToAdd = new Button(new Rectangle(0,0, (int)size.X-7, 12), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, layer - .0001f, notification.name, false, "click");
-            buttonToAdd.SetButtonText(notification.name, Color.Wheat, Game1.Font_24);
+            buttonToAdd.SetButtonText(notification.name, Color.Wheat, Game1.Font_Big);
             buttonToAdd.onButtonClickAction += ()=> { NotificationManager.RemoveNotification(buttonToAdd.name); };
             buttonToAdd.onButtonClickAction += notification.OpenNotification;
             pageMovingArrows.SetMinAndMaxValues(0, openNotificationButtons.Count + 1);

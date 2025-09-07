@@ -42,7 +42,7 @@ namespace Fishing.Scripts.UI
             closeScreenButton = new Button(this.position + new Vector2(this.size.X,1) - new Vector2(11, 0), new Vector2(10, 10), layer + .0001f,isActive:false)
                 .SetButtonSprite(new Sprite(this.position + new Vector2(this.size.X, 1) - new Vector2(11, 0), new Vector2(10, 10), new Vector2(28, 9), "Art/UI/UI","g", layer: layer + .0001f), Game1.contentManager)
                 .SetOnButtonCLickAction(OnCLoseButtonCLick);
-            fishNameText = new Text(this.position, "test name", Color.White, Game1.Font_24, layer: this.layer + .00015f);
+            fishNameText = new Text(this.position, "test name", Color.White, Game1.Font_Big, layer: this.layer + .00015f);
             fishCaughtIcon.layer = layer+.00015f;
             AddTextEleemnt(fishNameText);
             canvas.AddClickableElement(closeScreenButton);

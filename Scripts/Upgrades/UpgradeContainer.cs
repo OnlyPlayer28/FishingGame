@@ -47,13 +47,13 @@ namespace Fishing.Scripts.Upgrades
             icon = new Image(new Sprite(this.position+new Vector2(2,1), new Rectangle(0, 0, 10, 10), "Art/animationTest", layer: layer-.0001f),isActive:false);
             backdrop = new Image(new Rect(this.position + new Vector2(13, 1), new Vector2(this.size.X-15,10), Helper.HexToRgb("#542424"), true, layer).SetFillColor(Helper.HexToRgb("#6e3b34")),isActive:false);
             dropdownBackdrop = new Image(new Rect(this.position + new Vector2(2, 11), new Vector2(this.size.X-4 , 22), Helper.HexToRgb("#542424"), true, layer-.0002f).SetFillColor(Helper.HexToRgb("#6e3b34")), isActive: false);
-            upgradeName = new Text(this.position + new Vector2(14, 1), Game1.GetLocalizedText(upgradeInfo.upgradeName), Color.Wheat, Game1.Font_24, layer: layer - .0001f);
+            upgradeName = new Text(this.position + new Vector2(14, 1), Game1.GetLocalizedText(upgradeInfo.upgradeName), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
             moreInfoDropdown = new Button(new Sprite(this.position + new Vector2(size.X-7, 5), new Rectangle(56, 29, 5, 4), "Art/UI/UI", layer: layer - .0001f), false, "click").SetButtonName("dropdown").SetOrigin(Origin.Center);
-            upgradeDescription = new Text(this.position + new Vector2(2, 11), Game1.GetLocalizedText(upgradeInfo.description), Color.Wheat, Game1.Font_24, layer: layer - .0002f);
-            upgradeCost = new Text(this.position + new Vector2(70,23), "1090g", Color.White, Game1.Font_24, layer: layer - .0002f);
+            upgradeDescription = new Text(this.position + new Vector2(2, 11), Game1.GetLocalizedText(upgradeInfo.description), Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
+            upgradeCost = new Text(this.position + new Vector2(70,23), "1090g", Color.White, Game1.Font_Big, layer: layer - .0002f);
             upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f),false)
                 .SetButtonIcon(new Sprite(Vector2.Zero,new Rectangle(41,30,5,7),"Art/UI/UI"),Game1.contentManager,new Vector2(2));
-            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 10/10", Color.Wheat, Game1.Font_24, layer: layer - .0002f);
+            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 10/10", Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
             clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea",false);
 
             moreInfoDropdown.OnButtonClickEvent += OnButtonClick;

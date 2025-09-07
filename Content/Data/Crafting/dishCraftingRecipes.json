@@ -13,5 +13,20 @@
       }
     ],
     "specialRequirements": 0
-  }
+  },
+   {
+    "input": [
+      {
+        "ID": 22,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 23,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
 ]

@@ -26,8 +26,9 @@ namespace Fishing.Scripts.UI
             : base(position, size, layer, canvas, name)
         {
             moneyAndDayUI = new Image(new Sprite(new Vector2(96,3),new Vector2(30,17),new Vector2(40,0),"Art/UI/UI", layer: Layer.Overlay));
-            moneyText = new Text(moneyAndDayUI.position+new Vector2(7,10f), "012345", Helper.HexToRgb("#edeff7"),Game1.Font_HUD, layer: Layer.Overlay-.0001f);
-            dateText = new Text(moneyAndDayUI.position + new Vector2(1), "", Helper.HexToRgb("#edeff7"),Game1.Font_24,layer:Layer.Overlay-.0001f);
+            moneyText = new Text(moneyAndDayUI.position+new Vector2(8,7f), "012345", Helper.HexToRgb("#edeff7"),Game1.Font_Small, layer: Layer.Overlay-.0001f);
+            moneyText.scale = 1.4f;
+            dateText = new Text(moneyAndDayUI.position + new Vector2(1), "", Helper.HexToRgb("#edeff7"),Game1.Font_Big,layer:Layer.Overlay-.0001f);
             notificationCenterButton = new Button(new Rectangle(-2, 60, 4, 4), Color.Green, Color.Yellow, 0, "notificationCenter", false, "click");
             notificationPanel = new NotificationPanel(position+new Vector2(13), new Vector2(100), Layer.UI, canvas);
 

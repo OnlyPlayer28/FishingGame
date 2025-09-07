@@ -42,8 +42,8 @@ namespace Fishing.Scripts.Minigames
             arrow2 = new Image(new Sprite(craftButton.position + new Vector2(13,2 ), new Rectangle(12, 37, 4, 7), "Art/UI/UI", layer: layer - .0001f).SetColor(ReferenceHolder.White), true, false);
             craftingResults = new Button(new Sprite(arrow2.position+new Vector2(6,-3), new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), false, "click");
 
-            itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y +4), "bar", layer - .001f, 5, 2, Tags.DisplayableOnCounter, Game1.player.inventory,
-                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
+            itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y +4), "bar", layer - .001f, 5, 2, Tags.Craftable, Game1.player.inventory,
+                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
 
             canvas.AddUIELement(craftingArea);
             canvas.AddClickableElement(craftButton);

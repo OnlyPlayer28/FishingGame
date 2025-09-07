@@ -143,7 +143,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "AddableToMenu,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -159,7 +159,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "AddableToMenu,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -176,7 +176,102 @@
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
       "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 32,
+      "ID": 22,
+      "name": "grilled octopus",
+        "spriteBounds": {
+          "X": 11,
+          "Y": 16,
+          "Width": 11,
+          "Height": 9
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "Craftable"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 45,
+      "ID": 23,
+      "name": "grilled octopus with fries",
+        "spriteBounds": {
+          "X": 0,
+          "Y": 36,
+          "Width": 14,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 60,
+      "ID": 24,
+      "name": "baked lobster tail",
+        "spriteBounds": {
+          "X": 7,
+          "Y": 25,
+          "Width": 7,
+          "Height": 11
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 40,
+      "ID": 25,
+      "name": "grilled oysters",
+        "spriteBounds": {
+          "X": 14,
+          "Y": 36,
+          "Width": 14,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 4,
+      "ID": 26,
+      "name": "rice",
+        "spriteBounds": {
+          "X": 22,
+          "Y": 19,
+          "Width": 9,
+          "Height": 8
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "None"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 6,
+      "ID": 27,
+      "name": "potatoes",
+        "spriteBounds": {
+          "X": 29,
+          "Y": 10,
+          "Width": 13,
+          "Height": 10
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "None"
     }
-
   ]
 }

@@ -44,7 +44,7 @@ namespace Fishing.Scripts.Scenes
             : base(name, isActive, isDrawing)
         {
             canvas = new Canvas("canvas", true);
-            currentPageText = new Text(new Vector2((128 / 2) -14, 2), $"-={PauseMenuPages.Restaurant}=-", Color.White, Game1.Font_24, layer: Layer.UI,isActive:true);
+            currentPageText = new Text(new Vector2((128 / 2) -14, 2), $"-={PauseMenuPages.Restaurant}=-", Color.White, Game1.Font_Big, layer: Layer.UI,isActive:true);
             restaurantButton = new Button(new Vector2(11, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Restaurant.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(13, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager,new Vector2(2));
             menuButton = new Button(new Vector2(24, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Menu.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(7, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
             settingsButton = new Button(new Vector2(37, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Settings.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(19, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));

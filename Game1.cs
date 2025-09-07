@@ -25,6 +25,7 @@ using System.IO;
 using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Crafting;
 using Fishing.Scripts.BellsAndWhistles;
+using Fishing.Scripts.UI;
 
 
 namespace Fishing
@@ -51,10 +52,8 @@ namespace Fishing
 
         public static Player player { get; private set; }
 
-        public static SpriteFont Font_36;
-        public static SpriteFont Font_24;
-        public static SpriteFont Font_12;
-        public static SpriteFont Font_HUD;
+        public static SpriteFont Font_Big;
+        public static SpriteFont Font_Small;
 
         public static Color gold = new Color(192, 139, 59);
 
@@ -123,7 +122,7 @@ namespace Fishing
             int i = 0;
             foreach (var item in currentLanguage.translations)
             {
-                length[i] =(int)(Font_24.MeasureString(GetLocalizedText(item.Key)).X);
+                length[i] =(int)(Font_Big.MeasureString(GetLocalizedText(item.Key)).X);
                 i++;
             }
 
@@ -227,10 +226,8 @@ namespace Fishing
             LineTool.Initialize(GraphicsDevice);
             MonoSoundLibrary.Init(this);
 
-            Font_36 = Content.Load<SpriteFont>("Fonts/Tuna");
-            Font_24 = Content.Load<SpriteFont>("Fonts/Tuna_24");
-            Font_12 = Content.Load<SpriteFont>("Fonts/Tuna_12");
-            Font_HUD = Content.Load<SpriteFont>("Fonts/Tuna_HUD");
+            Font_Big = Content.Load<SpriteFont>("Fonts/Tuna_24");
+            Font_Small = Content.Load<SpriteFont>("Fonts/TunaSmall");
             LoadTextLengthForCurrentLanguage();
 
             testEffect = Content.Load<SoundEffect>("Audio/error");
@@ -246,7 +243,7 @@ namespace Fishing
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
-            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
+            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -254,10 +251,10 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            /*for (int i = 0; i < itemRegistry.Count; i++)
+            for (int i = 0; i < itemRegistry.Count; i++)
             {
-                player.inventory.AddItem(i, 2);
-            }*/
+                player.inventory.AddItem(i, 1);
+            }
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
 
@@ -274,23 +271,11 @@ namespace Fishing
             }
             else if (devMode&& e.keys.First() == Keys.L)
             {
-                NotificationManager.AddNotification(new Notification("hi!", () => { System.Diagnostics.Debug.WriteLine("test one :)"); }, "this is a default description"));
                 player.inventory.AddItem(1,1);
             }
             else if (devMode&&e.keys.First() == Keys.P)
             {
-                NotificationManager.AddNotification(new Notification("today is monday", () => { System.Diagnostics.Debug.WriteLine("test two :)"); }, "this is a default description"));
-                player.inventory.AddItem(1, -1);
-            }
-            else if (devMode && e.keys.First() == Keys.G)
-            {
-                NotificationManager.AddNotification(new Notification("bottle?", () => { System.Diagnostics.Debug.WriteLine("test two :)"); }, "this is a default description"));
-                player.inventory.AddItem(1, -1);
-            }
-            else if (devMode && e.keys.First() == Keys.J)
-            {
-                NotificationManager.RemoveNotification("hi!");
-                player.inventory.AddItem(1, -1);
+                player.inventory.AddItem(0, -1);
             }
         }
         int previousScrollValue;
@@ -332,7 +317,7 @@ namespace Fishing
             //========== Text rendering ==========
             _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().textMatrix, samplerState: SamplerState.PointClamp, depthStencilState:depthStencilState);
             stateManager.DrawText(_spriteBatch);
-            _spriteBatch.DrawString(Font_24, debugText is null?"":debugText, new Vector2(2, 2), Color.Black);
+            _spriteBatch.DrawString(Font_Big, debugText is null?"":debugText, new Vector2(2, 2), Color.Black);
             _spriteBatch.End();
 
             base.Draw(gameTime);

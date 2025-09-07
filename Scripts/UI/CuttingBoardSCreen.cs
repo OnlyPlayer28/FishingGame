@@ -19,6 +19,7 @@ namespace Fishing.Scripts.UI
         private Button slicingMinigameButton;
         private Button craftingMinigameButton;
         private Text currentMenuText;
+        private Image backdropDark;
 
         private SlicingMinigame slicingMinigame;
         private CraftingMinigame craftingMinigame;
@@ -31,12 +32,14 @@ namespace Fishing.Scripts.UI
             cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, layer), false,false);
             slicingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+cuttingBoardSprite.size.X,position.Y+ (cuttingBoardSprite.size.Y / 2)-3), new Vector2(6)),Color.Red,Color.White, layer, "slicingMinigame", false, "click");
             craftingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+ cuttingBoardSprite.size.X, position.Y+(cuttingBoardSprite.size.Y / 2) +3), new Vector2(6)), Color.Red, Color.White, layer, "craftingMinigame", false, "click");
-            currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_24,layer:layer-.0001f);
+            currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_Big,layer:layer-.0001f);
+            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
 
             canvas.AddUIELement(cuttingBoardSprite);
             canvas.AddClickableElement(slicingMinigameButton);
             canvas.AddClickableElement(craftingMinigameButton);
             canvas.AddTextElement(currentMenuText);
+            canvas.AddUIELement(backdropDark);
 
             LoadContent(Game1.contentManager);
 
@@ -51,6 +54,7 @@ namespace Fishing.Scripts.UI
             slicingMinigame.SetActive(active);
             craftingMinigame.SetActive(false);
             currentMenuText.SetActive(active);
+            backdropDark.SetActive(active);
             return base.SetActive(active);
         }
         private void OnButtonClick(Object o,ButtonEventArgs e)

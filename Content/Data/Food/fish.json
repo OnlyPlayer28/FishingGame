@@ -7,7 +7,7 @@
     "rarity": 55.0,
     "difficulty": 0.1,
     "minAndMaxDepth": "1, 2",
-    "tags": "DisplayableOnCounter,Cuttable",
+    "tags": "Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -25,7 +25,7 @@
     "rarity": 45.0,
     "difficulty": 0.35,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter,Cuttable",
+    "tags": "Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 0,
@@ -43,7 +43,7 @@
     "rarity": 40.0,
     "difficulty": 0.6,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter,Cuttable",
+    "tags": "Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 10,
@@ -61,7 +61,7 @@
     "difficulty": 1.0,
     "rarity": 30.0,
     "minAndMaxDepth": "2, 2",
-    "tags": "DisplayableOnCounter,Cuttable",
+    "tags": "Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 12,
@@ -113,9 +113,9 @@
     "species": "Oysters",
     "price": 35,
     "difficulty": 0.05,
-    "rarity": 43.0,
+    "rarity": 40.0,
     "minAndMaxDepth": "3, 3",
-    "tags": "DisplayableOnCounter",
+    "tags": "DisplayableOnCounter,Bakeable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 34,
@@ -133,7 +133,7 @@
     "difficulty": 0.12,
     "rarity": 51.0,
     "minAndMaxDepth": "1, 1",
-    "tags": "DisplayableOnCounter",
+    "tags": "None",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 19,
@@ -149,15 +149,15 @@
     "species": "Lobster",
     "price": 80,
     "difficulty": 1,
-    "rarity": 10.0,
+    "rarity": 15.0,
     "minAndMaxDepth": "3, 3",
     "tags": "DisplayableOnCounter,Cuttable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 20,
-      "Y": 48,
+      "Y": 49,
       "Width": 15,
-      "Height": 21
+      "Height": 20
     },
     "texturePath": "Art/Food/fish"
   },
@@ -169,7 +169,7 @@
     "difficulty": 0.55,
     "rarity": 25.0,
     "minAndMaxDepth": "1, 2",
-    "tags": "DisplayableOnCounter",
+    "tags": "None",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 27,
@@ -178,5 +178,23 @@
       "Height": 11
     },
     "texturePath": "Art/Food/fish"
+  },
+    {
+    "ID": 21,
+    "name": "seaweed",
+    "species": "Trout",
+    "price": 1,
+    "difficulty": 0.0,
+    "rarity": 36,
+    "minAndMaxDepth": "1, 1",
+    "tags": "None",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 22,
+      "Y": 10,
+      "Width": 7,
+      "Height": 9
+    },
+    "texturePath": "Art/Food/consumables"
   }
 ]

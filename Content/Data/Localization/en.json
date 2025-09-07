@@ -41,6 +41,13 @@
 	"18":"octopus tentacle",
 	"19":"lobster tail",
 	"20":"crab leg",
+	"21":"seaweed",
+	"22":"grilled octopus tentacle",
+	"23":"grilled octopus with fries",
+	"24":"baked lobster tail",
+	"25":"grilled oysters",
+	"26":"rice",
+	"27":"potatoes",
 	"UpgradeProgression": "level: {0}",
 	"MaxUpgradeLevelReached": "maximum level reached.",
 	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",
@@ -55,6 +62,7 @@
 	"CuttingBoardScreen_CuttingBoard":"cutting board",
 	"CuttingBoardScreen_Crafting":"prep station",
 	"NotificationPanelTitle":"Notifications",
-	"NotificationTitle_ShiftEnded":"shift report: day {0}"
+	"NotificationTitle_ShiftEnded":"shift report: day {0}",
+	"InventoryScreenItemInfo":"amount: {0}\nprice: {1}g"
   }
 }

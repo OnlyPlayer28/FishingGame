@@ -32,11 +32,11 @@ namespace Fishing.Scripts.Scenes
         {
             uiCanvas = new Canvas("canvas", true);
             playButton = new Button(new Vector2(54,49), new Vector2(20, 10), Layer.UI, "playButton",onClickSound:"click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetHighlightColor(Color.Gray);
-            playButton.SetButtonText(Game1.GetLocalizedText("MainMenuPlay"), Color.White, Game1.Font_24);
+            playButton.SetButtonText(Game1.GetLocalizedText("MainMenuPlay"), Color.White, Game1.Font_Big);
             settingsButton = new Button(new Rectangle(53, 60 , 22, 10), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, Layer.UI, "settingsButton", onClickSound: "click");
-            settingsButton.SetButtonText(Game1.GetLocalizedText("MainMenuSettings"), Color.White, Game1.Font_24);
+            settingsButton.SetButtonText(Game1.GetLocalizedText("MainMenuSettings"), Color.White, Game1.Font_Big);
             exitButton = new Button(new Rectangle(54, 71, 20, 10), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, Layer.UI, "exitButton", onClickSound: "click");
-            exitButton.SetButtonText(Game1.GetLocalizedText("MainMenuExit"), Color.White, Game1.Font_24);
+            exitButton.SetButtonText(Game1.GetLocalizedText("MainMenuExit"), Color.White, Game1.Font_Big);
 
             settingsMenu = new SettingsMenu(Vector2.Zero,new Vector2(64),0,uiCanvas);
 

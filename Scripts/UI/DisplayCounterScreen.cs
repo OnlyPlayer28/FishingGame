@@ -33,7 +33,7 @@ namespace Fishing.Scripts.UI
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#d1d9e5"), true, layer).SetFillColor(Helper.HexToRgb("#edeff7")), isActive : false);
             itemSlots = new Button[3];
             inventoryBar = new ItemSelectionBar(position+new Vector2(11,size.Y-15), "bar", layer-.001f, 5, 2, Tags.DisplayableOnCounter, Game1.player.inventory,
-                new Sprite(position,new Rectangle(56,17,12,12),"Art/UI/UI","",layer-.001f), Game1.contentManager, Game1.Font_24, canvas, false);
+                new Sprite(position,new Rectangle(56,17,12,12),"Art/UI/UI","",layer-.001f), Game1.contentManager, Game1.Font_Big, canvas, false);
 
             for (int i = 0; i < 3; i++)
             {

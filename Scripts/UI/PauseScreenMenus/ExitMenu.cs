@@ -20,7 +20,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         {
             ignoreMouseInput = false;
             exitButton = new Button((position+(size/2))-new Vector2(10,10), new Vector2(20, 10), layer, "exitButton", false, "click").SetSimpleSprite(Helper.HexToRgb("#542424"),Helper.HexToRgb("#843630"));
-            exitButton.SetButtonText("Exit", Color.White, Game1.Font_24);
+            exitButton.SetButtonText("Exit", Color.White, Game1.Font_Big);
 
             canvas.AddClickableElement(exitButton);
             exitButton.onButtonClickAction = () =>  Game1.exitGameEvent?.Invoke(this, EventArgs.Empty); 

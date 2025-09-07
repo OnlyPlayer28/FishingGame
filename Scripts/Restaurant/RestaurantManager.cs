@@ -1,4 +1,5 @@
 ﻿using Core;
+using Core.Audio;
 using Core.SceneManagement;
 using Core.UI.Elements;
 using Fishing.Scripts.NotificationSystem;
@@ -128,8 +129,10 @@ namespace Fishing.Scripts.Restaurant
         }
         public void EmptyTippingJar()
         {
+            if(moneyInTippingJar == 0) { return; }
             Game1.player.GiveMoney(moneyInTippingJar);
             moneyInTippingJar = 0;
+            AudioManager.PlayCue("tip");
         }
         public string GetBestSellingStatsAsString()
         {

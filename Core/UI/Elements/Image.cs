@@ -35,6 +35,11 @@ namespace Core.UI.Elements
             this.ignoreMouseInput = ignoreMouseInput;
             this.isActive = isActive;
         }
+        public Image SetObjectToDraw(AffectableByEffects objectToDraw)
+        {
+            this.objectToDraw = objectToDraw;
+            return this;
+        }
         public IActive SetActive(bool active)
         {
             this.isActive = active;

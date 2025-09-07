@@ -97,6 +97,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Food/consumables.png
 
+#begin Art/Food/consumables.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Food/consumables.png
+
 #begin Art/Food/fish.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -120,18 +132,6 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Props/Boat.png
-
-#begin Art/Props/enviroment.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Props/enviroment.png
 
 #begin Art/Props/enviroment.png
 /importer:TextureImporter
@@ -305,6 +305,16 @@
 
 #begin Fonts/Tuna.ttf
 /copy:Fonts/Tuna.ttf
+
+#begin Fonts/TunaSmall.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/TunaSmall.spritefont
+
+#begin Fonts/TunaSmall.ttf
+/copy:Fonts/TunaSmall.ttf
 
 #begin Fonts/TunaSmallNumbers.ttf
 /copy:Fonts/TunaSmallNumbers.ttf

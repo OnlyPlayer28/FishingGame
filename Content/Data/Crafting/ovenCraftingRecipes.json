@@ -44,4 +44,49 @@
     ],
     "specialRequirements": 0
   },
+   {
+    "input": [
+      {
+        "ID": 19,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 24,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {
+        "ID": 18,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 22,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {
+        "ID": 14,
+        "amount": 1
+      }
+    ],
+    "output": [
+      {
+        "ID": 25,
+        "amount": 1
+      }
+    ],
+    "specialRequirements": 0
+  }
 ]

@@ -85,7 +85,7 @@ namespace Fishing.Scripts.UI
             recipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory + "/Data/Crafting/ovenCraftingRecipes.json");
 
             itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y + 4), "bar", layer - .001f, 5, 2, Tags.Bakeable, Game1.player.inventory,
-                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_24, canvas, false);
+                new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
             cookingTray =new Image( new Rect(position, size, new Color(21,29,40), new Color(32,46,55), layer),isActive:false);
             oven = new Image(new Sprite(position+(size/2), new Rectangle(9, 84, 52, 12), "Art/UI/UI", "oven", layer-.00001f).SetScale(1.3f).SetOrigin(Origin.Center), true, false);
             startCookingButton = new Button(new Sprite(base.position+new Vector2((size.X/2)-6,-13), new Rectangle(116, 24, 12, 12), "Art/UI/UI", "startCookingButton", layer: layer - .0001f, animations: new Animation("click", 6, new Rectangle(116, 24, 12, 12), new Rectangle(116, 36, 12, 12))),false,"click");
@@ -93,7 +93,7 @@ namespace Fishing.Scripts.UI
             resetTrayItemsButton = new Button(new Sprite(position+ new Vector2(size.X-6, 1), new Rectangle(0, 44, 5, 5), "Art/UI/UI", "resetTrayButton", layer - .001f).SetColor(new Color(87,114,119)), false, "reset_craft");
             bakeProgress = new ProgressBar(position+new Vector2((size.X/2)-12,0), new Vector2(25, 5), ReferenceHolder.LightGray, ReferenceHolder.DarkGray, ReferenceHolder.Green, false, layer: layer - .0001f);
             bakeProgress.SetMaxAndMinValues(0, ovenBakeTime);
-            darkBackground = new Image(new Rect(position-new Vector2(10), size+new Vector2(20), Color.Black*.5f, true, layer),isActive:false);
+            darkBackground = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             openOvenButton = new Button(Helper.GetRectFromVector2(position, size), Color.Transparent, Color.Transparent, layer - .001f, "openOvenButton", false, "remove_item_from_oven");
             ovenLight = new Image(new Rect(oven.position - new Vector2(26,0),new Vector2(38,4), new Color(232,193,112), true, layer-.01f), isActive: false);
 
@@ -117,7 +117,7 @@ namespace Fishing.Scripts.UI
         private void SetupPages()
         {
             ovenUIPages = new List<Page>();
-            ovenUIPages.Add(new Page(OvenState.None.ToString(), cookingTray, startCookingButton, resetTrayItemsButton,itemSelectionBar));
+            ovenUIPages.Add(new Page(OvenState.None.ToString(), cookingTray, startCookingButton, resetTrayItemsButton,itemSelectionBar,darkBackground));
             ovenUIPages.Add(new Page(OvenState.Cooking.ToString(), oven,bakeProgress,darkBackground,ovenLight));
             ovenUIPages.Add(new Page(OvenState.WaitingToBeOpened.ToString(), oven, bakeProgress,darkBackground,openOvenButton,ovenLight));
             ovenUIPages.Add(new Page(OvenState.Burning.ToString(), oven, bakeProgress, darkBackground));

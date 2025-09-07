@@ -36,8 +36,8 @@ namespace Fishing.Scripts.UI
             dishButton = new Button(new Sprite(new Vector2((size.X / 3), 2) + position, new Rectangle(98, 39, 17, 17), "Art/UI/UI", "defaultB", layer - .0000001f), false, "click");
 
 
-            dishNameText = new Text(new Vector2((size.X / 4), 17) + position, Game1.GetLocalizedText("Menu_option_1"), Color.Wheat, Game1.Font_24, layer: layer - .0000001f);
-            priceText = new Text(dishNameText.GetWorldPosition() + new Vector2(5, 6), "", Color.Wheat, Game1.Font_24, layer: layer);
+            dishNameText = new Text(new Vector2((size.X / 4), 17) + position, Game1.GetLocalizedText("Menu_option_1"), Color.Wheat, Game1.Font_Big, layer: layer - .0000001f);
+            priceText = new Text(dishNameText.GetWorldPosition() + new Vector2(5, 6), "", Color.Wheat, Game1.Font_Big, layer: layer);
             priceArrows = new ArrowButtons(priceText.GetWorldPosition() + new Vector2(-3, 2), 9, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer), false, canvas, name: "priceArrows", color: Helper.HexToRgb("#a06f51"), onCLickSound: "click").SetMinAndMaxValues(1, 999).SetloopingValue(false);
             priceArrows.SetActive(false);
 

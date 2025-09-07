@@ -39,7 +39,7 @@ namespace Fishing.Scripts.Scenes
         private Button displayCounterButton;
         private Button fryerButton;
         private Button cashRegister;
-        private Sprite tippingJar;
+        private Button tippingJar;
         private Button ovenButton;
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
@@ -54,7 +54,6 @@ namespace Fishing.Scripts.Scenes
         {
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
             tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
-            tippingJar = new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center);
             backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop);
             windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop);
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
@@ -81,6 +80,7 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { OpenMenu("ovenScreen"); });
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
+            tippingJar = new Button(new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center), true);
         }
         private void SetupEvents()
         {
@@ -95,6 +95,7 @@ namespace Fishing.Scripts.Scenes
             fryerScreen.OnFryingStartEvent += OnFryingStart;
             displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
             ovenScreen.OnOvenLightChangeEvent += OnOvenLightChange;
+            tippingJar.onButtonClickAction = ()=>Game1.player.restaurantManager.EmptyTippingJar();
         }
         private void AddElementsToCanvas()
         {
@@ -106,6 +107,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(cashRegister);
             uiCanvas.AddUIELement(hud);
             uiCanvas.AddClickableElement(ovenButton);
+            uiCanvas.AddClickableElement(tippingJar);
         }
         private void AddElementsToComponents()
         {
@@ -128,7 +130,7 @@ namespace Fishing.Scripts.Scenes
         private void InitializeMenus()
         {
             openableMenus = new List<IMenu>();
-            inventoryScreen = new InventoryScreen(new Vector2(10, 20), new Vector2(90, 80), Layer.UI, uiCanvas, "inventoryScreen");
+            inventoryScreen = new InventoryScreen(new Vector2(6,23), new Vector2(117, 64), Layer.UI, uiCanvas, "inventoryScreen");
             cuttingBoardScreen = new CuttingBoardScreen(new Vector2(30, 25), new Vector2(68, 70), Layer.UI, uiCanvas, "cuttingBoardScreen");
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
             fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
@@ -173,10 +175,6 @@ namespace Fishing.Scripts.Scenes
         }
         public void OnHUDDisable(Object o, EventArgs e) { hud.SetActive(false); openableMenus.ForEach(p => p.SetActive(false)); }
         public void OnHUDEnable(Object o, EventArgs e) => hud.SetActive(true);
-        private bool CanOpenMenu(string menuName)
-        {
-            return !openableMenus.Any(p => p.name != menuName && p.isActive)&&this.isActive;
-        }
         private void PauseAndOpenMenu()
         {
             Game1.stateManager.SetActiveAndPause(true, "pauseScene");
@@ -227,17 +225,12 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnTip(Object o,EventArgs e)
         {
-            tippingJar.AddEffect(new Scale(1.3f, .15f, tippingJar));
+            tippingJar.buttonSprite.AddEffect(new Scale(1.3f, .15f, tippingJar.buttonSprite));
 
         }
         private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
         {
             if(!isActive) { return; }
-            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(tippingJar.GetCollisionRect()))
-            {
-                Game1.player.restaurantManager.EmptyTippingJar();
-                AudioManager.PlayCue("tip");
-            }
             if (e.mouseButton == MouseButton.Right)
             {
                 openableMenus.ForEach(p => p.SetActive(false));

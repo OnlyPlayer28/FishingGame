@@ -25,10 +25,10 @@ namespace Fishing.Scripts.Scenes
         {
             canvas = new Canvas("canvas", false);
             continueButton = new Button(new Vector2(54,100),new Vector2(23,10),Layer.AlwaysOnTop,"continueButton",false,"click")
-                .SetButtonText("continue",Color.White,Game1.Font_24).SetSimpleSprite(Color.Aqua,Color.Green);
-            canvas.AddTextElement(new Text(new Vector2(43,12), "-Shift summary-", Color.Wheat, Game1.Font_24, layer: Layer.AlwaysOnTop,isActive:true));
-            profitsText = new Text(new Vector2(26, 30), "", Color.Wheat, Game1.Font_24, layer: Layer.AlwaysOnTop);
-            profitsTextData = new Text(new Vector2(85, 30), "", Color.Wheat, Game1.Font_24, layer: Layer.AlwaysOnTop);
+                .SetButtonText("continue",Color.White,Game1.Font_Big).SetSimpleSprite(Color.Aqua,Color.Green);
+            canvas.AddTextElement(new Text(new Vector2(43,12), "-Shift summary-", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop,isActive:true));
+            profitsText = new Text(new Vector2(26, 30), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
+            profitsTextData = new Text(new Vector2(85, 30), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
             canvas.AddTextElement(profitsText);
             canvas.AddTextElement(profitsTextData);
 
