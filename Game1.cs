@@ -234,8 +234,8 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
-            DayNightSystem.SetTime(6, 0);
+            dayNightSystem = new DayNightSystem(2, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
+            DayNightSystem.SetTime(22, 0);
 
             pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
@@ -276,6 +276,10 @@ namespace Fishing
             else if (devMode&&e.keys.First() == Keys.P)
             {
                 player.inventory.AddItem(0, -1);
+            }
+            else if (devMode && e.keys.First() == Keys.M)
+            {
+                player.inventory.AddItem(0, 1);
             }
         }
         int previousScrollValue;

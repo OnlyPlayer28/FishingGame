@@ -133,7 +133,7 @@ namespace Fishing.Scripts
 
         public void HandleChanges()
         {
-            if (currentHour >= 24) { currentDay++;allDaysSum++; currentHour = 0; }
+            if (currentHour >= 24) { currentDay++;allDaysSum++; currentHour = 0; OnNewDayEvent?.Invoke(this, new DateEventArgs { date = GetCurrentDate() }); }
             if (currentDay > oneWeekLength) { currentWeek++; currentDay = 0; }
             if(currentWeek*oneWeekLength>oneMonthLength) { currentMonth++;currentWeek = 0; }
             if(currentMonth>oneYearLength) { currentYear++; currentMonth = 0; }

@@ -86,22 +86,24 @@ namespace Fishing.Scripts.UI
             return -1;
         }
         //all of this works assuming the item(button) is square
-        public void AddID(int itemWidth,int ID,out Vector2 relativePosition,out bool addedNewItem)
+        public void AddID(int itemWidth,int ID,out Vector2 relativePosition,out bool addedNewItem,out int itemRow)
         {
-            if(rows.Count == 0) { relativePosition = Vector2.Zero; rows.Add(new RowInfo(itemWidth, ID)); addedNewItem = true; return; }
+            if(rows.Count == 0) { relativePosition = Vector2.Zero; rows.Add(new RowInfo(itemWidth, ID)); addedNewItem = true;itemRow = 0; return; }
 
-            if(FindIndexOfRowWithID(ID)!= -1) { relativePosition = Vector2.Zero; addedNewItem =false; return; }
+            if(FindIndexOfRowWithID(ID)!= -1) { relativePosition = Vector2.Zero; addedNewItem =false;itemRow = 0; return; }
             int? rowIndexFound = null;
             FindIndexOfFirstRowWithSpace(itemWidth, out rowIndexFound);
             if (rowIndexFound != null)
             {
                 rows[rowIndexFound.Value].AddItem(ID, itemWidth);
                 relativePosition = new Vector2(rows[rowIndexFound.Value].rowWidth,rowIndexFound.Value * itemWidth);
+                itemRow = rowIndexFound.Value;
             }
             else
             {
                 rows.Add(new RowInfo(itemWidth, ID));
                 relativePosition = new Vector2(0,( rows.Count-1)*itemWidth);
+                itemRow = rows.Count() - 1;
             }
             addedNewItem = true;
         }
@@ -252,19 +254,19 @@ namespace Fishing.Scripts.UI
         }
         private void AddNewItem(int ID,int totalItemAmount)
         {
-            Vector2 posOffset = Vector2.Zero;
-            bool shouldAddNewIcon = false;
-            itemIDTable.AddID(13, ID,out posOffset, out shouldAddNewIcon);
+            
+            itemIDTable.AddID(13, ID,out Vector2 posOffset, out bool shouldAddNewIcon,out int itemRow);
 
             pageButtons.SetMinAndMaxValues(0, itemIDTable.rows.Count-1);
             if (shouldAddNewIcon)
             {
                 Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
                 @object.scale = Helper.FitSizeIntoBounds(@object.size, new Vector2(10)).X;
-                itemButtons.Add(new Button(new Rectangle((int)this.position.X + (int)buttonsStartposition.X + (int)posOffset.X, (int)this.position.Y + (int)buttonsStartposition.Y + (int)posOffset.Y+(itemIDTable.rows.Count()-1)*verticalSpacing, 13, 13), new Color(173, 119, 87), new Color(122, 72, 65), this.layer - .0001f, "invs" + ID.ToString(), isActive, "click").SetButtonText(totalItemAmount.ToString(),Color.White,Game1.Font_Big,"invs"+ID).ModifyButonTextPosition(new Vector2(7,5)));
+                itemButtons.Add(new Button(new Rectangle((int)this.position.X + (int)buttonsStartposition.X + (int)posOffset.X, (int)this.position.Y + (int)buttonsStartposition.Y + (int)posOffset.Y+(itemRow)*verticalSpacing, 13, 13), new Color(173, 119, 87), new Color(122, 72, 65), this.layer - .0001f, "invs" + ID.ToString(), isActive, "click").SetButtonText(totalItemAmount.ToString(),Color.White,Game1.Font_Big,"invs"+ID).ModifyButonTextPosition(new Vector2(7,5)));
                 itemButtons.Last().SetButtonIcon(@object, Game1.contentManager, Vector2.One * 2);
                 itemButtons.Last().onButtonClickAction = () => { SetExpandedInfo(ID); };
                 canvas.AddClickableElement(itemButtons.Last());
+                SetCurrentPageActive(isActive);
             }
             else
             {
@@ -276,18 +278,18 @@ namespace Fishing.Scripts.UI
         private void RemoveItem(int ID)
         {
             Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
-            int index = -1;
-            int rowIndex = -1;
-            itemIDTable.RemoveID(ID,13, out index,out rowIndex);
+            itemIDTable.RemoveID(ID,13, out int indexOfRemovedItem,out int rowIndex);
             Button buttonToRemove = itemButtons.First(p => p.name == "invs" + ID.ToString());
             canvas.RemoveElement(buttonToRemove);
             itemButtons.Remove(buttonToRemove);
 
             pageButtons.SetMinAndMaxValues(0, itemIDTable.rows.Count - 1);
             int relativeRow = 0;
-            for (int i = index; i < itemButtons.Count; i++)
+
+            for (int i = (5 * rowIndex) + indexOfRemovedItem; i < itemButtons.Count; i++)
             {
                 itemButtons[i].AddPosition(new Vector2(-13, 0));
+                itemButtons[i].AddPosition(new Vector2(-horizontalSpacing, 0));
                 if (itemButtons[i].position.X < this.position.X+buttonsStartposition.X)
                 {
                     itemButtons[i].AddPosition(new Vector2(maxWidthOfARow+(5*horizontalSpacing), -13-verticalSpacing));
@@ -316,6 +318,7 @@ namespace Fishing.Scripts.UI
             Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
             currentItemIcon.SetObjectToDraw(@object.SetScale(Helper.FitSizeIntoBounds(@object.size, new Vector2(24)).X).setPosition(this.position+new Vector2(14,17)).SetOrigin(Origin.Center));
             currentItemIcon.LoadContent(Game1.contentManager);
+            RemoveItem(ID);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {

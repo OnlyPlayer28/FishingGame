@@ -26,8 +26,7 @@ namespace Fishing.Scripts.Scenes
             canvas = new Canvas("canvas", false);
             continueButton = new Button(new Vector2(54,100),new Vector2(23,10),Layer.AlwaysOnTop,"continueButton",false,"click")
                 .SetButtonText("continue",Color.White,Game1.Font_Big).SetSimpleSprite(Color.Aqua,Color.Green);
-            canvas.AddTextElement(new Text(new Vector2(43,12), "-Shift summary-", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop,isActive:true));
-            profitsText = new Text(new Vector2(26, 30), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
+            profitsText = new Text(new Vector2(26,12), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
             profitsTextData = new Text(new Vector2(85, 30), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
             canvas.AddTextElement(profitsText);
             canvas.AddTextElement(profitsTextData);
@@ -37,7 +36,7 @@ namespace Fishing.Scripts.Scenes
             continueButton.OnButtonClickEvent += OnButtonClick;
             canvas.AddClickableElement(continueButton);
 
-            profitsText.text = $"rent:\ntaxes:\nprofits:\ntips:\n--------------------------------\ntotal:";
+            profitsText.text = /*$"rent:\ntaxes:\nprofits:\ntips:\n--------------------------------\ntotal:"*/"";
 
         }
         public override IScene SetDrawing(bool drawing)
@@ -60,6 +59,7 @@ namespace Fishing.Scripts.Scenes
         }
         private void UpdateProfitsText()
         {
+            return;
             int total = Game1.player.restaurantManager.profitsToday + Game1.player.restaurantManager.tipsToday - (Game1.player.restaurantManager.rent + (Game1.player.restaurantManager.taxPerCustomer * Game1.player.restaurantManager.numberOfCustomersToday));
             profitsTextData.text = 
                 $"-{Game1.player.restaurantManager.rent}" +
@@ -73,6 +73,19 @@ namespace Fishing.Scripts.Scenes
             if(e.buttonRef.name == "continueButton")
             {
                 Game1.stateManager.SetActiveAndPause(false, "shiftEndScene");
+            }
+        }
+
+        public void SetSummaryText(int day,int earnings,int taxes,int rent,int tips)
+        {
+            profitsText.text = "";
+            profitsText.text += Game1.GetLocalizedText("NewDayScreen_Title", day.ToString());
+            string @object = Game1.GetLocalizedText("NewDayScreen_Summary", new string[] { (earnings+tips).ToString(), taxes.ToString(), rent.ToString(), (earnings + taxes + rent).ToString() });
+            foreach (var item in @object.Split('\n'))
+            {
+                string[] splitText = item.Split(':');
+                
+                profitsText.text += String.Format("{0,-30} {1,-6}", "\n" + splitText[0], splitText.Length == 1 ? "" : splitText[1]);
             }
         }
         public override void Update(GameTime gameTime)

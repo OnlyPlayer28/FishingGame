@@ -26,16 +26,16 @@ namespace Fishing.Scripts.Scenes
     }
     internal class PauseScene : IScene
     {
-        private Rect backdrop { get; set; }
-        private Rect outline { get; set; }
-        private Canvas canvas { get; set; }
-        private Text currentPageText { get; set; }
-        private Button restaurantButton { get; set; }
-        private Button menuButton { get; set; }
-        private Button settingsButton { get; set; }
-        private Button exitButton { get; set; }
+        private Rect backdrop;
+        private Rect outline;
+        private Canvas canvas;
+        private Text currentPageText;
+        private Button restaurantButton;
+        private Button menuButton;
+        private Button settingsButton;
+        private Button exitButton;
         private Button upgradesButton;
-        private Line buttonsDevider { get; set; }
+        private Line buttonsDevider;
 
         public IMenu[] pages { get; private set; } = new IMenu[5];
         private int currentPage = 0;

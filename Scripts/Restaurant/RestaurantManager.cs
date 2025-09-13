@@ -82,6 +82,7 @@ namespace Fishing.Scripts.Restaurant
             customerTimer = minTimeBetweenCustumers;
             restaurantName = name;
             DayNightSystem.OnHourPassEvent += OnHourPass;
+            DayNightSystem.OnNewDayEvent += OnDayPass;
             OnShiftEndEvent += OnShiftEnd;
             OnCustomerSpawnEvent+= OnCustomerSpawn;
 
@@ -182,12 +183,16 @@ namespace Fishing.Scripts.Restaurant
 
             openingHourTemporary = null;
             closingHourTemporary = null;
-
-            Game1.player.GiveMoney(-(taxPerCustomer * numberOfCustomersToday));
+            
+        }
+        private void OnDayPass(Object o,DateEventArgs e)
+        {
+            int taxes = -(taxPerCustomer * numberOfCustomersToday);
+            Game1.player.GiveMoney(taxes);
             Game1.player.GiveMoney(-rent);
 
-            NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", DayNightSystem.GetCurrentDate().day.ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene"); }));
-            
+            NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", (e.date.day-1).ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");(Game1.stateManager.currentScene as ShiftEndScene).SetSummaryText(e.date.day-1, profitsToday, taxes, rent,tipsToday); }));
+
             averageSatisfactionToday = 0;
             itemsSoldToday.Clear();
             numberOfCustomersToday = 0;
