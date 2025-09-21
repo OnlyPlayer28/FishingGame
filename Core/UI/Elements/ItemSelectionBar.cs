@@ -41,7 +41,6 @@ namespace Core.UI.Elements
         public EventHandler<ItemSelectionBarEventArgs> OnSelectionMadeEvent { get; set; }
         public ItemSelectionBar(Vector2 position, string name, float layer, int slotCountPerPage,int slotSpacing, Tags acceptedTags,Inventory inventory, Sprite slotSprite,ContentManager content,SpriteFont font,Canvas canvas,/*Sprite arrowsSprite,*/bool isActive =true)
         {
-            System.Diagnostics.Debug.WriteLine("created a new bar");
             itemIDs = new List<int>();
             slots = new List<Button>();
             this.content = content;

@@ -26,6 +26,7 @@ using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Crafting;
 using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
+using Fishing.Scripts.Newspaper;
 
 
 namespace Fishing
@@ -234,7 +235,7 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(2, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
+            dayNightSystem = new DayNightSystem(5, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
             DayNightSystem.SetTime(22, 0);
 
             pauseScene = new PauseScene("pauseScene");
@@ -251,10 +252,17 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            for (int i = 0; i < itemRegistry.Count; i++)
+            /*for (int i = 0; i < itemRegistry.Count; i++)
             {
                 player.inventory.AddItem(i, 1);
-            }
+            }*/
+            player.inventory.AddItem(27, 3);
+            player.inventory.AddItem(28, 3);
+            player.inventory.AddItem(15, 3);
+            player.inventory.AddItem(20, 3);
+            player.inventory.AddItem(19, 3);
+            player.inventory.AddItem(30, 3);
+            player.inventory.AddItem(32, 3);
 
             player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
 
@@ -295,7 +303,7 @@ namespace Fishing
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
             previousScrollValue = Mouse.GetState().ScrollWheelValue;
-            debugText = "";
+            debugText = HUD.yes.ToString();
             base.Update(gameTime);
         }
 

@@ -15,7 +15,7 @@
       },
       "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu,DisplayableOnCounter,Friable,Bakeable"
+      "tags": "DisplayableOnCounter,Friable,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -95,7 +95,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu,Friable,Bakeable"
+      "tags": "Friable,Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -143,7 +143,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu,Bakeable"
+      "tags": "Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -159,7 +159,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu,Bakeable"
+      "tags": "Bakeable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -175,7 +175,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -212,7 +212,7 @@
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
       "foodState": "Grilled",
-      "price": 60,
+      "price": 46,
       "ID": 24,
       "name": "baked lobster tail",
         "spriteBounds": {
@@ -223,7 +223,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "AddableToMenu,Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -271,7 +271,103 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
+      "tags": "Cuttable"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Fried",
+      "price": 15,
+      "ID": 29,
+      "name": "fried shrimp",
+        "spriteBounds": {
+          "X": 14,
+          "Y": 27,
+          "Width": 8,
+          "Height": 7
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 23,
+      "ID": 30,
+      "name": "hake filet",
+        "spriteBounds": {
+          "X": 22,
+          "Y": 27,
+          "Width": 6,
+          "Height": 4
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
       "tags": "None"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 2,
+      "ID": 31,
+      "name": "sliced potato",
+        "spriteBounds": {
+          "X": 31,
+          "Y": 20,
+          "Width": 11,
+          "Height": 11
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "Craftable"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 10,
+      "ID": 32,
+      "name": "pasta",
+        "spriteBounds": {
+          "X": 42,
+          "Y": 7,
+          "Width": 12,
+          "Height": 11
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "Craftable"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 45,
+      "ID": 33,
+      "name": "crab legs with lemon",
+        "spriteBounds": {
+          "X": 28,
+          "Y": 36,
+          "Width": 16,
+          "Height": 13
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 55,
+      "ID": 34,
+      "name": "lobster pasta",
+        "spriteBounds": {
+          "X": 44,
+          "Y": 36,
+          "Width": 13,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
     }
   ]
 }

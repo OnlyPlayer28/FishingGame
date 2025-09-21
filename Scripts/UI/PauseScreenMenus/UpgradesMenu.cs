@@ -34,8 +34,16 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             foreach (var item in upgradeContainers)
             {
                 item.SetCurrentLevel(upgrades[item.upgradeInfo]);
+                item.OnDropdownOpenedEvent += OnDropdownOpened;
             }
             LoadContent(Game1.contentManager);
+        }
+        private void OnDropdownOpened(Object o,EventArgs e)
+        {
+            foreach (var item in upgradeContainers)
+            {
+                if(item != o) { item.TurnOffDropdownArea(); }
+            }
         }
         public override void LoadContent(ContentManager contentManager)
         {

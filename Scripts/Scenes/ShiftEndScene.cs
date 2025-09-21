@@ -78,9 +78,11 @@ namespace Fishing.Scripts.Scenes
 
         public void SetSummaryText(int day,int earnings,int taxes,int rent,int tips)
         {
+            int income = earnings;
+            System.Diagnostics.Debug.WriteLine("earing today are: " + income);
             profitsText.text = "";
             profitsText.text += Game1.GetLocalizedText("NewDayScreen_Title", day.ToString());
-            string @object = Game1.GetLocalizedText("NewDayScreen_Summary", new string[] { (earnings+tips).ToString(), taxes.ToString(), rent.ToString(), (earnings + taxes + rent).ToString() });
+            string @object = Game1.GetLocalizedText("NewDayScreen_Summary", new string[] { (income).ToString(), taxes.ToString(), rent.ToString(), (income + taxes + rent).ToString() });
             foreach (var item in @object.Split('\n'))
             {
                 string[] splitText = item.Split(':');

@@ -139,7 +139,6 @@ namespace Fishing.Scripts.Minigames
                         canvas.RemoveElement<Image>(item);
                     }
                     spritesInCraftingArea.RemoveAll(p=>p is  Image);
-                    System.Diagnostics.Debug.WriteLine("item count is: "+craftingAreaInventory.inventory.Count());
                     craftingAreaInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
                     break;
                 case "craftButton":

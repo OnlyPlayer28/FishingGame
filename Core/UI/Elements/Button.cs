@@ -198,6 +198,7 @@ namespace Core.UI.Elements
             if (!isActive) { return; }
             if (buttonSprite == null)
             {
+                
                 buttonSpriteSimple?.SetOverlayColor(originalColor);
             }
             else

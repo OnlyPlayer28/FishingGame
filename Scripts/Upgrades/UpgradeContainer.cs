@@ -38,8 +38,10 @@ namespace Fishing.Scripts.Upgrades
         public Upgrade upgradeInfo { get; private set; }
         public EventHandler OnUpgradeEvent;
 
-        private Rect[] dropdownUI;
+        private IActive[] dropdownUI;
         private int currentLevel = 0;
+        public EventHandler OnDropdownOpenedEvent;
+        public EventHandler OnUpgradeInitiatedEvent { get; set; }
         public UpgradeContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, Upgrade upgradeType,string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -51,7 +53,7 @@ namespace Fishing.Scripts.Upgrades
             moreInfoDropdown = new Button(new Sprite(this.position + new Vector2(size.X-7, 5), new Rectangle(56, 29, 5, 4), "Art/UI/UI", layer: layer - .0001f), false, "click").SetButtonName("dropdown").SetOrigin(Origin.Center);
             upgradeDescription = new Text(this.position + new Vector2(2, 11), Game1.GetLocalizedText(upgradeInfo.description), Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
             upgradeCost = new Text(this.position + new Vector2(70,23), "1090g", Color.White, Game1.Font_Big, layer: layer - .0002f);
-            upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f),false)
+            upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f,name:"upgradeButton"),false)
                 .SetButtonIcon(new Sprite(Vector2.Zero,new Rectangle(41,30,5,7),"Art/UI/UI"),Game1.contentManager,new Vector2(2));
             upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 10/10", Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
             clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea",false);
@@ -60,7 +62,7 @@ namespace Fishing.Scripts.Upgrades
             upgradeButton.OnButtonClickEvent += OnButtonClick;
             clickAreaButton.OnButtonClickEvent += OnButtonClick;
 
-            dropdownUI = new Rect[] { ((Rect)dropdownBackdrop.objectToDraw) };
+            dropdownUI = new IActive[] { dropdownBackdrop ,upgradeDescription,upgradeCost,upgradeButton,upgradeProgression};
 
             canvas.AddUIELement(icon);
             canvas.AddUIELement(backdrop);
@@ -80,26 +82,35 @@ namespace Fishing.Scripts.Upgrades
         {
             if (!isActive) { return; }
             //TODO: implement the same thing but with a button that has no highlight color, so that the layering works as intended.
+            //what???
 
         }
 
         private void OnButtonClick(Object o,ButtonEventArgs e)
         {
-            if(e.buttonRef.name == "dropdown")
+            if(e.buttonRef.name == "dropdown"|| e.buttonRef.name == "clickArea")
             {
                 SetDropdownStateActive();
-            }else if (e.buttonRef.name == "clickArea")
+                if (dropdownUI.First().isActive) { OnDropdownOpenedEvent?.Invoke(this, EventArgs.Empty); }
+            }else if(e.buttonRef.name == "upgradeButton")
             {
-                SetDropdownStateActive();
+                OnUpgradeInitiatedEvent?.Invoke(this, EventArgs.Empty);
             }
+        }
+        public void TurnOffDropdownArea()
+        {
+            foreach (var item in dropdownUI)
+            {
+                item.SetActive(false);
+            }
+            moreInfoDropdown.buttonSprite.rotation = MathHelper.ToRadians(dropdownBackdrop.isActive ? 180 : 0);
         }
         private void SetDropdownStateActive()
         {
-            dropdownBackdrop.SetActive(!dropdownBackdrop.isActive);
-            upgradeDescription.SetActive(!upgradeDescription.isActive);
-            upgradeCost.SetActive(!upgradeCost.isActive);
-            upgradeButton.SetActive(!upgradeButton.isActive);
-            upgradeProgression.SetActive(!upgradeProgression.isActive);
+            foreach (var item in dropdownUI)
+            {
+                item.SetActive(!item.isActive);
+            }
 
             moreInfoDropdown.buttonSprite.rotation = MathHelper.ToRadians(dropdownBackdrop.isActive ? 180 : 0);
         }

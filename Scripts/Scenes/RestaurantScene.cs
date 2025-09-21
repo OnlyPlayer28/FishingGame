@@ -8,6 +8,7 @@ using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core;
 using Fishing.Scripts.BellsAndWhistles;
+using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -46,6 +47,7 @@ namespace Fishing.Scripts.Scenes
         public DisplayCounterScreen displayCounterScreen { get; private set; }
         public FryerScreen fryerScreen { get; private set; }
         public OvenScreen ovenScreen { get; private set; }
+        private NewspaperMenu newspaperMenu;
         internal List<IMenu> openableMenus { get; set; }
         private string[] restaurantTracks;
         public HUD hud { get; set; }
@@ -61,10 +63,11 @@ namespace Fishing.Scripts.Scenes
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
-            ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.UI - .0001f);
+            ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.Overlay - .0001f);
         }
         private void InitializeUI()
         {
+
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
             inventoryButton = new Button(new Sprite(new Vector2(91, 89), new Vector2(30, 34), new Vector2(70, 0), "Art/UI/UI", layer: Layer.Overlay), onClickSound: "fridge_opening_and_closing")
@@ -124,6 +127,7 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(displayCounterScreen);
             openableMenus.Add(fryerScreen);
             openableMenus.Add(ovenScreen);
+            openableMenus.Add(newspaperMenu);
             components.Add(ovenLight);
             //components.Add(displayCounterWindow);
         }
@@ -135,6 +139,7 @@ namespace Fishing.Scripts.Scenes
             displayCounterScreen = new DisplayCounterScreen(new Vector2(19, 20), new Vector2(90, 50), Layer.UI, uiCanvas, "displayCounterScreen");
             fryerScreen = new FryerScreen(new Vector2(20, 20), new Vector2(90), Layer.UI, uiCanvas, "frierScreen");
             ovenScreen = new OvenScreen(new Vector2(30), new Vector2(68,30), Layer.UI, uiCanvas, "ovenScreen");
+            newspaperMenu = new NewspaperMenu(Vector2.Zero, new Vector2(128), Layer.UI, uiCanvas,"newspaperScreen");
         }
         #endregion Initialization
 
@@ -270,6 +275,10 @@ namespace Fishing.Scripts.Scenes
 
                 uiCanvas.Update(gameTime);
                 components.ForEach(p => p.Update(gameTime));
+            if (InputManager.AreKeysBeingPressedDown(true, Microsoft.Xna.Framework.Input.Keys.J))
+            {
+                OpenMenu("newspaperScreen");
+            }
         }
 
         public override void DrawText(SpriteBatch spriteBatch)

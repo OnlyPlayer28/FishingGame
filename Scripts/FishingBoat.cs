@@ -155,11 +155,6 @@ namespace Fishing.Scripts
         private int GenerateFishToCatch()
         {
             currentSeaLevel = CheckCurrentSeaLevel();
-            System.Diagnostics.Debug.WriteLine("current sea level: " + currentSeaLevel+"\nFound fish:");
-            foreach (var item in catchableFish.Where(p => p.minAndMaxDepth.Y >= currentSeaLevel && p.minAndMaxDepth.X <= currentSeaLevel).ToArray())
-            {
-                System.Diagnostics.Debug.WriteLine(">"+Game1.GetLocalizedText(item.ID.ToString()));
-            }
             return Inventory.GenerateLoot(catchableFish.Where(p => p.minAndMaxDepth.Y >= currentSeaLevel && p.minAndMaxDepth.X <= currentSeaLevel).ToArray());
         }
 

@@ -117,5 +117,31 @@
         ]
       },
       "specialRequirements": 0
+    },
+    {
+      "input": {
+        "$values": [
+          {"ID": 27,"amount": 1}
+        ]
+      },
+      "output": {
+        "$values": [
+          {"ID": 31,"amount": 2}
+        ]
+      },
+      "specialRequirements": 0
+    },
+    {
+      "input": {
+        "$values": [
+          {"ID": 28,"amount": 1}
+        ]
+      },
+      "output": {
+        "$values": [
+          {"ID": 30,"amount": 4}
+        ]
+      },
+      "specialRequirements": 0
     }
 ]

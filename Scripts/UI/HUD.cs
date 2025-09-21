@@ -1,5 +1,6 @@
 ﻿using Core;
 using Core.Components;
+using Core.Effects;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.NotificationSystem;
@@ -22,6 +23,8 @@ namespace Fishing.Scripts.UI
         private Text dateText;
         private Button notificationCenterButton;
         private NotificationPanel notificationPanel;
+        private bool wasHoveringOverEnvelope = false;
+        public static bool yes;
         public HUD(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -29,7 +32,7 @@ namespace Fishing.Scripts.UI
             moneyText = new Text(moneyAndDayUI.position+new Vector2(8,7f), "012345", Helper.HexToRgb("#edeff7"),Game1.Font_Small, layer: Layer.Overlay-.0001f);
             moneyText.scale = 1.4f;
             dateText = new Text(moneyAndDayUI.position + new Vector2(1), "", Helper.HexToRgb("#edeff7"),Game1.Font_Big,layer:Layer.Overlay-.0001f);
-            notificationCenterButton = new Button(new Rectangle(-2, 60, 4, 4), Color.Green, Color.Yellow, 0, "notificationCenter", false, "click");
+            notificationCenterButton = new Button(new Sprite(new Vector2(-7,57),new Rectangle(115,48,10,6),"Art/UI/UI",layer:layer-.0001f, name:"notificationCenter"), false, "click").SetHighlightColor(Color.LightGray);
             notificationPanel = new NotificationPanel(position+new Vector2(13), new Vector2(100), Layer.UI, canvas);
 
             LoadContent(Game1.contentManager);
@@ -40,14 +43,23 @@ namespace Fishing.Scripts.UI
             canvas.AddClickableElement(notificationCenterButton);
 
             notificationCenterButton.OnButtonClickEvent += OnButtonCLick;
+            NotificationManager.OnNotificationCreatedEvent += OnNotificationReceived;
         }
+        private void OnNotificationReceived(Object sender, EventArgs e)
+        {
+            notificationCenterButton.buttonSprite.AddEffect(new Scale(1.15f,.09f,notificationCenterButton.buttonSprite));
+        }
+        private void OnMouseButtonPressed(Object o,MouseInputEventArgs e)
+        {
 
+        }
         private void OnButtonCLick(Object o,ButtonEventArgs e)
         {
             switch (e.buttonRef.name)
             {
                 case "notificationCenter":
                     notificationPanel.SetActive(!notificationPanel.isActive);
+                    if (notificationPanel.isActive) { Game1.disableHUDGloballyEvent?.Invoke(this, EventArgs.Empty); }
                     break;
                 default:
                     break;
@@ -80,6 +92,24 @@ namespace Fishing.Scripts.UI
             moneyText.text = Game1.player.money.ToString("D5");
 
             notificationPanel.Update(gameTime);
+            if (notificationCenterButton.buttonSprite.color == Color.White)
+            {
+                if (wasHoveringOverEnvelope)
+                {
+                    notificationCenterButton.buttonSprite.AddEffect(new Move(new Vector2(-1, 0), .2f, notificationCenterButton.buttonSprite,30));
+                }
+                wasHoveringOverEnvelope = false;
+            }
+            else
+            {
+                if (!wasHoveringOverEnvelope)
+                {
+                    notificationCenterButton.buttonSprite.AddEffect(new Move(new Vector2(1, 0), .2f, notificationCenterButton.buttonSprite,30));
+                }
+                wasHoveringOverEnvelope = true;
+            }
+            yes = wasHoveringOverEnvelope;
+            base.Update(gameTime);
         }
 
     }

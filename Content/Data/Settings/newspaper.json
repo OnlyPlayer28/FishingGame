@@ -1,0 +1,17 @@
+{
+  "constantStock": [
+    0,
+    1
+  ],
+  "specialStock": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "saleSlotDiscountSizeByItemRarity": [
+    25,
+    50,
+    75
+  ]
+}

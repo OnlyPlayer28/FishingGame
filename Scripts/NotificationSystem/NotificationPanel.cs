@@ -39,7 +39,7 @@ namespace Fishing.Scripts.NotificationSystem
             openNotificationButtons = new List<Button>();
             notifications = new List<Notification>();
 
-            backdrop = new Image(new Rect(position,size,Color.Purple,true,layer),isActive:false);
+            backdrop = new Image(new Rect(position-Vector2.One,size+Vector2.One,new Color(122,72,65),true,layer).SetFillColor(new Color(96,44,44)),isActive:false);
             windowTitle = new Text(position, Game1.GetLocalizedText("NotificationPanelTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .001f);
             pageMovingArrows = new ArrowButtons(position+new Vector2(size.X-6,15), 67, new Sprite(Vector2.Zero, new Rectangle(56, 29, 5, 4), "Art/UI/UI",layer:layer-.0001f).SetSpriteEffects(SpriteEffects.FlipVertically), false, canvas,"click", isVertical: true).SetloopingValue(false);
 

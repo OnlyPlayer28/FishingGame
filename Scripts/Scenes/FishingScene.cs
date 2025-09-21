@@ -44,8 +44,8 @@ namespace Fishing.Scripts.Scenes
 
         private InputField inputField;
 
-        private List<SeaplantSpawnPoint> seafloorFaunaSpawns;
-        private List<SeaPlant> seafloorFauna;
+        public static List<SeaplantSpawnPoint> seafloorFaunaSpawns;
+        public static List<SeaPlant> seafloorFauna;
         private ParticleEmmiter waterBubbles;
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
@@ -82,7 +82,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddClickableElement(goToRestaurantButton);
             uiCanvas.AddClickableElement(inputField);
 
-            GenerateSeafloor();
+            GenerateSeafloor(out oceanFloorDecorations);
             GenerateClouds(6);
 
             Game1.disableHUDGloballyEvent += OnHUDDisable;
@@ -117,18 +117,18 @@ namespace Fishing.Scripts.Scenes
         }
         public void OnHUDDisable(Object o, EventArgs e) => hud.SetActive(false);
         public void OnHUDEnable(Object o, EventArgs e) => hud.SetActive(true);
-        private void GenerateSeafloor(int maxSeaweed = 10,int maxRocks = 4)
+        public static void GenerateSeafloor(out List<Sprite> listOfSeafloorItems,float baseLayer = Layer.Entity)
         {
 
-            oceanFloorDecorations = new List<Sprite>();
+            listOfSeafloorItems = new List<Sprite>();
             int y = 0;
             foreach (var item in seafloorFaunaSpawns)
             {
                 SeaPlant[] eligiblePlantsForSpawn= seafloorFauna.Where(p => p.plantType == item.seaplantType).ToArray();
-                oceanFloorDecorations.Add(eligiblePlantsForSpawn[ReferenceHolder.random.Next(0, eligiblePlantsForSpawn.Count())].GetSprite(item.spawnPoint, (Layer.Entity - .000001f)+(.000001f*y)));
-                oceanFloorDecorations.Last().SetOrigin(Origin.BottomCenter);
-                oceanFloorDecorations.Last().LoadContent(Game1.contentManager);
-                oceanFloorDecorations.Last().PlayAnimation("move");
+                listOfSeafloorItems.Add(eligiblePlantsForSpawn[ReferenceHolder.random.Next(0, eligiblePlantsForSpawn.Count())].GetSprite(item.spawnPoint, (baseLayer - .000001f)+(.000001f*y)));
+                listOfSeafloorItems.Last().SetOrigin(Origin.BottomCenter);
+                listOfSeafloorItems.Last().LoadContent(Game1.contentManager);
+                listOfSeafloorItems.Last().PlayAnimation("move");
                 y++;
             }
 

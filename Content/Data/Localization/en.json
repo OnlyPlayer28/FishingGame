@@ -48,6 +48,13 @@
 	"25":"grilled oysters",
 	"26":"rice",
 	"27":"potatoes",
+	"28":"silver hake",
+	"29":"fried shrimp",
+	"30":"hake filet",
+	"31":"sliced potato",
+	"32":"pasta",
+	"33":"crab legs with lemon",
+	"34":"lobster pasta",
 	"UpgradeProgression": "level: {0}",
 	"MaxUpgradeLevelReached": "maximum level reached.",
 	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",
@@ -65,6 +72,11 @@
 	"NotificationTitle_ShiftEnded":"Day {0} report",
 	"InventoryScreenItemInfo":"amount: {0}\nprice: {1}g",
 	"NewDayScreen_Title":"               Day {0}\n             summary\n\n",
-	"NewDayScreen_Summary":"earnings: {0}\ntaxes: {1}\nrent: {2}\n-------------------------------\ntotal: {3}"
+	"NewDayScreen_Summary":"earnings: {0}\ntaxes: {1}\nrent: {2}\n-------------------------------\ntotal: {3}",
+	"NewspaperTitle":"Ron's supplies",
+	"NewspaperConstantStock":"~the famililiar classics~",
+	"NewspaperSale":"On Sale!",
+	"NewspaperSalePercentage":"%\n   {0}\n         %",
+	"NewspaperSpecial":"/// Todays special ///"
   }
 }

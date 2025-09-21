@@ -164,7 +164,7 @@ namespace Fishing.Scripts.UI
             background = new Image(new Rect(this.position-new Vector2(2,0) , this.size+new Vector2(3,2), new Color(173, 119, 87), true, layer + .0005f).SetFillColor(new Color(96,44,44)),isActive:false);
             pageButtons = new ArrowButtons(position + new Vector2(110, 4), 50, new Sprite(Vector2.Zero, new Rectangle(61, 29, 5, 4), "Art/UI/UI", layer:0), false, canvas, "click",isVertical:true);
             itemDescriptionText = new Text(position + new Vector2(0, 36), Game1.GetLocalizedText("InventoryScreenItemInfo",new string[] {"000","000"}), Color.Wheat, Game1.Font_Small, layer: layer - .0001f);
-            itemNameText = new Text(pageButtons.position + new Vector2(0, -8), "", Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
+            itemNameText = new Text(position + new Vector2(35, -8), "", Color.Wheat, Game1.Font_Small, layer: layer - .0001f);
             dividerLine = new Image(new Line(this.position + new Vector2(29, 1), new Vector2(1, 64), new Color(122, 72, 65), layer - .0001f),isActive:false);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             currentItemIcon = new Image(new Sprite(this.position + new Vector2(2, 5), new Rectangle(0, 0, 0, 0), "Art/UI/UI", "", this.layer - .0001f), true, false);
@@ -300,14 +300,11 @@ namespace Fishing.Scripts.UI
         }
         private void ModifyExistingItemAmount(int ID,int currentAmount)
         {
-            foreach (var item in canvas.textElements)
-            {
-                System.Diagnostics.Debug.WriteLine("contains name? " + (item.name == "invs" + ID ? "true" : "false name is: " + item.name));
-            }
             (canvas.clickableUI.Where(p=>(p as Button).name == "invs"+ID.ToString()).FirstOrDefault() as Button).buttonText.text = currentAmount.ToString();
         }
         private void SetExpandedInfo(int ID)
         {
+            itemNameText.text = Game1.GetLocalizedText(ID.ToString());
             itemDescriptionText.text = Game1.GetLocalizedText("InventoryScreenItemInfo", new string[] {Game1.player.inventory.GetItem(ID).amount.ToString(), (Game1.GetItem(ID) as ISellable).price.ToString()});
             SetExpandedInfoIcon(ID);
         }
@@ -318,7 +315,6 @@ namespace Fishing.Scripts.UI
             Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
             currentItemIcon.SetObjectToDraw(@object.SetScale(Helper.FitSizeIntoBounds(@object.size, new Vector2(24)).X).setPosition(this.position+new Vector2(14,17)).SetOrigin(Origin.Center));
             currentItemIcon.LoadContent(Game1.contentManager);
-            RemoveItem(ID);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {

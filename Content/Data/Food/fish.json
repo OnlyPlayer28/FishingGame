@@ -48,7 +48,7 @@
     "spriteBounds": {
       "X": 10,
       "Y": 45,
-      "Width": 10,
+      "Width": 9,
       "Height": 15
     },
     "texturePath": "Art/Food/fish"
@@ -133,7 +133,7 @@
     "difficulty": 0.12,
     "rarity": 51.0,
     "minAndMaxDepth": "1, 1",
-    "tags": "None",
+    "tags": "Friable",
     "weatherType": "Sunny",
     "spriteBounds": {
       "X": 19,
@@ -179,7 +179,7 @@
     },
     "texturePath": "Art/Food/fish"
   },
-    {
+  {
     "ID": 21,
     "name": "seaweed",
     "species": "Trout",
@@ -196,5 +196,23 @@
       "Height": 9
     },
     "texturePath": "Art/Food/consumables"
+  },
+  {
+    "ID": 28,
+    "name": "silver hake",
+    "species": "Trout",
+    "price": 22,
+    "difficulty": 0.45,
+    "rarity": 30,
+    "minAndMaxDepth": "2, 2",
+    "tags": "None",
+    "weatherType": "Sunny",
+    "spriteBounds": {
+      "X": 35,
+      "Y": 48,
+      "Width": 22,
+      "Height": 10
+    },
+    "texturePath": "Art/Food/fish"
   }
 ]

@@ -67,7 +67,7 @@ namespace Fishing.Scripts.Restaurant
         private bool orderedFromDisplayCounter = false;
         private Sprite thoughtBubble;
         private Sprite thoughtBubbleFoodIcon;
-        private Rectangle hitBox;
+        private Button hitBox;
         private ProgressBar progressBar;
         private Canvas canvas;
 
@@ -96,10 +96,9 @@ namespace Fishing.Scripts.Restaurant
             hair.setPosition(hair.position+head.getPosition());
             expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Entity-.00001f);
 
-            hitBox = Helper.GetRectFromVector2(new Vector2(torso.getPosition().X,head.getPosition().Y),new Vector2(torso.size.X, (torso.getPosition().Y + torso.size.Y)- head.getPosition().Y));
+            hitBox = new Button(Helper.GetRectFromVector2(new Vector2(torso.getPosition().X, head.getPosition().Y), new Vector2(torso.size.X, (torso.getPosition().Y + torso.size.Y) - head.getPosition().Y)), Color.Pink, Color.Transparent, Layer.EntityOverlay,onClickSound:"click", isActive: true);
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
-            InputManager.OnMouseClickEvent += OnMouseClick;
 
             LoadContent(Game1.contentManager);
             progressBar = new ProgressBar(customerSpawnPosition + new Vector2(0, -30), new Vector2(20, 6), new Color(185,137,102), new Color(110,59,52), new Color(116,156,86), true, layer: Layer.EntityOverlay)
@@ -109,8 +108,10 @@ namespace Fishing.Scripts.Restaurant
 
             this.canvas = canvas;
             this.canvas.AddUIELement(progressBar);
+            this.canvas.AddClickableElement(hitBox);
 
             OnCustomerLeaveEvent += OnLeave;
+            hitBox.onButtonClickAction += OnCustomerClick;
 
             Order(menuToChooseFrom, displayCounterToChooseFrom);
 
@@ -187,22 +188,15 @@ namespace Fishing.Scripts.Restaurant
             head.LoadContent(contentManager);
             expression.LoadContent(contentManager);
         }
-        private void OnMouseClick(Object o,MouseInputEventArgs e)
+        private void OnCustomerClick()
         {
-            //if (e.inputState != GameInputState.Gameplay) { return; }
-            if(this == null) return;
-
-            if (e.mouseButton==MouseButton.Left&&InputManager.GetMouseRect().Intersects(hitBox))
-            {
-                if (orderedFromDisplayCounter) { ReceiveOrderedFood();  }
-                else if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
-                else { }
-            }
-
+            if (orderedFromDisplayCounter) { ReceiveOrderedFood(); }
+            else if (Game1.player.inventory.GetItemAmount(foodWanted.ID) >= 1) { ReceiveOrderedFood(); }
+            else { }
         }
         private void OnHoverOver()
         {
-            if (thoughtBubble.transparency == 0)
+            if (thoughtBubble.transparency <=.4999999999999999f)
             {
                 thoughtBubble.AddEffect(new FadeIn(.1f, thoughtBubble));
                 thoughtBubbleFoodIcon.AddEffect(new FadeIn(.1f, thoughtBubbleFoodIcon));
@@ -240,7 +234,7 @@ namespace Fishing.Scripts.Restaurant
         private void OnLeave(Object o,CustomerReportEventArgs e)
         {
             canvas.RemoveElement(progressBar);
-            InputManager.OnMouseClickEvent -= OnMouseClick;
+            canvas.RemoveElement(hitBox);
         }
         private void Pay()
         {
@@ -250,7 +244,6 @@ namespace Fishing.Scripts.Restaurant
         }
         public void Update(GameTime gameTime)
         {
-            bool wasHoveringOverCharacter = isHoveringOverCharacter;
             thoughtBubble.Update(gameTime);
             try
             {
@@ -267,19 +260,24 @@ namespace Fishing.Scripts.Restaurant
             }
             
 
-            if (InputManager.GetMouseRect().Intersects(hitBox))
+            if (InputManager.GetMouseRect().Intersects(hitBox.buttonSpriteSimple.GetCollision()))
             {
+                if (!isHoveringOverCharacter)
+                {
+                    System.Diagnostics.Debug.WriteLine("clicked onto");
+                    OnHoverOver();
+                }
                 isHoveringOverCharacter = true;
             }else
             {
-
+                if (isHoveringOverCharacter)
+                {
+                    System.Diagnostics.Debug.WriteLine("clicked off");
+                    OnHoverOver();
+                }
                 isHoveringOverCharacter = false;
             }
 
-            if (wasHoveringOverCharacter!=isHoveringOverCharacter)
-            {
-                OnHoverOver();
-            }
             
         }
     }

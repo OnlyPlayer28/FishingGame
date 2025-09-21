@@ -27,6 +27,7 @@ namespace Fishing.Scripts.Scenes
         private SettingsMenu settingsMenu;
 
         private float waveScrollX = 0;
+        private List<Sprite> oceanFloorDecorations;
         public MainMenuState(string name, bool isActive = false, bool isDrawing = false) 
             : base(name, isActive, isDrawing)
         {
@@ -37,11 +38,16 @@ namespace Fishing.Scripts.Scenes
             settingsButton.SetButtonText(Game1.GetLocalizedText("MainMenuSettings"), Color.White, Game1.Font_Big);
             exitButton = new Button(new Rectangle(54, 71, 20, 10), ReferenceHolder.DarkBrown, ReferenceHolder.Brown, Layer.UI, "exitButton", onClickSound: "click");
             exitButton.SetButtonText(Game1.GetLocalizedText("MainMenuExit"), Color.White, Game1.Font_Big);
+            backgroundSprite = new Image(new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop), true, true);
 
             settingsMenu = new SettingsMenu(Vector2.Zero,new Vector2(64),0,uiCanvas);
+            oceanFloorDecorations = new List<Sprite>();
+            FishingScene.GenerateSeafloor(out oceanFloorDecorations);
+            foreach (var item in oceanFloorDecorations)
+            {
+                uiCanvas.AddUIELement(new Image(item, true, true));
+            }
 
-
-            backgroundSprite = new Image(new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop), true,true);
 
             uiCanvas.AddClickableElement(playButton);
             uiCanvas.AddUIELement(backgroundSprite);
@@ -86,7 +92,6 @@ namespace Fishing.Scripts.Scenes
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-
             base.Draw(spriteBatch);
         }
 

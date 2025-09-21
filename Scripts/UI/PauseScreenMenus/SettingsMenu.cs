@@ -110,7 +110,6 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                     currentLanguage.text = Game1.allAvailableLanguages[(int)e.value].Trim();
                     break;
                 case "SFXVolume":
-                    System.Diagnostics.Debug.WriteLine("progressBar: {0} value to be set: {1}", SFXVolume.GetValue().ToString(), e.value);
                     SFXVolume.SetValue(e.value);
                     AudioManager.SetSFXVolume(e.value/10);
                     break;

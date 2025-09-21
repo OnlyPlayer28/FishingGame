@@ -1,31 +1,38 @@
 [
   {
     "input": [
-      {
-        "ID": 0,
-        "amount": 1
-      }
+      {"ID": 0,"amount": 1}
     ],
     "output": [
-      {
-        "ID": 7,
-        "amount": 10
-      }
+      {"ID": 7,"amount": 10}
     ],
     "specialRequirements": 0
   },
    {
     "input": [
-      {
-        "ID": 22,
-        "amount": 1
-      }
+      {"ID": 22,"amount": 1}
     ],
     "output": [
-      {
-        "ID": 23,
-        "amount": 1
-      }
+      {"ID": 23,"amount": 1}
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {"ID": 24,"amount": 1},
+      {"ID": 32,"amount": 1}
+    ],
+    "output": [
+      {"ID": 34,"amount": 1}
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {"ID": 20,"amount": 2}
+    ],
+    "output": [
+      {"ID": 33,"amount": 1}
     ],
     "specialRequirements": 0
   },

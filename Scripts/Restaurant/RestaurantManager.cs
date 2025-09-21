@@ -132,6 +132,7 @@ namespace Fishing.Scripts.Restaurant
         {
             if(moneyInTippingJar == 0) { return; }
             Game1.player.GiveMoney(moneyInTippingJar);
+            profitsToday += moneyInTippingJar;
             moneyInTippingJar = 0;
             AudioManager.PlayCue("tip");
         }
@@ -188,10 +189,11 @@ namespace Fishing.Scripts.Restaurant
         private void OnDayPass(Object o,DateEventArgs e)
         {
             int taxes = -(taxPerCustomer * numberOfCustomersToday);
-            Game1.player.GiveMoney(taxes);
+            Game1.player.GiveMoney(-taxes);
             Game1.player.GiveMoney(-rent);
 
-            NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", (e.date.day-1).ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");(Game1.stateManager.currentScene as ShiftEndScene).SetSummaryText(e.date.day-1, profitsToday, taxes, rent,tipsToday); }));
+            int profitHolder = profitsToday;
+            NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", (DayNightSystem.allDaysSum).ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");(Game1.stateManager.currentScene as ShiftEndScene).SetSummaryText(e.date.day-1,profitHolder, taxes, rent,tipsToday); }));
 
             averageSatisfactionToday = 0;
             itemsSoldToday.Clear();
@@ -225,20 +227,15 @@ namespace Fishing.Scripts.Restaurant
                         
                         OnCustomerSpawnEvent?.Invoke(this, EventArgs.Empty);
                     }
-                }else
-                {
-                    currentCustomer?.Update(gameTime);
                 }
 
+                currentCustomer?.Update(gameTime);
             }
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (restaurantState == RestaurantState.CustomerWaiting&& Game1.stateManager.GetActiveGameState().GetType() == typeof(RestaurantScene) && isOpen)
-            {
-                currentCustomer?.Draw(spriteBatch);
-            }
+            currentCustomer?.Draw(spriteBatch);
         }
 
     }
