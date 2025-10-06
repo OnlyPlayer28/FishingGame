@@ -51,6 +51,11 @@ namespace Fishing.Scripts.Scenes
         internal List<IMenu> openableMenus { get; set; }
         private string[] restaurantTracks;
         public HUD hud { get; set; }
+        private Image test;
+
+        private Image test1;
+        private Image test2;
+
         #region Initialization
         private void InitializeSprites()
         {
@@ -64,6 +69,9 @@ namespace Fishing.Scripts.Scenes
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
             ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.Overlay - .0001f);
+            test = new Image(new Rect(Vector2.Zero, new Vector2(50, 50), Color.White, true),true,true);
+            test1 = new Image(new Rect(new Vector2(0,60), new Vector2(20), Color.White, true), true, true);
+            test2 = new Image(new Rect(new Vector2(30, 60), new Vector2(20), Color.White, true), true, true);
         }
         private void InitializeUI()
         {
@@ -111,6 +119,9 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddUIELement(hud);
             uiCanvas.AddClickableElement(ovenButton);
             uiCanvas.AddClickableElement(tippingJar);
+            uiCanvas.AddUIELement(test);
+            uiCanvas.AddUIELement(test1);
+            uiCanvas.AddUIELement(test2);
         }
         private void AddElementsToComponents()
         {
@@ -272,8 +283,10 @@ namespace Fishing.Scripts.Scenes
         public override void Update(GameTime gameTime)
         {
                 openableMenus.ForEach(p => p.Update(gameTime));
-
-                uiCanvas.Update(gameTime);
+           ( test.objectToDraw as Rect).SetFillColor(Ambience.AmbienceManager.currentSkyboxColor);
+            (test1.objectToDraw as Rect).SetFillColor(Ambience.AmbienceManager.currentSkyboxColorStart);
+            (test2.objectToDraw as Rect).SetFillColor(Ambience.AmbienceManager.currentSkyboxColorEnd);
+            uiCanvas.Update(gameTime);
                 components.ForEach(p => p.Update(gameTime));
             if (InputManager.AreKeysBeingPressedDown(true, Microsoft.Xna.Framework.Input.Keys.J))
             {

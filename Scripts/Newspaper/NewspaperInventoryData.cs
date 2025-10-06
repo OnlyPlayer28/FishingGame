@@ -20,20 +20,24 @@ namespace Fishing.Scripts.Newspaper
         private int[] specialStock;
         [JsonRequired]
         private int[] saleSlotDiscountSizeByItemRarity;
+        [JsonRequired]
+        public float specialStockMarkup { get;private set; }
 
-        public NewspaperInventoryData(int[] constantStock,int[] specialStock,int[] saleSlotDiscountSizeByItemRarity)
+        public NewspaperInventoryData(int[] constantStock,int[] specialStock,int[] saleSlotDiscountSizeByItemRarity,float specialStockMarkup)
         {
             this.constantStock = constantStock;
             this.specialStock = specialStock;
             this.saleSlotDiscountSizeByItemRarity =saleSlotDiscountSizeByItemRarity;
+            this.specialStockMarkup = specialStockMarkup;
         }
         public int[] GetRandomStock(int numberOfItems,StockType stockType,Random random)
         {
             int[] @object=new int[numberOfItems];
-            int[] stockToUse = stockType is StockType.Constant?constantStock:specialStock;
+            List<int> stockToUse = stockType is StockType.Constant?constantStock.ToList():specialStock.ToList();
             for (int i = 0; i < numberOfItems; i++)
             {
-                @object[i] = stockToUse.TakeWhile(p=>!@object.Contains(p)).ToArray()[random.Next(stockToUse.Length)];
+                @object[i] = stockToUse[random.Next(0, stockToUse.Count)];
+                stockToUse.Remove(@object[i]);
             }
             return @object;
         }

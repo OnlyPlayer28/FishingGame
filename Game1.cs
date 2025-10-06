@@ -27,6 +27,7 @@ using Fishing.Scripts.Crafting;
 using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
 using Fishing.Scripts.Newspaper;
+using Fishing.Scripts.Ambience;
 
 
 namespace Fishing
@@ -257,14 +258,7 @@ namespace Fishing
                 player.inventory.AddItem(i, 1);
             }*/
             player.inventory.AddItem(27, 3);
-            player.inventory.AddItem(28, 3);
-            player.inventory.AddItem(15, 3);
-            player.inventory.AddItem(20, 3);
-            player.inventory.AddItem(19, 3);
-            player.inventory.AddItem(30, 3);
-            player.inventory.AddItem(32, 3);
-
-            player.restaurantManager.currentRestaurantMenu.AddMenuItem(4);
+            player.GiveMoney(250);
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
@@ -290,7 +284,7 @@ namespace Fishing
                 player.inventory.AddItem(0, 1);
             }
         }
-        int previousScrollValue;
+        float testX = 0;
         protected override void Update(GameTime gameTime)
         {
             dayNightSystem.Update(gameTime);
@@ -299,11 +293,11 @@ namespace Fishing
             AudioManager.Update(gameTime);
             player.Update(gameTime);
 
+            AmbienceManager.Update(gameTime);
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            previousScrollValue = Mouse.GetState().ScrollWheelValue;
-            debugText = HUD.yes.ToString();
+            debugText = AmbienceManager.hourProgressionNormalized.ToString()+"\n"+AmbienceManager.cooldown.ToString();
             base.Update(gameTime);
         }
 

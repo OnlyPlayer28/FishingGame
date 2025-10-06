@@ -72,11 +72,18 @@
 	"NotificationTitle_ShiftEnded":"Day {0} report",
 	"InventoryScreenItemInfo":"amount: {0}\nprice: {1}g",
 	"NewDayScreen_Title":"               Day {0}\n             summary\n\n",
-	"NewDayScreen_Summary":"earnings: {0}\ntaxes: {1}\nrent: {2}\n-------------------------------\ntotal: {3}",
+	"NewDayScreen_Summary":"earnings: +{0}\ntaxes: {1}\nrent: -{2}\n-------------------------------\ntotal: {3}",
 	"NewspaperTitle":"Ron's supplies",
 	"NewspaperConstantStock":"~the famililiar classics~",
 	"NewspaperSale":"On Sale!",
 	"NewspaperSalePercentage":"%\n   {0}\n         %",
-	"NewspaperSpecial":"/// Todays special ///"
+	"NewspaperSpecial":"/// Todays special ///",
+	"NotificationTitleBailout":"bailout",
+	"BailoutTitle":"Bank of Trout Streanm",
+	"BailoutText":"It has come to our attention that your credit is getting low. Since you are a long time customer, and it's your first time, we are providing you with an one-time cash injection of {0}g.Best regards...",
+	"NotificationTitleBankrupcyWarning":"Low balance warning",
+	"BankrupcyWarningTitle":"Bank of Trout Streanm",
+	"BankrupcyWarningText":"Your cash balance is getting low, consider taking out a loan or ",
+	"NewspaperAd1":"Why not try our fresh and delicious fish!"
   }
 }

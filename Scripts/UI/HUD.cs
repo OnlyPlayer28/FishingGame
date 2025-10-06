@@ -44,6 +44,7 @@ namespace Fishing.Scripts.UI
 
             notificationCenterButton.OnButtonClickEvent += OnButtonCLick;
             NotificationManager.OnNotificationCreatedEvent += OnNotificationReceived;
+            InputManager.OnMouseClickEvent += OnMouseButtonPressed;
         }
         private void OnNotificationReceived(Object sender, EventArgs e)
         {
@@ -51,7 +52,7 @@ namespace Fishing.Scripts.UI
         }
         private void OnMouseButtonPressed(Object o,MouseInputEventArgs e)
         {
-
+            if(notificationPanel.isActive&&e.mouseButton is MouseButton.Right) { notificationPanel.SetActive(false);  }
         }
         private void OnButtonCLick(Object o,ButtonEventArgs e)
         {
@@ -59,7 +60,7 @@ namespace Fishing.Scripts.UI
             {
                 case "notificationCenter":
                     notificationPanel.SetActive(!notificationPanel.isActive);
-                    if (notificationPanel.isActive) { Game1.disableHUDGloballyEvent?.Invoke(this, EventArgs.Empty); }
+                    if (notificationPanel.isActive) { /*Game1.disableHUDGloballyEvent?.Invoke(this, EventArgs.Empty); */}
                     break;
                 default:
                     break;

@@ -72,6 +72,7 @@ namespace Fishing.Scripts.Scenes
             settingsButton.OnButtonClickEvent += OnButtonClick;
             exitButton.OnButtonClickEvent += OnButtonClick;
             upgradesButton.OnButtonClickEvent += OnButtonClick;
+            InputManager.OnMouseClickEvent += OnMouseClick;
 
             pages[0] = new RestaurantSettingsMenu(new Vector2(10,24),new Vector2(109),Layer.UI-.0001f,canvas);
             pages[1] = new RestaurantMenuSettings(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
@@ -112,7 +113,7 @@ namespace Fishing.Scripts.Scenes
         }
         public void OnMouseClick(Object o,MouseInputEventArgs e)
         {
-
+            if(isActive&& e.mouseButton is MouseButton.Right) {Game1.stateManager.SetActiveAndPause(!Game1.stateManager.GetGameState("pauseScene").isActive, "pauseScene"); }
         }
         public override void Update(GameTime gameTime)
         {

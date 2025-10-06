@@ -67,7 +67,7 @@ namespace Core
                 return JsonConvert.DeserializeObject<T>(text, settings);
             }catch (Exception e)
             {
-                System.Diagnostics.Debug.WriteLine($"{e.Message}");
+                System.Diagnostics.Debug.WriteLine($"ERROR READING FILE {e.Message}");
                 return default;
             }
         }

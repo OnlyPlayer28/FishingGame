@@ -12,7 +12,16 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Core
 {
-
+    public struct Gradient
+    {
+        public Color[] colors { get;private set; }
+        public Gradient(Color[] colors)
+        {
+            this.colors = colors;
+        }
+        public Color GetColor(int index) => colors[index];
+        public Color BlendColors(int index1,int index2,float blendValue) => Helper.Blend(colors[index1], colors[index2],blendValue);
+    }
     public enum HexValues
     {
         A=10,
@@ -191,5 +200,14 @@ namespace Core
         }
         public static Color GetRandomColor() => new Color(ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256), ReferenceHolder.random.Next(0, 256));
         public static Vector2 GetRandomPos(int minX, int minY, int maxX, int maxY) => new Vector2(ReferenceHolder.random.Next(minX, maxX), ReferenceHolder.random.Next(minY, maxY));
+
+        public static Color Blend(Color color1,Color color2,float blendFactor)
+        {
+            float R = (color1.R * (1 - blendFactor)) + (color2.R*blendFactor);
+            float G = (color1.G * (1 - blendFactor)) + (color2.G * blendFactor);
+            float B = (color1.B * (1 - blendFactor)) + (color2.B * blendFactor);
+            float A = (color1.A * (1 - blendFactor)) + (color2.A * blendFactor);
+            return new Color((byte)R, (byte)G, (byte)B,(byte)A);
+        }
     }
 }
