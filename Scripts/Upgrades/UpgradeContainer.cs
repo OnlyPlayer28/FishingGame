@@ -39,7 +39,7 @@ namespace Fishing.Scripts.Upgrades
         public EventHandler OnUpgradeEvent;
 
         private IActive[] dropdownUI;
-        private int currentLevel = 0;
+        private int currentLevel = 1;
         public EventHandler OnDropdownOpenedEvent;
         public EventHandler OnUpgradeInitiatedEvent { get; set; }
         public UpgradeContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, Upgrade upgradeType,string name = "defaultMenu") 
@@ -52,10 +52,10 @@ namespace Fishing.Scripts.Upgrades
             upgradeName = new Text(this.position + new Vector2(14, 1), Game1.GetLocalizedText(upgradeInfo.upgradeName), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
             moreInfoDropdown = new Button(new Sprite(this.position + new Vector2(size.X-7, 5), new Rectangle(56, 29, 5, 4), "Art/UI/UI", layer: layer - .0001f), false, "click").SetButtonName("dropdown").SetOrigin(Origin.Center);
             upgradeDescription = new Text(this.position + new Vector2(2, 11), Game1.GetLocalizedText(upgradeInfo.description), Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
-            upgradeCost = new Text(this.position + new Vector2(70,23), "1090g", Color.White, Game1.Font_Big, layer: layer - .0002f);
+            upgradeCost = new Text(this.position + new Vector2(70,23), upgradeInfo.costPerLevels[0].ToString()+"g", Color.White, Game1.Font_Big, layer: layer - .0002f);
             upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f,name:"upgradeButton"),false)
                 .SetButtonIcon(new Sprite(Vector2.Zero,new Rectangle(41,30,5,7),"Art/UI/UI"),Game1.contentManager,new Vector2(2));
-            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 10/10", Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
+            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 1/" + upgradeInfo.costPerLevels.Length, Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
             clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea",false);
 
             moreInfoDropdown.OnButtonClickEvent += OnButtonClick;
@@ -94,7 +94,20 @@ namespace Fishing.Scripts.Upgrades
                 if (dropdownUI.First().isActive) { OnDropdownOpenedEvent?.Invoke(this, EventArgs.Empty); }
             }else if(e.buttonRef.name == "upgradeButton")
             {
-                OnUpgradeInitiatedEvent?.Invoke(this, EventArgs.Empty);
+                /*OnUpgradeInitiatedEvent?.Invoke(this, EventArgs.Empty);*/
+                TryToUpgrade();
+            }
+        }
+        private void TryToUpgrade()
+        {
+            UpgradesManager.Upgrade(upgradeInfo.GetType(),out bool wasUpgardeSuccessful);
+            if(wasUpgardeSuccessful )
+            {
+                SetCurrentLevel(currentLevel + 1);
+            }
+            else
+            {
+                SetCostTextColor(this, EventArgs.Empty);
             }
         }
         public void TurnOffDropdownArea()
@@ -118,7 +131,7 @@ namespace Fishing.Scripts.Upgrades
         {
             if(currentLevel == upgradeInfo.costPerLevels.Length)
             {
-                upgradeCost.color = Color.White;
+                upgradeCost.color = ReferenceHolder.Gold;
             }
             else
             {
@@ -133,10 +146,10 @@ namespace Fishing.Scripts.Upgrades
         {
             if(currentLevel == level) { return; }
             currentLevel = level;
-            upgradeProgression.text = Game1.GetLocalizedText("UpgradeProgression", currentLevel.ToString());
+            upgradeProgression.text = Game1.GetLocalizedText("UpgradeProgression", currentLevel.ToString(), upgradeInfo.costPerLevels.Length.ToString());
             if (currentLevel <= upgradeInfo.costPerLevels.Length - 1)
             {
-                upgradeCost.text = upgradeInfo.costPerLevels[currentLevel].ToString() + "g";
+                upgradeCost.text = upgradeInfo.costPerLevels[currentLevel-1].ToString() + "g";
             }
             else
             {
@@ -145,6 +158,7 @@ namespace Fishing.Scripts.Upgrades
                 upgradeButton.buttonIcon.layer = layer;
                 upgradeCost.setPosition(upgradeCost.GetWorldPosition() - new Vector2(20, 0));
                 upgradeCost.text = Game1.GetLocalizedText("MaxUpgradeLevelReached");
+                upgradeCost.color = ReferenceHolder.Gold;
             }
         }
 

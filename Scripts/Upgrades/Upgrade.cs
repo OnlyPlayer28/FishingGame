@@ -9,8 +9,9 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Upgrades
 {
-    public class Upgrade
+    public abstract class Upgrade
     {
+        public UpgradeTypes upgradeType { get;private set; }
         public string upgradeName { get; private set; }
 
         public int[] costPerLevels { get; private set; }
@@ -19,15 +20,19 @@ namespace Fishing.Scripts.Upgrades
         private string iconPath;
         private Rectangle iconBounds;
 
-        public Upgrade(string upgradeName, int[] costPerLevels, string description, string iconPath, Rectangle iconBounds)
+        public Upgrade(UpgradeTypes upgradeType,string upgradeName, int[] costPerLevels, string description, string iconPath, Rectangle iconBounds)
         {
             this.upgradeName = upgradeName;
             this.costPerLevels = costPerLevels;
             this.description = description;
             this.iconPath = iconPath;
             this.iconBounds = iconBounds;
+            this.upgradeType = upgradeType;
         }
+        public virtual void SetUpgradeToNextlevel()
+        {
 
+        }
         public Sprite GetSprite() => new Sprite(Vector2.Zero, iconBounds, iconPath);
 
     }

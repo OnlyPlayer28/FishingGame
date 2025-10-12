@@ -14,15 +14,11 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
 {
     class UpgradesMenu : IMenu
     {
-        private Dictionary<Upgrade,int> upgrades;
         private UpgradeContainer[] upgradeContainers;
         public UpgradesMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            upgrades = new Dictionary<Upgrade, int>();
-            upgrades.Add(Upgrades.Upgrades.marketingUpgrade, 3);
-            upgrades.Add(Upgrades.Upgrades.accountantUpgrade, 2);
-            upgrades.Add(Upgrades.Upgrades.fishingRodUpgrade, 1);
+
 
             upgradeContainers = new UpgradeContainer[]
             {
@@ -33,7 +29,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
 
             foreach (var item in upgradeContainers)
             {
-                item.SetCurrentLevel(upgrades[item.upgradeInfo]);
+                item.SetCurrentLevel(1);
                 item.OnDropdownOpenedEvent += OnDropdownOpened;
             }
             LoadContent(Game1.contentManager);

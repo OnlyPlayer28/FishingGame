@@ -16,6 +16,7 @@ using System.Linq;
 using Core.Debug;
 using Core.Particles;
 using Core.Effects;
+using Fishing.Scripts.Ambience;
 
 namespace Fishing.Scripts.Scenes
 {
@@ -23,6 +24,7 @@ namespace Fishing.Scripts.Scenes
     {
 
         public Sprite backgroundSprite { get; set; }
+        private Line skybox;
         public FishingBoat boat { get; set; }
         public Canvas uiCanvas { get; set; }
         public FishingResultsScreen fishingResultsScreen { get; set; }
@@ -47,6 +49,8 @@ namespace Fishing.Scripts.Scenes
         public static List<SeaplantSpawnPoint> seafloorFaunaSpawns;
         public static List<SeaPlant> seafloorFauna;
         private ParticleEmmiter waterBubbles;
+        private Color cloudDayTimeColor = Color.White;
+        private Color cloudNighTimeColor = new Color(57, 74, 80);
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
@@ -72,12 +76,14 @@ namespace Fishing.Scripts.Scenes
             //randomBackgroundStuff = new List<BackgroundMovingObject>();
 
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
+            skybox = new Line(Vector2.Zero,new Vector2(128,51),Color.White,Layer.Backdrop-.001f);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
             inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_Big);
 
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);
             components.Add(boat);
+            components.Add(skybox);
             components.Add(waterBubbles);
             uiCanvas.AddClickableElement(goToRestaurantButton);
             uiCanvas.AddClickableElement(inputField);
@@ -88,6 +94,7 @@ namespace Fishing.Scripts.Scenes
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent+= OnHUDEnable;
             InputManager.OnKeyboardPressEvent += Onkeyboard;
+            DayNightSystem.OnHourPassEvent += OnHourPass;
             waterBubbles.Start();
         }
         public override IScene SetActive(bool active)
@@ -133,7 +140,23 @@ namespace Fishing.Scripts.Scenes
             }
 
         }
-
+        private void OnHourPass(Object o,DateEventArgs e)
+        {
+            if (6<=e.date.hours&&e.date.hours<=19)
+            {
+                foreach (var item in clouds)
+                {
+                    item.color = cloudDayTimeColor;
+                }
+            }
+            else 
+            {
+                foreach (var item in clouds)
+                {
+                    item.color = cloudNighTimeColor;
+                }
+            }
+        }
         private void GenerateClouds (int cloudCount)
         {
             Rectangle[] cloudBounds = new Rectangle[] { new Rectangle(0, 0, 27, 14) ,new Rectangle(27,0,16,10),new Rectangle(43,0,15,10)};
@@ -167,7 +190,6 @@ namespace Fishing.Scripts.Scenes
                     item.Draw(spriteBatch);
                 }
                 components.ForEach(p => p.Draw(spriteBatch));
-            
         }
 
         public override void DrawUI(SpriteBatch spriteBatch)
@@ -187,6 +209,7 @@ namespace Fishing.Scripts.Scenes
 
         public override void Update(GameTime gameTime)
         {
+            skybox.color = AmbienceManager.currentSkyboxColor;
             waveScrollX += 11f * (float)gameTime.ElapsedGameTime.TotalSeconds;
                 fishingResultsScreen.Update(gameTime);
                 uiCanvas.Update(gameTime);

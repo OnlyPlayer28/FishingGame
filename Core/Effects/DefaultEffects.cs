@@ -183,4 +183,36 @@ namespace Core.Effects
             return new Move(this.direction, this.length, affectableByEffects, speed,this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
+    /*public class BlendColors : IEffect
+    {
+        private Color startingColor;
+        private Color endColor;
+        private float speed;
+        public BlendColors(Color startingColor,Color endColor, float length, AffectableByEffects itemAffectableByEffectRef, float speed = 1f, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
+        {
+            this.startingColor = startingColor;
+            this.endColor = endColor;
+            this.speed = speed;
+        }
+        internal override void OnDestroy(object o, EventArgs e)
+        {
+            // itemAffectedByEffectRef.position
+            base.OnDestroy(o, e);
+        }
+        internal override void OnLoop(object o, EventArgs e)
+        {
+            base.OnLoop(o, e);
+        }
+        public override void Update(GameTime gameTime)
+        {
+            itemAffectedByEffectRef.position += direction * (float)gameTime.ElapsedGameTime.TotalSeconds * speed;
+            base.Update(gameTime);
+        }
+
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Move(this.direction, this.length, affectableByEffects, speed, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
+    }*/
 }

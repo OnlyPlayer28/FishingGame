@@ -12,8 +12,6 @@ namespace Fishing.Scripts.Ambience
         private static Gradient skyboxGradient;
         public static float hourProgressionNormalized;
         public static Color currentSkyboxColor;
-        public static Color currentSkyboxColorStart;
-        public static Color currentSkyboxColorEnd;
         private static int lowestColorIndex;
         private static int highestColorIndex=1;
         public static bool cooldown;
@@ -27,8 +25,8 @@ namespace Fishing.Scripts.Ambience
                 new Color(16,20,31),
                 new Color(23,32,56),
                 new Color(37,58,94),
+                new Color(218,134,64),
                 new Color(232,193,112),
-                new Color(164,221,219),
                 new Color(164,221,219),
                 new Color(164,221,219),
                 new Color(164,221,219),
@@ -42,10 +40,8 @@ namespace Fishing.Scripts.Ambience
                 new Color(218,134,64),
                 new Color(207,87,60),
                 new Color(165,48,48),
-                new Color(164,221,219),
                 new Color(37,58,94),
                 new Color(23,32,56),
-                new Color(16,20,31),
                 new Color(16,20,31),
                 new Color(16,20,31)
             });
@@ -62,8 +58,6 @@ namespace Fishing.Scripts.Ambience
             cooldown = true;
 
             currentSkyboxColor = skyboxGradient.colors[lowestColorIndex];
-            currentSkyboxColorStart = skyboxGradient.colors[lowestColorIndex];
-            currentSkyboxColorEnd = skyboxGradient.colors[highestColorIndex];
         }
         public static void Update(GameTime gameTime)
         {

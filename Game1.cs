@@ -236,7 +236,7 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(5, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
+            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
             DayNightSystem.SetTime(22, 0);
 
             pauseScene = new PauseScene("pauseScene");
@@ -297,7 +297,7 @@ namespace Fishing
             CameraManager.Update(gameTime);
             stateManager.Update(gameTime);
             InputManager.Update(gameTime,isFocused);
-            debugText = AmbienceManager.hourProgressionNormalized.ToString()+"\n"+AmbienceManager.cooldown.ToString();
+            debugText = "";
             base.Update(gameTime);
         }
 
