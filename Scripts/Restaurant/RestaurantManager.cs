@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.Audio;
 using Core.SceneManagement;
+using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Restaurant.Customers;
@@ -51,13 +52,22 @@ namespace Fishing.Scripts.Restaurant
         public float averageSatisfactionToday { get; private set; } = 0f;
         public int profitsToday { get; private set; }
         public int tipsToday { get; private set; }
+        public int moneyBalanceBelowZeroInRow { get; private set; } = 0;
+        public bool isFirstTimeMoneyBalanceBelowWarningThreshold { get; private set; } = true;
         #endregion Restaurant_Stats
         #region GameSettings
         public int taxPerCustomer { get; private set; } = 2;
         public int rent { get; private set; } = 41;
+        public int bankrupcyMoneyThreshold { get; private set; } = -1000;
+        public int daysUntilBankrupcyIfBelowMoneyThreshold { get; private set; } = 5;
+        public int warningMoneyThreshold { get; private set; } = -250;
+        public int bailoutMoney { get; private set; } = 300;
+
         #endregion GameSettings
 
         public bool isPeakHour { get; private set; } = false;
+        public bool wasLastDayBelowWarningThreshold { get;private set; } = false;
+        public int daysInARowBelowThreshold { get; private set; } = 0;
         private float customerTimer;
         public bool isOpen { get; private set; } = false;
         private bool isInResScene = false;
@@ -194,12 +204,41 @@ namespace Fishing.Scripts.Restaurant
 
             int profitHolder = profitsToday;
             NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", (DayNightSystem.allDaysSum).ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");(Game1.stateManager.currentScene as ShiftEndScene).SetSummaryText(e.date.day-1,profitHolder, taxes, rent,tipsToday); }));
+            CheckForBankrupcy();
 
             averageSatisfactionToday = 0;
             itemsSoldToday.Clear();
             numberOfCustomersToday = 0;
             tipsToday = 0;
             profitsToday = 0;
+        }
+        private void CheckForBankrupcy()
+        {
+            if(Game1.player.money >= warningMoneyThreshold) { wasLastDayBelowWarningThreshold = false;return; }
+            if (wasLastDayBelowWarningThreshold&& Game1.player.money <= warningMoneyThreshold) { daysInARowBelowThreshold++; wasLastDayBelowWarningThreshold = true; }
+
+            if(Game1.player.money <= bankrupcyMoneyThreshold||daysInARowBelowThreshold >=daysUntilBankrupcyIfBelowMoneyThreshold)
+            {
+                //End game :(
+                return;
+            }
+            if(isFirstTimeMoneyBalanceBelowWarningThreshold &&Game1.player.money <= warningMoneyThreshold)
+            {
+                //warning notification with money
+                int bailoutAmount = -(Game1.player.money) + bailoutMoney;
+                NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitleBailout"), () => { Game1.letterTemplate.OpenLetter(Game1.defaultCanvas, Game1.GetLocalizedText("BailoutTitle"), Game1.GetLocalizedText("BailoutText",bailoutAmount.ToString())); }));
+                Game1.player.GiveMoney(bailoutAmount);
+
+                isFirstTimeMoneyBalanceBelowWarningThreshold = false;
+                wasLastDayBelowWarningThreshold = true;
+                return;
+            }
+            else
+            {
+                //warning notification 
+                NotificationManager.AddNotification(new Notification("NotificationTitleBankrupcyWarning", () => { Game1.letterTemplate.OpenLetter(Game1.defaultCanvas, "hi", "this isnt going well now, is it?\ndays in bankrupcy: "+daysInARowBelowThreshold); }));
+                wasLastDayBelowWarningThreshold = true;
+            }
         }
         public void OnHourPass(Object o,DateEventArgs e)
         {

@@ -28,6 +28,7 @@ using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.UI;
 using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.Ambience;
+using Core.UI;
 
 
 namespace Fishing
@@ -57,7 +58,6 @@ namespace Fishing
         public static SpriteFont Font_Big;
         public static SpriteFont Font_Small;
 
-        public static Color gold = new Color(192, 139, 59);
 
         public static bool isFocused { get; private set; }
 
@@ -82,7 +82,8 @@ namespace Fishing
 
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
-
+        internal static Letter letterTemplate;
+        internal static Canvas defaultCanvas;
         #region ItemLoading
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -224,7 +225,7 @@ namespace Fishing
         }
         protected override void LoadContent()
         {
-
+            defaultCanvas = new Canvas("defaultCanvas", true);
             LineTool.Initialize(GraphicsDevice);
             MonoSoundLibrary.Init(this);
 
@@ -238,6 +239,8 @@ namespace Fishing
 
             dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
             DayNightSystem.SetTime(22, 0);
+
+            letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
             pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
@@ -277,7 +280,7 @@ namespace Fishing
             }
             else if (devMode&&e.keys.First() == Keys.P)
             {
-                player.inventory.AddItem(0, -1);
+                Game1.player.GiveMoney(-100);
             }
             else if (devMode && e.keys.First() == Keys.M)
             {
@@ -287,6 +290,7 @@ namespace Fishing
         float testX = 0;
         protected override void Update(GameTime gameTime)
         {
+            defaultCanvas.Update(gameTime);
             dayNightSystem.Update(gameTime);
             FPS = 1/(float)gameTime.ElapsedGameTime.TotalSeconds;
 
@@ -319,10 +323,12 @@ namespace Fishing
             //========== On canvas UI rendering ==========
             _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointWrap, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.DrawUI(_spriteBatch);
+            defaultCanvas.Draw(_spriteBatch);
             _spriteBatch.End();
             //========== Text rendering ==========
             _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().textMatrix, samplerState: SamplerState.PointClamp, depthStencilState:depthStencilState);
             stateManager.DrawText(_spriteBatch);
+            defaultCanvas.DrawText(_spriteBatch);
             _spriteBatch.DrawString(Font_Big, debugText is null?"":debugText, new Vector2(2, 2), Color.Black);
             _spriteBatch.End();
 
