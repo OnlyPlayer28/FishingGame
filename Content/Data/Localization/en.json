@@ -55,6 +55,7 @@
 	"32":"pasta",
 	"33":"crab legs with lemon",
 	"34":"lobster pasta",
+	"35":"fries",
 	"UpgradeProgression": "level: {0}/{1}",
 	"MaxUpgradeLevelReached": "maximum level reached.",
 	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",

@@ -1,0 +1,41 @@
+[
+  {
+    "spriteData": {
+      "path": "Art/Props/enviroment",
+      "spriteName": "seagull_single",
+      "mainSpriteTilemapPosition": {
+          "X": 63,"Y": 0,"Width": 3,"Height": 2
+      },
+      "animationFrames": [
+        {"X": 63,"Y": 0,"Width": 3,"Height": 2},
+        {"X": 66,"Y": 0,"Width": 3,"Height": 2}
+      ],
+      "animationFPS": 4
+    },
+    "movementDirection": "Right",
+    "soundToMake": "seagull_chirp",
+    "soundGeneratingInterval": 1,
+	"soundGeneratingIntervalVariance": 0,
+    "movementSpeed": 15.0,
+	"spawnChance": 0.8,
+	"minAndMaxYSpawnPos": "8, 27"
+  },
+  {
+    "spriteData": {
+      "path": "Art/Props/enviroment",
+      "spriteName": "boat_1",
+      "mainSpriteTilemapPosition": {
+          "X": 58,"Y": 0,"Width": 5,"Height": 5
+      },
+      "animationFrames": [],
+      "animationFPS": 1
+    },
+    "movementDirection": "Right",
+    "soundToMake": "",
+    "soundGeneratingInterval": 0,
+	"soundGeneratingIntervalVariance": 0,
+    "movementSpeed": 5,
+	"spawnChance": 0.2,
+	"minAndMaxYSpawnPos": "46, 46"
+  }
+]

@@ -7,6 +7,7 @@ using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core;
+using Fishing.Scripts.Ambience;
 using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.UI;
@@ -25,6 +26,7 @@ namespace Fishing.Scripts.Scenes
     {
         private Sprite backdrop;
         private Sprite window;
+        private Sprite skybox;
         private Sprite windowView;
         private Sprite warningSign;
         private Plant cactus;
@@ -59,8 +61,9 @@ namespace Fishing.Scripts.Scenes
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
             tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
             backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop);
-            windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop);
-            window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
+            windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop - .000016f);
+            skybox = new Sprite(new Vector2(18, 13), new Vector2(94, 13), new Vector2(2, 54), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000015f);
+            window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000017f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Image[1];
@@ -124,6 +127,7 @@ namespace Fishing.Scripts.Scenes
             components.Add(tallPlant);
             components.Add(warningSign);
             components.Add(openSign);
+            components.Add(skybox);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
@@ -276,6 +280,7 @@ namespace Fishing.Scripts.Scenes
                 openableMenus.ForEach(p => p.Update(gameTime));
             uiCanvas.Update(gameTime);
                 components.ForEach(p => p.Update(gameTime));
+            skybox.color = AmbienceManager.currentSkyboxColor;
             if (InputManager.AreKeysBeingPressedDown(true, Microsoft.Xna.Framework.Input.Keys.J))
             {
                 OpenMenu("newspaperScreen");

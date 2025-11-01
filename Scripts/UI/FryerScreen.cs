@@ -13,18 +13,11 @@ using Core.Debug;
 using Core;
 using Core.Effects;
 using Core.Audio;
+using Fishing.Scripts.Crafting;
+using Core.InventoryManagement;
 namespace Fishing.Scripts.UI
 {
-     struct FryingRecipe
-    {
-        public FryingRecipe(int input,int output)
-        {
-            this.input = input;
-            this.output = output;
-        }
-        public int input;
-        public int output;
-    }
+
     enum FryingStage
     {
         None,
@@ -48,11 +41,12 @@ namespace Fishing.Scripts.UI
         public EventHandler OnBurningStartEvent { get; set; }
         public EventHandler OnFryingStartEvent { get; set; }
 
-        private int? currentItemBeingFried=null;
-        public FryingRecipe[] recipes;
+        public List<CraftingRecipe> recipes;
+        private Inventory frierInventory;
         public FryerScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+            frierInventory = new Inventory("frierInventory");
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#a8b5b2"), true, layer).SetFillColor(Helper.HexToRgb("#c7cfcc")),isActive=false);
             backdrop.SetActive(false);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
@@ -78,12 +72,20 @@ namespace Fishing.Scripts.UI
         }
         public override void LoadContent(ContentManager contentManager)
         {
-            recipes = FileWriter.ReadJson<FryingRecipe[]>(contentManager.RootDirectory + "/Data/Crafting/frierRecipes.json");
+            recipes = FileWriter.ReadJson<List<CraftingRecipe>>(contentManager.RootDirectory + "/Data/Crafting/frierRecipes.json");
 
             inventoryBar.LoadContent(contentManager);
             base.LoadContent(contentManager);
         }
-
+        private void AwardItemsToPlayerAfterFrying()
+        {
+            for (int i = 0; i < frierInventory.inventory.Count; i++)
+            {
+                CraftingRecipe recipe = recipes.First(p => p.CanCraft(frierInventory));
+                recipe.Craft(frierInventory, Game1.player.inventory);
+            }
+  
+        }
         private void OnMouseButtonClicked(Object o,MouseInputEventArgs e)
         {
             if (!isActive) { return; }
@@ -92,7 +94,7 @@ namespace Fishing.Scripts.UI
                 if (fryingStage == FryingStage.Burning)
                 {
                     ((Sprite)mesh.objectToDraw).StopAllEffects();
-                    Game1.player.inventory.AddItem(recipes.First(p => p.input == currentItemBeingFried).output);
+                    AwardItemsToPlayerAfterFrying();
                     OnFryingEndEvent?.Invoke(this, EventArgs.Empty);
                     ((Sprite)mesh.objectToDraw).AddEffect( new Scale(1.15f, .095f, mesh.objectToDraw));
                 }
@@ -104,8 +106,8 @@ namespace Fishing.Scripts.UI
             {
                 AudioManager.PlayCue("sizzle");
                 ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f,fryingTime, mesh.objectToDraw));
-                currentItemBeingFried = e.ID;
-                Game1.player.inventory.AddItem((int)currentItemBeingFried, -1);
+                frierInventory.AddItem(e.ID);
+                Game1.player.inventory.AddItem(e.ID,-1);
                 fryingStage = FryingStage.Frying;
 
                 OnFryingStartEvent?.Invoke(this, EventArgs.Empty);

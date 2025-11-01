@@ -319,7 +319,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "Craftable"
+      "tags": "Craftable,Friable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -368,6 +368,22 @@
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
       "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Fried",
+      "price": 6,
+      "ID": 35,
+      "name": "fries",
+        "spriteBounds": {
+          "X": 42,
+          "Y": 18,
+          "Width": 10,
+          "Height": 14
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu,Craftable"
     }
   ]
 }

@@ -130,7 +130,7 @@ namespace Core.UI.Elements
         }
         public Button SetButtonIcon(Sprite icon,ContentManager contentManager,Vector2 iconOffset = default,bool scaleToFitButton=false)
         {
-            buttonIcon = icon;
+            buttonIcon = new Sprite(icon);
             buttonIcon.position = position+iconOffset;
             buttonIcon.LoadContent(contentManager);
             if (scaleToFitButton) buttonIcon.scale = Helper.FitSizeIntoBounds(buttonIcon.size, size -( new Vector2(1)+iconOffset)).X;
@@ -237,14 +237,18 @@ namespace Core.UI.Elements
         }
         public  void SetPosition(Vector2 position)
         {
+            Vector2 originalButtonPos = this.position;
             this.position = position+origin;
-            buttonText?.setPosition(position);
-            if (buttonIcon is not null)
-                buttonIcon.position = position;
+
+            if (buttonText is not null) {
+                buttonText.setPosition(position +(buttonText.GetWorldPosition()-originalButtonPos));
+            }
+            if (buttonIcon is not null) {
+                buttonIcon.position = position + (buttonIcon.position - originalButtonPos);
+            }
             if (buttonSprite != null)
             {
                 buttonSprite.position = position;
-
             }
             else
             {

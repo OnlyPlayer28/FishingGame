@@ -75,13 +75,13 @@ namespace Fishing.Scripts
             }
             InputManager.OnMouseClickEvent += OnMouseClick;
             OnFishAppearEvent += OnFishAppear;
-            boat = new Sprite(spawnPosition, new Vector2(25, 8), Vector2.Zero, "Art/Props/Boat", "boat",Layer.Entity).SetOrigin(Origin.BottomCenter);
-            fisherman = new Sprite(spawnPosition, new Vector2(19, 10), new Vector2(14, 8), "Art/Props/Boat", layer: Layer.Entity-.00001f);
-            fishHookedWarningSprite = new Sprite(Vector2.Zero, new Vector2(3, 9), new Vector2(10, 9), "Art/UI/UI",layer: Layer.Entity);
+            boat = new Sprite(spawnPosition, new Vector2(25, 8), Vector2.Zero, "Art/Props/Boat", "boat",Layer.Entity - .00001f).SetOrigin(Origin.BottomCenter);
+            fisherman = new Sprite(spawnPosition, new Vector2(19, 10), new Vector2(14, 8), "Art/Props/Boat", layer: Layer.Entity-.00002f);
+            fishHookedWarningSprite = new Sprite(Vector2.Zero, new Vector2(3, 9), new Vector2(10, 9), "Art/UI/UI",layer: Layer.Entity - .00001f);
             this.positionToMoveTo = positionToMoveTo;       //SET BOAT TO FINISH
-            bobber = new Sprite(Vector2.One, new Vector2(3, 4), new Vector2(0, 8), "Art/Props/Boat", layer: Layer.Entity);
+            bobber = new Sprite(Vector2.One, new Vector2(3, 4), new Vector2(0, 8), "Art/Props/Boat", layer: Layer.Entity - .00001f);
 
-            fishingLine = new Line(bobberRestingPosition, Vector2.Zero, Helper.HexToRgb("#d1d9e5"),layer:Layer.Entity);
+            fishingLine = new Line(bobberRestingPosition, Vector2.Zero, Helper.HexToRgb("#d1d9e5"),layer:Layer.Entity-.00001f);
 
             if(Game1.devMode)
                 boat.position = this.positionToMoveTo;

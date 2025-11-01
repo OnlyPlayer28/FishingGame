@@ -44,10 +44,13 @@ namespace Fishing.Scripts.UI
         public void RemoveItem(int ID, int width)
         {
             this.rowIDs.Remove(ID);
-            this.rowWidth -= width;
-            rowWidth -= 2;
+            if (rowIDs.Count > 1)
+            {
+                this.rowWidth -= width;
+                rowWidth -= 2;
+            }
         }
-        public bool IsEmpty() => rowIDs.Count == 0;
+        public bool IsEmpty() => rowWidth == 0||rowIDs.Count == 0;
         public override string ToString()
         {
             string @object = "";
@@ -112,7 +115,7 @@ namespace Fishing.Scripts.UI
             int rowIndexWithItemID = FindIndexOfRowWithID(ID);
             indexOfRemovedItem = rows[rowIndexWithItemID].rowIDs.IndexOf(ID);
             rows[rowIndexWithItemID].RemoveItem(ID, itemWidth);
-            if (rows[rowIndexWithItemID].IsEmpty()) { rows.RemoveAt(rowIndexWithItemID); }
+            if (rows[rowIndexWithItemID].IsEmpty()) { rows[rowIndexWithItemID].rowWidth = 0; rows.RemoveAt(rowIndexWithItemID); }
             indexOfRowWithRemovedItem = rowIndexWithItemID;
 
             ReArrangeRows(indexOfRowWithRemovedItem);
@@ -256,7 +259,7 @@ namespace Fishing.Scripts.UI
         {
             
             itemIDTable.AddID(13, ID,out Vector2 posOffset, out bool shouldAddNewIcon,out int itemRow);
-
+            if(posOffset.X < 0) { System.Diagnostics.Debug.WriteLine("sjdaaaaaaaaaaaaaaaaaaad"); }
             pageButtons.SetMinAndMaxValues(0, itemIDTable.rows.Count-1);
             if (shouldAddNewIcon)
             {

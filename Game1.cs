@@ -253,12 +253,12 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            /*for (int i = 0; i < itemRegistry.Count; i++)
+            for (int i = 0; i < itemRegistry.Count; i++)
             {
                 player.inventory.AddItem(i, 1);
-            }*/
+            }
             player.inventory.AddItem(27, 3);
-            player.GiveMoney(250);
+            player.GiveMoney(1000);
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");

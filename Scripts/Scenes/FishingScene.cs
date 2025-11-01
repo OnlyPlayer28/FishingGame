@@ -51,6 +51,8 @@ namespace Fishing.Scripts.Scenes
         private ParticleEmmiter waterBubbles;
         private Color cloudDayTimeColor = Color.White;
         private Color cloudNighTimeColor = new Color(57, 74, 80);
+
+        private BackgroundObjectEmitter backgroundObjectEmitter;
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
@@ -79,6 +81,7 @@ namespace Fishing.Scripts.Scenes
             skybox = new Line(Vector2.Zero,new Vector2(128,51),Color.White,Layer.Backdrop-.001f);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
             inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_Big);
+            backgroundObjectEmitter = new BackgroundObjectEmitter(Game1.contentManager.RootDirectory + "/Data/Settings/fishingBackgroundObjects.json", components, 10, Layer.Entity);
 
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);
@@ -177,14 +180,14 @@ namespace Fishing.Scripts.Scenes
         private void GenerateBackgroundObject()
         {
 
-            BackgroundMovingObject @object = new BackgroundMovingObject(new Sprite(backgroundObjectsHolder[1]).setPosition(new Vector2(120,30)), Direction.Left, backgroundObjectsHolder[1].name);
+            /*BackgroundMovingObject @object = new BackgroundMovingObject(new Sprite(backgroundObjectsHolder[0]).setPosition(new Vector2(120,30)), Direction.Left, backgroundObjectsHolder[1].name);
             @object.LoadContent(Game1.contentManager);
             @object.OnDestroyEvent += OnBackgroundObjectDestroyed;
-            components.Add(@object);
+            components.Add(@object);*/
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(scrollingWaves, Vector2.Zero, new Rectangle(-(int)waveScrollX, 0, 128, 128), Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, Layer.Game);
+            spriteBatch.Draw(scrollingWaves, Vector2.Zero, new Rectangle(-(int)waveScrollX, 0, 128, 128), Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, Layer.Entity-.0000001f);
             foreach (var item in oceanFloorDecorations)
                 {
                     item.Draw(spriteBatch);
@@ -210,6 +213,7 @@ namespace Fishing.Scripts.Scenes
         public override void Update(GameTime gameTime)
         {
             skybox.color = AmbienceManager.currentSkyboxColor;
+            backgroundObjectEmitter.Update(gameTime);
             waveScrollX += 11f * (float)gameTime.ElapsedGameTime.TotalSeconds;
                 fishingResultsScreen.Update(gameTime);
                 uiCanvas.Update(gameTime);

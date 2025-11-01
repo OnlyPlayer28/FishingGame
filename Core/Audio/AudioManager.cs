@@ -102,6 +102,7 @@ namespace Core.Audio
         public static void PlayCue(string cueName)
         {
             if (!isSoundEnabled) { return; }
+            if(cueName == "") { return; }
             foreach (var item in cuesPlaying.ToArray())
             {
                 if (!item.IsPlaying)
@@ -163,7 +164,7 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            return;
+            //return;
             if (!isMusicEnabled) { return; }
             try
             {
