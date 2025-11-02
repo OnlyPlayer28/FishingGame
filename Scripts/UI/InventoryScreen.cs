@@ -149,6 +149,7 @@ namespace Fishing.Scripts.UI
         private Image dividerLine;
         private Image backdropDark;
         private Image currentItemIcon;
+        private Image itemNameTextBackdrop;
 
         private int maxWidthOfARow = 13*5;
         private int horizontalSpacing=2;
@@ -171,6 +172,7 @@ namespace Fishing.Scripts.UI
             dividerLine = new Image(new Line(this.position + new Vector2(29, 1), new Vector2(1, 64), new Color(122, 72, 65), layer - .0001f),isActive:false);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .7f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             currentItemIcon = new Image(new Sprite(this.position + new Vector2(2, 5), new Rectangle(0, 0, 0, 0), "Art/UI/UI", "", this.layer - .0001f), true, false);
+            itemNameTextBackdrop = new Image(new Line(itemNameText.GetWorldPosition()+new Vector2(0,2), new Vector2(66, 5), new Color(96,44,44), layer), false, false);
 
             pageButtons.SetMinAndMaxValues(0,1).SetloopingValue(false);
             pageButtons.SetValue(0);
@@ -182,6 +184,7 @@ namespace Fishing.Scripts.UI
             canvas.AddUIELement(backdropDark);
             canvas.AddUIELement(currentItemIcon);
             canvas.AddUIELement(background);
+            canvas.AddUIELement(itemNameTextBackdrop);
 
             Game1.player.inventory.OnInventoryModifyEvent += InventoryModified;
             pageButtons.OnValueChangedEvent += OnPageButtonsCLicked;
@@ -231,6 +234,7 @@ namespace Fishing.Scripts.UI
             background.SetActive(active);
             itemDescriptionText.SetActive(active);
             itemNameText.SetActive(active);
+            itemNameTextBackdrop.SetActive(active);
             SetCurrentPageActive(active);
             dividerLine.SetActive(active);
             currentItemIcon.SetActive(active);

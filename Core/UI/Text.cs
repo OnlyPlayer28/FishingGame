@@ -21,8 +21,8 @@ namespace Core.UI
 
         public Vector2 position { get; private set; }
 
-        private SpriteFont font { get; set; }
-        private float layer { get; set; }
+        private SpriteFont font;
+        public float layer { get; private set; }
         public bool isActive { get ; set ; }
 
         public float scale { get; set; } = 1f;
