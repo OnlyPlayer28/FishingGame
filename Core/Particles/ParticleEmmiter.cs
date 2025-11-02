@@ -39,6 +39,10 @@ namespace Core.Particles
         {
             isEmmitting = true;
         }
+        public void Stop()
+        {
+            isEmmitting = false;
+        }
         private void OnParticleDeath(Object o,EventArgs e)
         {
             particles.Remove(o as Particle);
@@ -64,9 +68,10 @@ namespace Core.Particles
 
         public void Update(GameTime gameTime)
         {
+            particles.ToList().ForEach(p => p.Update(gameTime));
+            if (!isEmmitting){ return; }
             timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(timer <= 0) { timer = spawnfrequency; SpawnParticle();  }
-            particles.ToList().ForEach(p=>p.Update(gameTime));
         }
 
         public void Draw(SpriteBatch spriteBatch)

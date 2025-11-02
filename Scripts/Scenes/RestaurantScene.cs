@@ -3,6 +3,7 @@ using Core.Audio;
 using Core.Components;
 using Core.Debug;
 using Core.Effects;
+using Core.Particles;
 using Core.SceneManagement;
 using Core.UI;
 using Core.UI.Elements;
@@ -36,6 +37,7 @@ namespace Fishing.Scripts.Scenes
         private Image[] displayCounterSlots;
         private Rect ovenLight;
         private OpenCloseSign openSign;
+        private ParticleEmmiter fryerParticles;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
         private Button inventoryButton;
@@ -70,6 +72,10 @@ namespace Fishing.Scripts.Scenes
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
             ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.Overlay - .0001f);
+            Particle particle = new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Overlay - .0001f).SetColor(new Color(232,193,112)));
+            particle.sprite.AddEffect(new Move(new Vector2(0 ,- 1), .12f, particle.sprite, 40, goBackToOriginalState: false));
+            particle.sprite.AddEffect(new Fade(.06f, particle.sprite, .06f, goBackToOriginalState: false));
+            fryerParticles = new ParticleEmmiter(particle, new Rectangle(73, 76, 7, 9), Game1.contentManager, .1f);
         }
         private void InitializeUI()
         {
@@ -99,9 +105,9 @@ namespace Fishing.Scripts.Scenes
             InputManager.OnKeyboardPressEvent += OnKeyboardPress;
             InputManager.OnMouseClickEvent += OnMouseButtonPress;
             Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
-            fryerScreen.OnBurningStartEvent += OnBurningStart;
-            fryerScreen.OnFryingEndEvent += OnFryingEnd;
-            fryerScreen.OnFryingStartEvent += OnFryingStart;
+            fryerScreen.minigame.OnBurningStartEvent += OnBurningStart;
+            fryerScreen.minigame.OnFryingEndEvent += OnFryingEnd;
+            fryerScreen.minigame.OnFryingStartEvent += OnFryingStart;
             displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
             ovenScreen.OnOvenLightChangeEvent += OnOvenLightChange;
             tippingJar.onButtonClickAction = ()=>Game1.player.restaurantManager.EmptyTippingJar();
@@ -129,6 +135,7 @@ namespace Fishing.Scripts.Scenes
             components.Add(warningSign);
             components.Add(openSign);
             components.Add(skybox);
+            components.Add(fryerParticles);
             openableMenus.Add(inventoryScreen);
             openableMenus.Add(cuttingBoardScreen);
             openableMenus.Add(displayCounterScreen);
@@ -229,11 +236,13 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnFryingEnd(Object o,EventArgs e)
         {
+            fryerParticles.Stop();
             warningSign.StopAllEffects();
             warningSign.transparency = 0f;
         }
         private void OnFryingStart(Object o,EventArgs e)
         {
+            fryerParticles.Start();
             fryerButton.SetButtonSprite(new Sprite(new Vector2(70, 74), new Rectangle(100, 10, 13, 14), "Art/UI/UI", "frierButton", Layer.Overlay),Game1.contentManager);
         }
         private void OnTip(Object o,EventArgs e)

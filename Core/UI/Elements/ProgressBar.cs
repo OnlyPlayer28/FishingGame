@@ -106,6 +106,14 @@ namespace Core.UI.Elements
             displayProgressOnMouseOver = displayProgress;
             return this;    
         }
+        public ProgressBar SetPosition(Vector2 position)
+        {
+            fillRectangle.position = position+Vector2.One;
+            backgroundOutline.position = position;
+            backgroundRectangle.position = position;
+
+            return this;
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
             if(!isActive) { return; }

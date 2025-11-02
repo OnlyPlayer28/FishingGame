@@ -169,7 +169,7 @@ namespace Fishing.Scripts.UI
             itemDescriptionText = new Text(position + new Vector2(0, 36), Game1.GetLocalizedText("InventoryScreenItemInfo",new string[] {"000","000"}), Color.Wheat, Game1.Font_Small, layer: layer - .0001f);
             itemNameText = new Text(position + new Vector2(35, -8), "", Color.Wheat, Game1.Font_Small, layer: layer - .0001f);
             dividerLine = new Image(new Line(this.position + new Vector2(29, 1), new Vector2(1, 64), new Color(122, 72, 65), layer - .0001f),isActive:false);
-            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
+            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .7f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             currentItemIcon = new Image(new Sprite(this.position + new Vector2(2, 5), new Rectangle(0, 0, 0, 0), "Art/UI/UI", "", this.layer - .0001f), true, false);
 
             pageButtons.SetMinAndMaxValues(0,1).SetloopingValue(false);
