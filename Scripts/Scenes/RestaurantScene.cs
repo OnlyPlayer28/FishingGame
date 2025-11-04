@@ -35,6 +35,7 @@ namespace Fishing.Scripts.Scenes
         private Plant tallPlant;
         private Sprite displayCounterWindow;
         private Image[] displayCounterSlots;
+        private Image mailman;
         private Rect ovenLight;
         private OpenCloseSign openSign;
         private ParticleEmmiter fryerParticles;
@@ -57,6 +58,9 @@ namespace Fishing.Scripts.Scenes
         private string[] restaurantTracks;
         public HUD hud { get; set; }
         private Letter letterTest;
+
+        private int postmanArrivalHour = 5;
+        private int postamnDepartureHour = 7;
 
         #region Initialization
         private void InitializeSprites()
@@ -96,6 +100,7 @@ namespace Fishing.Scripts.Scenes
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
             tippingJar = new Button(new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center), true);
+            mailman = new Image(new Sprite(new Vector2(8,34+34), new Rectangle(0, 0, 26, 40), "Art/Characters/characters", "", Layer.Overlay),true,false);
         }
         private void SetupEvents()
         {
@@ -123,6 +128,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddUIELement(hud);
             uiCanvas.AddClickableElement(ovenButton);
             uiCanvas.AddClickableElement(tippingJar);
+            uiCanvas.AddUIELement(mailman);
         }
         private void AddElementsToComponents()
         {
@@ -171,6 +177,7 @@ namespace Fishing.Scripts.Scenes
             SetupEvents();
             LoadContent(Game1.contentManager);
             OnOvenLightChange(this, new OvenEventArgs { isLightTurnedOn = false });
+            DayNightSystem.OnHourPassEvent += OnHourPass;
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -199,6 +206,7 @@ namespace Fishing.Scripts.Scenes
             Game1.stateManager.SetActiveAndPause(true, "pauseScene");
 
         }
+        
         private void OnKeyboardPress(Object o,KeyboardInputEventArgs e)
         {
             if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
@@ -250,12 +258,42 @@ namespace Fishing.Scripts.Scenes
             tippingJar.buttonSprite.AddEffect(new Scale(1.3f, .15f, tippingJar.buttonSprite));
 
         }
+        private void OnHourPass(Object o,DateEventArgs e)
+        {
+            if(e.date.hours == postmanArrivalHour)
+            {
+                ShowPostman(true);
+            }else if(e.date.hours == postamnDepartureHour)
+            {
+                ShowPostman(false);
+            }
+        }
+        private void ShowPostman(bool show)
+        {
+            if (show)
+            {
+
+                mailman.SetActive(true);
+                mailman.objectToDraw.AddEffect(new Move(new Vector2(0, -1), .4f, mailman.objectToDraw, 78, goBackToOriginalState: false));
+            }
+            else
+            {
+
+                mailman.objectToDraw.AddEffect(new Move(new Vector2(0, 1), .4f, mailman.objectToDraw, 83, goBackToOriginalState: false, setActiveDelegate: mailman.SetActive));
+            }
+        }
         private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
         {
             if(!isActive) { return; }
             if (e.mouseButton == MouseButton.Right)
             {
                 openableMenus.ForEach(p => p.SetActive(false));
+            }else if (e.mouseButton == MouseButton.Left)
+            {
+                if (InputManager.GetMouseRect().Intersects(mailman.GetCollisionBox()))
+                {
+                    OpenMenu("newspaperScreen");
+                }
             }
         }
         public void GoToOcean()
@@ -292,10 +330,6 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.Update(gameTime);
                 components.ForEach(p => p.Update(gameTime));
             skybox.color = AmbienceManager.currentSkyboxColor;
-            if (InputManager.AreKeysBeingPressedDown(true, Microsoft.Xna.Framework.Input.Keys.J))
-            {
-                OpenMenu("newspaperScreen");
-            }
         }
 
         public override void DrawText(SpriteBatch spriteBatch)

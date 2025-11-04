@@ -238,7 +238,7 @@ namespace Fishing
             player = new Player();
 
             dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
-            DayNightSystem.SetTime(22, 0);
+            DayNightSystem.SetTime(4, 0);
 
             letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
