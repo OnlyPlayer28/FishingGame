@@ -27,6 +27,7 @@ namespace Fishing.Scripts.Scenes
     internal class RestaurantScene : IScene
     {
         private Sprite backdrop;
+        private Sprite counter;
         private Sprite window;
         private Sprite skybox;
         private Sprite windowView;
@@ -35,7 +36,7 @@ namespace Fishing.Scripts.Scenes
         private Plant tallPlant;
         private Sprite displayCounterWindow;
         private Image[] displayCounterSlots;
-        private Image mailman;
+        private Sprite mailman;
         private Rect ovenLight;
         private OpenCloseSign openSign;
         private ParticleEmmiter fryerParticles;
@@ -57,7 +58,6 @@ namespace Fishing.Scripts.Scenes
         internal List<IMenu> openableMenus { get; set; }
         private string[] restaurantTracks;
         public HUD hud { get; set; }
-        private Letter letterTest;
 
         private int postmanArrivalHour = 5;
         private int postamnDepartureHour = 7;
@@ -66,10 +66,12 @@ namespace Fishing.Scripts.Scenes
         private void InitializeSprites()
         {
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
-            tallPlant = new Plant(new Vector2(19, 31), Layer.Overlay, PlantType.PottedPlantTall);
-            backdrop = new Sprite(Vector2.Zero, new Vector2(128, 128), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop);
+            tallPlant = new Plant(new Vector2(19, 31), Layer.Backdrop-.0000201f, PlantType.PottedPlantTall);
+            backdrop = new Sprite(Vector2.Zero, new Vector2(128, 74), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop - .00002f);
+            counter = new Sprite(new Vector2(0,74), new Vector2(128, 54), new Vector2(0,74), "Art/Backdrops/restaurant", layer: Layer.Backdrop - .000022f);
             windowView = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/Windows", layer: Layer.Backdrop - .000016f);
             skybox = new Sprite(new Vector2(18, 13), new Vector2(94, 13), new Vector2(2, 54), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000015f);
+            mailman = new Sprite(new Vector2(8, 34 + 34), new Rectangle(0, 0, 26, 40), "Art/Characters/characters", "", Layer.Backdrop - .000021f).SetTransparency(0);
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000017f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
@@ -83,7 +85,6 @@ namespace Fishing.Scripts.Scenes
         }
         private void InitializeUI()
         {
-            letterTest = new Letter(Vector2.Zero, Vector2.Zero, 0.01f, uiCanvas, Game1.GetLocalizedText("BailoutTitle"),Game1.GetLocalizedText("BailoutText"),"letter");
             goToOceanButton = new Button(new Vector2(1, 2), new Vector2(10), layer: Layer.Overlay, onClickSound: "click")
                 .SetButtonSprite(new Sprite(new Vector2(1, 2), new Vector2(10, 10), new Vector2(28, 19), "Art/UI/UI"), Game1.contentManager).SetOnButtonCLickAction(GoToOcean);
             inventoryButton = new Button(new Sprite(new Vector2(91, 89), new Vector2(30, 34), new Vector2(70, 0), "Art/UI/UI", layer: Layer.Overlay), onClickSound: "fridge_opening_and_closing")
@@ -100,7 +101,6 @@ namespace Fishing.Scripts.Scenes
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
             tippingJar = new Button(new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center), true);
-            mailman = new Image(new Sprite(new Vector2(8,34+34), new Rectangle(0, 0, 26, 40), "Art/Characters/characters", "", Layer.Overlay),true,false);
         }
         private void SetupEvents()
         {
@@ -128,10 +128,10 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddUIELement(hud);
             uiCanvas.AddClickableElement(ovenButton);
             uiCanvas.AddClickableElement(tippingJar);
-            uiCanvas.AddUIELement(mailman);
         }
         private void AddElementsToComponents()
         {
+            components.Add(counter);
             components.Add(backdrop);
             components.Add(window);
             components.Add(windowView);
@@ -149,6 +149,7 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(ovenScreen);
             openableMenus.Add(newspaperMenu);
             components.Add(ovenLight);
+            components.Add(mailman);
             //components.Add(displayCounterWindow);
         }
         private void InitializeMenus()
@@ -192,6 +193,7 @@ namespace Fishing.Scripts.Scenes
         {
             uiCanvas.SetActive(active);
             if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], Game1.stateManager.currentScene.name,true); }
+            
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)
@@ -272,14 +274,15 @@ namespace Fishing.Scripts.Scenes
         {
             if (show)
             {
-
+                mailman.SetTransparency(1);
                 mailman.SetActive(true);
-                mailman.objectToDraw.AddEffect(new Move(new Vector2(0, -1), .4f, mailman.objectToDraw, 78, goBackToOriginalState: false));
+                mailman.AddEffect(new Move(new Vector2(0, -1), .4f, mailman, 78, goBackToOriginalState: false));
             }
             else
             {
-
-                mailman.objectToDraw.AddEffect(new Move(new Vector2(0, 1), .4f, mailman.objectToDraw, 83, goBackToOriginalState: false, setActiveDelegate: mailman.SetActive));
+                
+                mailman.AddEffect(new Move(new Vector2(0, 1), .4f, mailman, 83, goBackToOriginalState: false, setActiveDelegate: mailman.SetActive));
+                mailman.AddEffect(new Fade(.05f, mailman, .35f,goBackToOriginalState:false));
             }
         }
         private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
@@ -290,7 +293,7 @@ namespace Fishing.Scripts.Scenes
                 openableMenus.ForEach(p => p.SetActive(false));
             }else if (e.mouseButton == MouseButton.Left)
             {
-                if (InputManager.GetMouseRect().Intersects(mailman.GetCollisionBox()))
+                if (InputManager.GetMouseRect().Intersects(mailman.GetCollisionRect()))
                 {
                     OpenMenu("newspaperScreen");
                 }

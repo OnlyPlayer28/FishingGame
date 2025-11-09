@@ -29,7 +29,7 @@ namespace Fishing.Scripts.Upgrades
             this.iconBounds = iconBounds;
             this.upgradeType = upgradeType;
         }
-        public virtual void SetUpgradeToNextlevel()
+        public virtual void SetUpgradeToNextlevel(int levelToUpgradeTo)
         {
 
         }

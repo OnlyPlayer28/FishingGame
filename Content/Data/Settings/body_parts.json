@@ -118,5 +118,125 @@
     ],
     "bodyPart": "Hair",
     "name": "hair_4"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 0,
+      "Y": 0,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_2"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 26,
+      "Y": 0,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_3"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 52,
+      "Y": 0,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_4"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 0,
+      "Y": 16,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_5"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 26,
+      "Y": 16,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_6"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 52,
+      "Y": 16,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_7"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 78,
+      "Y": 16,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_8"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 78,
+      "Y": 0,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_9"
   }
 ]

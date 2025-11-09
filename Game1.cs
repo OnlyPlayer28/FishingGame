@@ -20,7 +20,6 @@ using Fishing.Core.Components;
 using Fishing.Scripts.Restaurant.Customers;
 using Core.Localization;
 using MonoSound;
-using Fishing.Scripts.Restaurant;
 using System.IO;
 using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.Crafting;
@@ -276,7 +275,7 @@ namespace Fishing
             }
             else if (devMode&& e.keys.First() == Keys.L)
             {
-                player.inventory.AddItem(1,1);
+                Game1.player.GiveMoney(100);
             }
             else if (devMode&&e.keys.First() == Keys.P)
             {

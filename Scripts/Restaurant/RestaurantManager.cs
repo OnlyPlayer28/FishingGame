@@ -40,24 +40,22 @@ namespace Fishing.Scripts.Restaurant
         public int? closingHourTemporary { get; private set; }
         #endregion General_Settings
         #region Customer_Settings
-        private int maxCostumersPerHour { get; set; } = 5;
-        private int currentCustomerCountPerHour { get; set; }
-        private int totalCustumersPerDay;
-        private float minTimeBetweenCustumers { get; set; } = 6;
-        private Vector2 customerSpawnPosition = new Vector2(50, 58);
+        public int maxCostumersPerHour { get; private set; } = 5;
+        public int currentCustomerCountPerHour { get;  set; }
+        public int totalCustumersPerDay { get; set; }
         #endregion Customer_Settings
         #region Restaurant_Stats
-        public Dictionary<int, int> itemsSoldToday { get; private set; }
-        public int numberOfCustomersToday { get; private set; } = 0;
-        public float averageSatisfactionToday { get; private set; } = 0f;
-        public int profitsToday { get; private set; }
+        public Dictionary<int, int> itemsSoldToday { get;  set; }
+        public int numberOfCustomersToday { get;  set; } = 0;
+        public float averageSatisfactionToday { get;  set; } = 0f;
+        public int profitsToday { get;  set; }
         public int tipsToday { get; private set; }
         public int moneyBalanceBelowZeroInRow { get; private set; } = 0;
         public bool isFirstTimeMoneyBalanceBelowWarningThreshold { get; private set; } = true;
         #endregion Restaurant_Stats
         #region GameSettings
-        public int taxPerCustomer { get; private set; } = 2;
-        public int rent { get; private set; } = 41;
+        public int taxPerCustomer { get;  set; } = 2;
+        public int rent { get;  set; } = 41;
         public int bankrupcyMoneyThreshold { get; private set; } = -1000;
         public int daysUntilBankrupcyIfBelowMoneyThreshold { get; private set; } = 5;
         public int warningMoneyThreshold { get; private set; } = -250;
@@ -68,19 +66,17 @@ namespace Fishing.Scripts.Restaurant
         public bool isPeakHour { get; private set; } = false;
         public bool wasLastDayBelowWarningThreshold { get;private set; } = false;
         public int daysInARowBelowThreshold { get; private set; } = 0;
-        private float customerTimer;
         public bool isOpen { get; private set; } = false;
         private bool isInResScene = false;
         private int moneyInTippingJar;
-        private Customer currentCustomer;
         public RestaurantMenu currentRestaurantMenu { get;private set; }
         public RestaurantState restaurantState { get; set; }
-        private CustomerPersonality[] customerPersonalities;
+
+        private CustomerManager customerManager;
 
         #region Events
         public EventHandler OnRestaurantOpenEvent { get;  set; }
         public EventHandler OnRestarantCloseEvent { get;  set; }
-        public EventHandler OnCustomerSpawnEvent { get; private set; }
         public EventHandler OnTipGivenEvent { get;  set; }
         public EventHandler OnRestaurantStatChangeEvent { get;set; }
         public EventHandler OnShiftEndEvent { get; set; }
@@ -89,14 +85,14 @@ namespace Fishing.Scripts.Restaurant
         {
             itemsSoldToday = new Dictionary<int, int>();
             currentRestaurantMenu = new RestaurantMenu(maxItemsPerMenu);
-            customerTimer = minTimeBetweenCustumers;
             restaurantName = name;
+            customerManager = new CustomerManager();
+            OnRestarantCloseEvent += customerManager.OnRestaurantClose;
+            OnRestaurantOpenEvent += customerManager.OnRestaurantOpen;
             DayNightSystem.OnHourPassEvent += OnHourPass;
             DayNightSystem.OnNewDayEvent += OnDayPass;
             OnShiftEndEvent += OnShiftEnd;
-            OnCustomerSpawnEvent+= OnCustomerSpawn;
 
-            customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
             itemsSoldToday.Add(-1, 1);
             Game1.stateManager.OnSceneChangedEvent += OnGameSceneChanged;
             restaurantState = RestaurantState.PermanentlyClosed;
@@ -155,35 +151,6 @@ namespace Fishing.Scripts.Restaurant
                 stats += $"\n {i + 1}. {Game1.GetItem(itemsSoldToday.Keys.ToArray()[i]).name}";
             }
             return stats;
-        }
-        private void OnCustomerSpawn(Object o,EventArgs e)
-        {
-            GenerateNextCustomerWaitTime();
-            if (currentRestaurantMenu.IsEmpty()) { return; }
-            DisplayCounterScreen displayCounter = ((RestaurantScene)Game1.stateManager.currentScene).displayCounterScreen;
-
-            if(currentCustomerCountPerHour>=(isPeakHour?maxCostumersPerHour*(1+peakHourMultiplier):maxCostumersPerHour)) { return; }
-            currentCustomerCountPerHour++;
-            restaurantState = RestaurantState.CustomerWaiting;
-            currentCustomer = new Customer(customerSpawnPosition, customerPersonalities[0],currentRestaurantMenu,displayCounter,((RestaurantScene)Game1.stateManager.GetGameState("restaurantScene")).uiCanvas);
-            currentCustomer.OnCustomerLeaveEvent += OnCustomerLeave;
-        }
-        private void OnCustomerLeave(Object o,CustomerReportEventArgs e)
-        {
-
-            if (itemsSoldToday.ContainsKey(-1)) itemsSoldToday.Remove(-1);
-            if (itemsSoldToday.ContainsKey(e.foodOrderedID)) { itemsSoldToday[e.foodOrderedID]++; } else { itemsSoldToday.Add(e.foodOrderedID, 1);}
-            averageSatisfactionToday =numberOfCustomersToday==0?e.satisfaction: (averageSatisfactionToday+e.satisfaction)/2;
-            itemsSoldToday.OrderBy(p => p.Value);
-            restaurantState = RestaurantState.NoCustomer;
-            currentCustomer = null;
-            numberOfCustomersToday++;
-            if(e.satisfaction != 0) { profitsToday += currentRestaurantMenu.GetMenuItem(e.foodOrderedID).price; }
-            OnRestaurantStatChangeEvent?.Invoke(this, e);
-        }
-        private void GenerateNextCustomerWaitTime()
-        {
-            customerTimer = (isPeakHour?(1 - peakHourMultiplier):1) * (minTimeBetweenCustumers+( (float)currentCustomerCountPerHour/2)+ReferenceHolder.random.Next(1,4));
         }
         private void OnShiftEnd(Object o,EventArgs e)
         {
@@ -255,26 +222,12 @@ namespace Fishing.Scripts.Restaurant
         }
         public void Update(GameTime gameTime)
         {
-            if (restaurantState!=RestaurantState.PermanentlyClosed&&isOpen) 
-            {
-                if (isInResScene&&restaurantState == RestaurantState.NoCustomer)
-                {
-                    customerTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if (customerTimer <= 0)
-                    {
-                        customerTimer = 100;
-                        
-                        OnCustomerSpawnEvent?.Invoke(this, EventArgs.Empty);
-                    }
-                }
-
-                currentCustomer?.Update(gameTime);
-            }
+            customerManager.Update(gameTime);
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            currentCustomer?.Draw(spriteBatch);
+            customerManager.Draw(spriteBatch);
         }
 
     }

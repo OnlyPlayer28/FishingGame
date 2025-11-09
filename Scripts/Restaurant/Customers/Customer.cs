@@ -6,7 +6,6 @@ using Core.Effects;
 using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
-using Fishing.Scripts.Restaurant.Customers;
 using Fishing.Scripts.Scenes;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
@@ -20,7 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Fishing.Scripts.Restaurant
+namespace Fishing.Scripts.Restaurant.Customers
 {
     public struct EmotionSpriteContainer
     {
@@ -62,7 +61,8 @@ namespace Fishing.Scripts.Restaurant
         private CustomerPersonality personality;
 
         public EventHandler<CustomerReportEventArgs> OnCustomerLeaveEvent { get; set; }
-        private bool hasReceivedFood { get; set; } = false;
+
+        private bool hasReceivedFood  = false;
         private bool isHoveringOverCharacter = false;
         private bool orderedFromDisplayCounter = false;
         private Sprite thoughtBubble;
@@ -88,15 +88,9 @@ namespace Fishing.Scripts.Restaurant
             thoughtBubble = new Sprite(customerSpawnPosition+new Vector2(30,-40), new Rectangle(0, 54, 20, 25), "Art/UI/UI", layer: Layer.EntityOverlay).SetTransparency(0);
             this.personality = personality;
 
-            torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Entity);
-            hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Entity); 
-            head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Entity);
-            torso.setPosition(torso.position + customerSpawnPosition);
-            head.setPosition(head.position+customerSpawnPosition + new Vector2(torso.size.X / 5, (-head.size.Y)+1));
-            hair.setPosition(hair.position+head.getPosition());
-            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Entity-.00001f);
+            SetupCustomerAppearance(customerSpawnPosition);
 
-            hitBox = new Button(Helper.GetRectFromVector2(new Vector2(torso.getPosition().X, head.getPosition().Y), new Vector2(torso.size.X, (torso.getPosition().Y + torso.size.Y) - head.getPosition().Y)), Color.Pink, Color.Transparent, Layer.EntityOverlay,onClickSound:"click", isActive: true);
+            hitBox = new Button(Helper.GetRectFromVector2(new Vector2(torso.getPosition().X, head.getPosition().Y), new Vector2(torso.size.X, torso.getPosition().Y + torso.size.Y - head.getPosition().Y)), Color.Pink, Color.Transparent, Layer.EntityOverlay,onClickSound:"click", isActive: true);
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
 
@@ -116,15 +110,27 @@ namespace Fishing.Scripts.Restaurant
             Order(menuToChooseFrom, displayCounterToChooseFrom);
 
         }
+        
         private Sprite GetRandomBodyPartSprite(Part bodyPart)
         {
-            var bodyPartsFound = Game1.bodyParts.FindAll(p => p.bodyPart == bodyPart).ToArray();
+            var bodyPartsFound = Game1.bodyParts.FindAll(p => p.bodyPart == bodyPart&& personality.clothing.Contains( p.name)).ToArray();
             BodyPart bodyPartFound = bodyPartsFound[ReferenceHolder.random.Next(0, bodyPartsFound.Length)];
             return new Sprite(bodyPartFound.GetSprite()).SetColor(bodyPartFound.GetColor());
         }
-        private void SetEmotion()
+        private void SetupCustomerAppearance(Vector2 spawnPositon)
         {
+            torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Entity);
+            hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Entity);
+            head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Entity);
+            torso.setPosition(torso.position + spawnPositon);
+            head.setPosition(head.position + spawnPositon + new Vector2(torso.size.X / 5, -head.size.Y + 1));
+            hair.setPosition(hair.position + head.getPosition());
 
+            SetEmotion(Emotion.Content);
+        }
+        private void SetEmotion(Emotion emotion)
+        {
+            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Entity - .00001f);
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
         {
@@ -230,8 +236,8 @@ namespace Fishing.Scripts.Restaurant
 
 
         }
-        private float CalculateSatisfaction() => (waitTime / personality.maxWaitTimeBeforeLeave)*satisfactionMultiplier;
-        private void OnLeave(Object o,CustomerReportEventArgs e)
+        private float CalculateSatisfaction() => waitTime / personality.maxWaitTimeBeforeLeave*satisfactionMultiplier;
+        private void OnLeave(object o,CustomerReportEventArgs e)
         {
             canvas.RemoveElement(progressBar);
             canvas.RemoveElement(hitBox);

@@ -24,12 +24,14 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             {
                 new UpgradeContainer(this.position,this.size,this.layer,canvas,Upgrades.Upgrades.marketingUpgrade),
                 new UpgradeContainer(this.position+new Vector2(0,11),this.size,this.layer,canvas,Upgrades.Upgrades.accountantUpgrade),
-                new UpgradeContainer(this.position+new Vector2(0,22),this.size,this.layer,canvas,Upgrades.Upgrades.fishingRodUpgrade)
+                new UpgradeContainer(this.position+new Vector2(0,22),this.size,this.layer,canvas,Upgrades.Upgrades.fishingRodUpgrade),
+                new UpgradeContainer(this.position+new Vector2(0,33),this.size,this.layer,canvas,Upgrades.Upgrades.newspaperAdUpgrade),
+                new UpgradeContainer(this.position+new Vector2(0,44), this.size,this.layer,canvas,Upgrades.Upgrades.propertyPurchaseUpgrade)
             };
 
             foreach (var item in upgradeContainers)
             {
-                item.SetCurrentLevel(1);
+                item.SetCurrentLevel(0);
                 item.OnDropdownOpenedEvent += OnDropdownOpened;
             }
             LoadContent(Game1.contentManager);

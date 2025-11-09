@@ -8,7 +8,8 @@
         "$values": [1]
       },
       "maxWaitTimeBeforeLeave": 35,
-      "chanceToSpawn": 0.8
+      "chanceToSpawn": 0.8,
+	  "clothing":{"$values":["head_1","torso_1","torso_2","torso_3","torso_4","torso_5","torso_6","torso_7","torso_8","torso_9","hair_1","hair_2","hair_3","hair_4"]}
     },
     {
       "personalityName": "Homeless",
@@ -18,7 +19,8 @@
         "$values": []
       },
       "maxWaitTimeBeforeLeave": -1,
-      "chanceToSpawn": 0.01
+      "chanceToSpawn": 0.01,
+	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
     },    
 	{
       "personalityName": "Rich",
@@ -28,7 +30,8 @@
         "$values": []
       },
       "maxWaitTimeBeforeLeave": 45,
-      "chanceToSpawn": 0.05
+      "chanceToSpawn": 0.05,
+	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
     },    
 	{
       "personalityName": "BusinessWorker",
@@ -38,7 +41,8 @@
         "$values": []
       },
       "maxWaitTimeBeforeLeave": 25,
-      "chanceToSpawn": 0.07
+      "chanceToSpawn": 0.07,
+	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
     },
   ]
 }

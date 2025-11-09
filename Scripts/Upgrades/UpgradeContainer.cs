@@ -39,7 +39,7 @@ namespace Fishing.Scripts.Upgrades
         public EventHandler OnUpgradeEvent;
 
         private IActive[] dropdownUI;
-        private int currentLevel = 1;
+        private int currentLevel = 0;
         public EventHandler OnDropdownOpenedEvent;
         public EventHandler OnUpgradeInitiatedEvent { get; set; }
         public UpgradeContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, Upgrade upgradeType,string name = "defaultMenu") 
@@ -55,7 +55,7 @@ namespace Fishing.Scripts.Upgrades
             upgradeCost = new Text(this.position + new Vector2(70,23), upgradeInfo.costPerLevels[0].ToString()+"g", Color.White, Game1.Font_Big, layer: layer - .0002f);
             upgradeButton = new Button(new Sprite(this.position+new Vector2(90,20), new Rectangle(0, 79, 9, 11), "Art/UI/UI", layer:layer-.0003f,name:"upgradeButton"),false)
                 .SetButtonIcon(new Sprite(Vector2.Zero,new Rectangle(41,30,5,7),"Art/UI/UI"),Game1.contentManager,new Vector2(2));
-            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 1/" + upgradeInfo.costPerLevels.Length, Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
+            upgradeProgression = new Text(this.position + new Vector2(3, 23), "level 0/" + upgradeInfo.costPerLevels.Length, Color.Wheat, Game1.Font_Big, layer: layer - .0002f);
             clickAreaButton = new Button(backdrop.position, backdrop.size, layer - .0001f,"clickArea",false);
 
             moreInfoDropdown.OnButtonClickEvent += OnButtonClick;
@@ -147,9 +147,9 @@ namespace Fishing.Scripts.Upgrades
             if(currentLevel == level) { return; }
             currentLevel = level;
             upgradeProgression.text = Game1.GetLocalizedText("UpgradeProgression", currentLevel.ToString(), upgradeInfo.costPerLevels.Length.ToString());
-            if (currentLevel <= upgradeInfo.costPerLevels.Length - 1)
+            if (currentLevel < upgradeInfo.costPerLevels.Length )
             {
-                upgradeCost.text = upgradeInfo.costPerLevels[currentLevel-1].ToString() + "g";
+                upgradeCost.text = upgradeInfo.costPerLevels[currentLevel].ToString() + "g";
             }
             else
             {

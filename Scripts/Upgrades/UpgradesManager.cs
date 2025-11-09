@@ -8,13 +8,16 @@ namespace Fishing.Scripts.Upgrades
 {
     internal static class UpgradesManager
     {
+        //TODO: THIS NEEDS TO BE SAVED TO A SAVE FILE
         public static Dictionary<Upgrade, int> upgradesContainer { get; private set; }
         static UpgradesManager()
         {
             upgradesContainer = new Dictionary<Upgrade, int>();
-            upgradesContainer.Add(Upgrades.marketingUpgrade, 1);
-            upgradesContainer.Add(Upgrades.accountantUpgrade, 1);
-            upgradesContainer.Add(Upgrades.fishingRodUpgrade, 1);
+            upgradesContainer.Add(Upgrades.marketingUpgrade, 0);
+            upgradesContainer.Add(Upgrades.accountantUpgrade, 0);
+            upgradesContainer.Add(Upgrades.fishingRodUpgrade, 0);
+            upgradesContainer.Add(Upgrades.newspaperAdUpgrade, 0);
+            upgradesContainer.Add(Upgrades.propertyPurchaseUpgrade, 0);
         }
         public static void Upgrade(Type upgradeType,out bool success)
         {
@@ -26,7 +29,7 @@ namespace Fishing.Scripts.Upgrades
             {
                 Game1.player.GiveMoney(-@object.costPerLevels[currentLevel]);
                 upgradesContainer[@object] += 1;
-                @object.SetUpgradeToNextlevel();
+                @object.SetUpgradeToNextlevel(upgradesContainer[@object]);
                 success = true;
             }
             else
