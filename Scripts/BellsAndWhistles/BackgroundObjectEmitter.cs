@@ -16,14 +16,16 @@ namespace Fishing.Scripts.BellsAndWhistles
         private List<IComponent> sceneComponents;
 
         private float timer;
-        private float timeBetweenSpawns;
+        private int maxTimeBetweenSpawns;
+        private int minTimeBetweensSpawns;
         private float layerToSpawnObjectsAt;
-        public BackgroundObjectEmitter(string pathOfBackgroundObjects, List<IComponent> sceneComponents,float timeBetweenSpawns,float layerToSpawnObjectsAt = 0)
+        public BackgroundObjectEmitter(string pathOfBackgroundObjects, List<IComponent> sceneComponents,int minTimeBetweensSpawns, int maxTimeBetweenSpawns,float layerToSpawnObjectsAt = 0)
         {
             currentObjectsOnScreen = new List<BackgroundMovingObject>();
             this.objectHolder = FileWriter.ReadJson<BackgroundMovingObject[]>(pathOfBackgroundObjects, false);
             this.sceneComponents = sceneComponents;
-            this.timeBetweenSpawns = timeBetweenSpawns;
+            this.minTimeBetweensSpawns = minTimeBetweensSpawns;
+            this.maxTimeBetweenSpawns = maxTimeBetweenSpawns;
 
             timer = 0;
             this.layerToSpawnObjectsAt = layerToSpawnObjectsAt;
@@ -35,9 +37,10 @@ namespace Fishing.Scripts.BellsAndWhistles
         }
         private void Spawn()
         {
-            //BackgroundMovingObject @object = objectHolder[ReferenceHolder.random.Next(0,objectHolder.Length)].GetCopy();
-            BackgroundMovingObject @object = objectHolder[1].GetCopy();
+            BackgroundMovingObject @object = objectHolder[ReferenceHolder.random.Next(0,objectHolder.Length)].GetCopy();
+            //BackgroundMovingObject @object = objectHolder[1].GetCopy();
             currentObjectsOnScreen.Add(@object);
+
             //if this doesnt work, use events 
             sceneComponents.Add(@object);
             @object.OnDestroyEvent += OnObjectDeath;
@@ -45,13 +48,14 @@ namespace Fishing.Scripts.BellsAndWhistles
             @object.movingSprite.layer = layerToSpawnObjectsAt;
             @object.LoadContent(Game1.contentManager);
         }
+        private float GenerateNextWaitTime() => ReferenceHolder.random.Next(minTimeBetweensSpawns, maxTimeBetweenSpawns + 1);
         public void Update(GameTime gameTime)
         {
             timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(timer <=0)
             {
                 Spawn();
-                timer = timeBetweenSpawns;
+                timer = GenerateNextWaitTime();
             }
         }
     }

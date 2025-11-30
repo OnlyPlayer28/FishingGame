@@ -238,5 +238,50 @@
     ],
     "bodyPart": "Torso",
     "name": "torso_9"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 0,
+      "Y": 32,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_10"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 26,
+      "Y": 32,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_11"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 52,
+      "Y": 32,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_12"
   }
 ]

@@ -73,7 +73,7 @@ namespace Fishing.Scripts.Scenes
             skybox = new Sprite(new Vector2(18, 13), new Vector2(94, 13), new Vector2(2, 54), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000015f);
             mailman = new Sprite(new Vector2(8, 34 + 34), new Rectangle(0, 0, 26, 40), "Art/Characters/characters", "", Layer.Backdrop - .000021f).SetTransparency(0);
             window = new Sprite(new Vector2(18, 13), new Vector2(92, 39), new Vector2(2, 2), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .000017f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
-            displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer: Layer.Backdrop - .00001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
+            displayCounterWindow = new Sprite(new Vector2(24, 68), new Rectangle(0, 39, 39, 13), "Art/Backdrops/window_overlay", layer:Layer.Overlay-.0000001f).SetColor(Helper.HexToRgb("#43546e")).SetTransparency(.25f);
             warningSign = new Sprite(new Vector2(83, 73), new Rectangle(10, 9, 3, 9), "Art/UI/UI", layer: Layer.Overlay).SetTransparency(0);
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
@@ -128,6 +128,7 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.AddUIELement(hud);
             uiCanvas.AddClickableElement(ovenButton);
             uiCanvas.AddClickableElement(tippingJar);
+            uiCanvas.AddUIELement(new Image(displayCounterWindow, true, true));
         }
         private void AddElementsToComponents()
         {
@@ -234,7 +235,7 @@ namespace Fishing.Scripts.Scenes
                 if (displayCounterSlots[i] != null)
                 {
                     displayCounterSlots[i].LoadContent(Game1.contentManager);
-                    uiCanvas.AddUIELement(new Image((displayCounterSlots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X).SetLayer(Layer.Overlay - .000001f),true,isActive));
+                    uiCanvas.AddUIELement(new Image((displayCounterSlots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X).SetLayer(displayCounterButton.layer - .000001f),true,isActive));
                 }
             }
         }

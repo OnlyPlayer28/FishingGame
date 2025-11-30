@@ -23,6 +23,27 @@
   {
     "spriteData": {
       "path": "Art/Props/enviroment",
+      "spriteName": "seagull_group",
+      "mainSpriteTilemapPosition": {
+          "X": 58,"Y": 5,"Width": 10,"Height": 4
+      },
+      "animationFrames": [
+        {"X": 58,"Y": 5,"Width": 10,"Height": 4},
+        {"X": 68,"Y": 5,"Width": 10,"Height": 4}
+      ],
+      "animationFPS": 4
+    },
+    "movementDirection": "Right",
+    "soundToMake": "seagull_chirp",
+    "soundGeneratingInterval": 1.5,
+	"soundGeneratingIntervalVariance": 0.5,
+    "movementSpeed": 15.0,
+	"spawnChance": 0.8,
+	"minAndMaxYSpawnPos": "8, 27"
+  },
+  {
+    "spriteData": {
+      "path": "Art/Props/enviroment",
       "spriteName": "boat_1",
       "mainSpriteTilemapPosition": {
           "X": 58,"Y": 0,"Width": 5,"Height": 5

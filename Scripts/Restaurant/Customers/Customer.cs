@@ -73,6 +73,8 @@ namespace Fishing.Scripts.Restaurant.Customers
 
         private float satisfactionMultiplier = 1f;
 
+        private Vector2 spawnPosition;
+
         #region Appearance
         private Sprite head;
         private Sprite torso;
@@ -82,6 +84,7 @@ namespace Fishing.Scripts.Restaurant.Customers
 
         public Customer(Vector2 customerSpawnPosition,CustomerPersonality personality,RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom,Canvas canvas)
         {
+            this.spawnPosition = customerSpawnPosition;
             foodWanted = new MenuItem();
             AudioManager.PlayCue("bell");
 
@@ -89,8 +92,10 @@ namespace Fishing.Scripts.Restaurant.Customers
             this.personality = personality;
 
             SetupCustomerAppearance(customerSpawnPosition);
+            AddFadeEffect();
 
-            hitBox = new Button(Helper.GetRectFromVector2(new Vector2(torso.getPosition().X, head.getPosition().Y), new Vector2(torso.size.X, torso.getPosition().Y + torso.size.Y - head.getPosition().Y)), Color.Pink, Color.Transparent, Layer.EntityOverlay,onClickSound:"click", isActive: true);
+
+            hitBox = new Button(Helper.GetRectFromVector2(new Vector2(torso.getPosition().X, head.getPosition().Y-50), new Vector2(torso.size.X, torso.getPosition().Y + torso.size.Y - head.getPosition().Y)), Color.Transparent, Color.Transparent, Layer.EntityOverlay,onClickSound:"click", isActive: true);
             waitTime = this.personality.maxWaitTimeBeforeLeave;
 
 
@@ -117,20 +122,47 @@ namespace Fishing.Scripts.Restaurant.Customers
             BodyPart bodyPartFound = bodyPartsFound[ReferenceHolder.random.Next(0, bodyPartsFound.Length)];
             return new Sprite(bodyPartFound.GetSprite()).SetColor(bodyPartFound.GetColor());
         }
+        private void AddFadeEffect(bool fadeIn = true)
+        {
+            if(fadeIn)
+            {
+                torso.transparency = 0f;
+                head.transparency = 0f;
+                hair.transparency = 0f;
+                expression.transparency = 0f;
+                torso.setPosition(torso.position + spawnPosition);
+                head.setPosition(head.position + spawnPosition + new Vector2(torso.size.X / 5, -head.size.Y + 1));
+                hair.setPosition(hair.position + head.getPosition());
+                expression.setPosition(head.position + new Vector2(0, 50));
+
+                torso.setPosition(torso.position + new Vector2(0, 50));
+                head.setPosition(head.position + new Vector2(0, 50));
+                hair.setPosition(hair.position + new Vector2(0, 50));
+
+                torso.AddEffect(new Move(new Vector2(0, -1), .4f, torso, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f,torso,goBackToOriginalState:false));
+                head.AddEffect(new Move(new Vector2(0, -1), .4f, head, 112, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f,head,goBackToOriginalState:false));
+                hair.AddEffect(new Move(new Vector2(0, -1), .4f, hair, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f, hair, goBackToOriginalState: false));
+                expression.AddEffect(new Move(new Vector2(0, -1), .4f, expression, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f, expression, goBackToOriginalState: false));
+
+            }
+            else
+            {
+                torso.AddEffect(new Move(new Vector2(0, 1), .4f, torso, 112f, goBackToOriginalState: false)).AddEffect(new Fade(.4f, torso, goBackToOriginalState: false));
+                head.AddEffect(new Move(new Vector2(0, 1), .4f, head, 112, goBackToOriginalState: false)).AddEffect(new Fade(.4f, head, goBackToOriginalState: false));
+                hair.AddEffect(new Move(new Vector2(0, 1), .4f, hair, 112f, goBackToOriginalState: false)).AddEffect(new Fade(.4f, hair, goBackToOriginalState: false));
+            }
+        }
         private void SetupCustomerAppearance(Vector2 spawnPositon)
         {
-            torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Entity);
-            hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Entity);
-            head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Entity);
-            torso.setPosition(torso.position + spawnPositon);
-            head.setPosition(head.position + spawnPositon + new Vector2(torso.size.X / 5, -head.size.Y + 1));
-            hair.setPosition(hair.position + head.getPosition());
+            torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Backdrop - .000021f);
+            hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Backdrop - .0000212f);
+            head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Backdrop - .000021f);
 
             SetEmotion(Emotion.Content);
         }
         private void SetEmotion(Emotion emotion)
         {
-            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Entity - .00001f);
+            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Backdrop - .0000213f);
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
         {
@@ -239,6 +271,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         private float CalculateSatisfaction() => waitTime / personality.maxWaitTimeBeforeLeave*satisfactionMultiplier;
         private void OnLeave(object o,CustomerReportEventArgs e)
         {
+            AddFadeEffect(false);
             canvas.RemoveElement(progressBar);
             canvas.RemoveElement(hitBox);
         }
@@ -251,6 +284,10 @@ namespace Fishing.Scripts.Restaurant.Customers
         public void Update(GameTime gameTime)
         {
             thoughtBubble.Update(gameTime);
+            torso.Update(gameTime);
+            head.Update(gameTime);
+            hair.Update(gameTime);
+            expression.Update(gameTime);
             try
             {
                 thoughtBubbleFoodIcon.Update(gameTime);
@@ -265,7 +302,7 @@ namespace Fishing.Scripts.Restaurant.Customers
                 OnCustomerLeaveEvent?.Invoke(this,new CustomerReportEventArgs() { satisfaction = 0,foodOrderedID = foodWanted.ID});
             }
             
-
+            if(Game1.stateManager.currentScene.GetType() != typeof(RestaurantScene)) { return; }
             if (InputManager.GetMouseRect().Intersects(hitBox.buttonSpriteSimple.GetCollision()))
             {
                 if (!isHoveringOverCharacter)

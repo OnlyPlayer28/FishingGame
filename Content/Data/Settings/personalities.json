@@ -18,9 +18,9 @@
       "foodPreferences": {
         "$values": []
       },
-      "maxWaitTimeBeforeLeave": -1,
+      "maxWaitTimeBeforeLeave": 20,
       "chanceToSpawn": 0.01,
-	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
+	  "clothing":{"$values":["head_1","torso_11","torso_12","hair_1","hair_2","hair_3","hair_4"]}
     },    
 	{
       "personalityName": "Rich",
@@ -31,18 +31,7 @@
       },
       "maxWaitTimeBeforeLeave": 45,
       "chanceToSpawn": 0.05,
-	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
-    },    
-	{
-      "personalityName": "BusinessWorker",
-      "minTipAmount": 2,
-      "maxTipAmount": 30,
-      "foodPreferences": {
-        "$values": []
-      },
-      "maxWaitTimeBeforeLeave": 25,
-      "chanceToSpawn": 0.07,
-	  "clothing":{"$values":["head_1","torso_1","hair_1","hair_2","hair_3","hair_4"]}
-    },
+	  "clothing":{"$values":["head_1","torso_10","hair_1","hair_2","hair_3","hair_4"]}
+    } 
   ]
 }

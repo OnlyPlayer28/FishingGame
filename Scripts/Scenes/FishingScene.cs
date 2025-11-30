@@ -81,7 +81,7 @@ namespace Fishing.Scripts.Scenes
             skybox = new Line(Vector2.Zero,new Vector2(128,51),Color.White,Layer.Backdrop-.001f);
             goToRestaurantButton = new Button(new Sprite(new Vector2(116, 116), new Vector2(10, 10), new Vector2(18, 19), "Art/UI/UI", layer: Layer.UI), true, "click").SetOnButtonCLickAction(OnRestaurantButtonClick);
             inputField = new InputField(Vector2.One + new Vector2(1000), new Vector2(25, 10), 0, uiCanvas, true, Game1.Font_Big);
-            backgroundObjectEmitter = new BackgroundObjectEmitter(Game1.contentManager.RootDirectory + "/Data/Settings/fishingBackgroundObjects.json", components, 10, Layer.Entity);
+            backgroundObjectEmitter = new BackgroundObjectEmitter(Game1.contentManager.RootDirectory + "/Data/Settings/fishingBackgroundObjects.json", components, 10,20, Layer.Entity);
 
             uiCanvas.AddUIELement(hud);
             components.Add(backgroundSprite);

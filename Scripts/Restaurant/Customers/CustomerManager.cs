@@ -42,10 +42,12 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private CustomerPersonality GenerateCustomerPersonality()
         {
-            return customerPersonalities[0];
+
+            return customerPersonalities[ReferenceHolder.random.Next(0,customerPersonalities.Length)];
         }
         public void Draw(SpriteBatch spriteBatch)
         {
+            if(Game1.stateManager.currentScene.GetType() != typeof(RestaurantScene)) { return; }
             currentCustomer?.Draw(spriteBatch);
         }
 
@@ -72,6 +74,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private void OnCustomerLeave(Object o,CustomerReportEventArgs e)
         {
+            //TODO: dleete customer after all of their effects ended??
             currentCustomer = null;
             canSpawnNewCustomers = Game1.player.restaurantManager.isOpen? true: false;
 
@@ -86,7 +89,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         public void Update(GameTime gameTime)
         {
-            if (canSpawnNewCustomers)
+            if (Game1.stateManager.currentScene.GetType() == typeof(RestaurantScene)&&canSpawnNewCustomers)
             {
                 customerSpawnTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
                 if(customerSpawnTimer <= 0)

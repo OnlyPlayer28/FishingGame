@@ -35,5 +35,30 @@
       }
     ],
     "animationFPS": 4
+  },
+  {
+    "path": "Art/Props/enviroment",
+    "spriteName": "seagull_group",
+    "mainSpriteTilemapPosition": {
+      "X": 58,
+      "Y": 5,
+      "Width": 10,
+      "Height": 4
+    },
+    "animationFrames": [
+      {
+        "X": 58,
+        "Y": 5,
+        "Width": 10,
+        "Height": 4
+      },
+      {
+        "X": 68,
+        "Y": 5,
+        "Width": 10,
+        "Height": 4
+      }
+    ],
+    "animationFPS": 4
   }
 ]
