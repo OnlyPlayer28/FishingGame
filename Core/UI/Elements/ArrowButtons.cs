@@ -16,10 +16,12 @@ namespace Core.UI.Elements
     {
         public float value;
         public string name;
+        public float lastValue;
     }
     public class ArrowButtons : ICLickable, IUIElement
     {
         public float value { get; private set; } = 0;
+        public float lastValue { get; private set; } = 0;
         private bool loopValueOnBoundaryReached = true;
         public float valueIncrement { get; private set; } = 1f;
         private Button[] arrows = new Button[2];
@@ -62,6 +64,7 @@ namespace Core.UI.Elements
         }
         public ArrowButtons SetValue(float value)
         {
+            lastValue = value;
             this.value = value;
             return this;
         }
@@ -88,9 +91,10 @@ namespace Core.UI.Elements
         private void OnArrowsClick(object o,ButtonEventArgs e)
         {
             if (loopValueOnBoundaryReached&&minAndMaxValues.Value.X ==minAndMaxValues.Value.Y) { return; }
+            lastValue = value;
             if (e.buttonRef.name == "left") { value = minAndMaxValues is null ? value - valueIncrement : (value == minAndMaxValues.Value.X ? (loopValueOnBoundaryReached? minAndMaxValues.Value.Y:minAndMaxValues.Value.X ): value - valueIncrement); }
             else { value = minAndMaxValues is null ? value + valueIncrement : value == minAndMaxValues.Value.Y ? loopValueOnBoundaryReached? minAndMaxValues.Value.X:minAndMaxValues.Value.Y : value + valueIncrement; }
-            OnValueChangedEvent?.Invoke(this,new ArrowButtonsEventArgs { value = value ,name=name});
+            OnValueChangedEvent?.Invoke(this,new ArrowButtonsEventArgs { value = value ,name=name,lastValue = lastValue});
         }
         public override void OnMouseClick()
         {
@@ -106,6 +110,7 @@ namespace Core.UI.Elements
 
         public override void Update(GameTime gameTime)
         {
+            //what is this?
             /*if(!isActive && arrows[0].isActive) { arrows[0].isActive = false; arrows[1].isActive = false; }
             else  if(isActive&& !arrows[0].isActive) { arrows[0].isActive = true; arrows[1].isActive = true; }*/
             if(!isActive){return;}

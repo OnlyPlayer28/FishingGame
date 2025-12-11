@@ -10,6 +10,7 @@ using Core.UI.Elements;
 using Fishing.Core;
 using Fishing.Scripts.Ambience;
 using Fishing.Scripts.BellsAndWhistles;
+using Fishing.Scripts.Crafting;
 using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.NotificationSystem;
 using Fishing.Scripts.UI;
@@ -49,6 +50,7 @@ namespace Fishing.Scripts.Scenes
         private Button cashRegister;
         private Button tippingJar;
         private Button ovenButton;
+
         public InventoryScreen inventoryScreen { get; private set; }
         public CuttingBoardScreen cuttingBoardScreen { get; private set; }
         public DisplayCounterScreen displayCounterScreen { get; private set; }
@@ -102,6 +104,7 @@ namespace Fishing.Scripts.Scenes
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
             tippingJar = new Button(new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center), true);
         }
+
         private void SetupEvents()
         {
             Game1.disableHUDGloballyEvent += OnHUDDisable;

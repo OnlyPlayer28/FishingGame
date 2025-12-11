@@ -283,5 +283,20 @@
     ],
     "bodyPart": "Torso",
     "name": "torso_12"
+  },
+  {
+    "texturePath": "Art/Characters/clothing",
+    "spriteRect": {
+      "X": 78,
+      "Y": 32,
+      "Width": 26,
+      "Height": 16
+    },
+	"origin": "0, 0",
+    "colorVariations": [
+		{"R": 255,"G": 255,"B": 255,"A": 255}
+    ],
+    "bodyPart": "Torso",
+    "name": "torso_13"
   }
 ]

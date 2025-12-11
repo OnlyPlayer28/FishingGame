@@ -59,6 +59,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         private MenuItem foodWanted { get; set; }
 
         private CustomerPersonality personality;
+        private Emotion currentEmotion;
 
         public EventHandler<CustomerReportEventArgs> OnCustomerLeaveEvent { get; set; }
 
@@ -162,7 +163,9 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private void SetEmotion(Emotion emotion)
         {
-            expression = Game1.faceExpressions.First(p => p.emotionType == Emotion.Content).GetSprite().setPosition(head.position).SetLayer(Layer.Backdrop - .0000213f);
+            currentEmotion = emotion;
+            expression = Game1.faceExpressions.First(p => p.emotionType == emotion).GetSprite().setPosition(head.position).SetLayer(Layer.Backdrop - .0000213f);
+            expression.LoadContent(Game1.contentManager);
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
         {
@@ -301,8 +304,15 @@ namespace Fishing.Scripts.Restaurant.Customers
             {
                 OnCustomerLeaveEvent?.Invoke(this,new CustomerReportEventArgs() { satisfaction = 0,foodOrderedID = foodWanted.ID});
             }
-            
-            if(Game1.stateManager.currentScene.GetType() != typeof(RestaurantScene)) { return; }
+            if(currentEmotion!= Emotion.Annoyed&& waitTime <= progressBar.maxValue / 4f)
+            {
+                SetEmotion(Emotion.Annoyed);
+            }else if(currentEmotion != Emotion.Normal&& currentEmotion != Emotion.Annoyed&&waitTime <= progressBar.maxValue / 2f)
+            {
+                SetEmotion(Emotion.Normal);
+            }
+
+            if (Game1.stateManager.currentScene.GetType() != typeof(RestaurantScene)) { return; }
             if (InputManager.GetMouseRect().Intersects(hitBox.buttonSpriteSimple.GetCollision()))
             {
                 if (!isHoveringOverCharacter)

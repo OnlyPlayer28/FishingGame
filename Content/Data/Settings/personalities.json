@@ -31,7 +31,7 @@
       },
       "maxWaitTimeBeforeLeave": 45,
       "chanceToSpawn": 0.05,
-	  "clothing":{"$values":["head_1","torso_10","hair_1","hair_2","hair_3","hair_4"]}
+	  "clothing":{"$values":["head_1","torso_10","hair_1","hair_2","hair_3","hair_4","torso_13"]}
     } 
   ]
 }

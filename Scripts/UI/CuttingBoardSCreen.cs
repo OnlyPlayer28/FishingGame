@@ -13,6 +13,11 @@ using System.Diagnostics;
 
 namespace Fishing.Scripts.UI
 {
+    enum CuttingBoardScreenMenu
+    {
+        SlicingMenu,
+        CraftingMenu
+    }
     public class CuttingBoardScreen : IMenu
     {
         private Image cuttingBoardSprite;
@@ -20,9 +25,12 @@ namespace Fishing.Scripts.UI
         private Button craftingMinigameButton;
         private Text currentMenuText;
         private Image backdropDark;
+        private Button getCraftingGuideButton;
 
         private SlicingMinigame slicingMinigame;
         private CraftingMinigame craftingMinigame;
+
+        private CuttingBoardScreenMenu currentMenu;
         public CuttingBoardScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -32,6 +40,7 @@ namespace Fishing.Scripts.UI
             cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, layer), false,false);
             slicingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+cuttingBoardSprite.size.X,position.Y+ (cuttingBoardSprite.size.Y / 2)-3), new Vector2(6)),Color.Red,Color.White, layer, "slicingMinigame", false, "click");
             craftingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+ cuttingBoardSprite.size.X, position.Y+(cuttingBoardSprite.size.Y / 2) +3), new Vector2(6)), Color.Red, Color.White, layer, "craftingMinigame", false, "click");
+            getCraftingGuideButton = new Button(new Sprite(this.position+new Vector2(this.size.X-6, 2), new Rectangle(5, 44, 4, 7), "Art/UI/UI", layer: layer-.0001f,name:"craftingGuide").SetScale(.5f),false,"click");
             currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_Big,layer:layer-.0001f);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
 
@@ -39,6 +48,7 @@ namespace Fishing.Scripts.UI
             canvas.AddClickableElement(slicingMinigameButton);
             canvas.AddClickableElement(craftingMinigameButton);
             canvas.AddTextElement(currentMenuText);
+            canvas.AddClickableElement(getCraftingGuideButton);
             canvas.AddUIELement(backdropDark);
 
             LoadContent(Game1.contentManager);
@@ -55,6 +65,7 @@ namespace Fishing.Scripts.UI
             craftingMinigame.SetActive(false);
             currentMenuText.SetActive(active);
             backdropDark.SetActive(active);
+            getCraftingGuideButton.SetActive(active);
             return base.SetActive(active);
         }
         private void OnButtonClick(Object o,ButtonEventArgs e)
@@ -65,11 +76,16 @@ namespace Fishing.Scripts.UI
                     slicingMinigame.SetActive(true);
                     craftingMinigame.SetActive(false);
                     currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard");
+                    currentMenu = CuttingBoardScreenMenu.SlicingMenu;
                     break;
                 case "craftingMinigame":
                     slicingMinigame.SetActive(false);
                     craftingMinigame.SetActive(true);
                     currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_Crafting");
+                    currentMenu = CuttingBoardScreenMenu.CraftingMenu;
+                    break;
+                case "craftingGuide":
+
                     break;
                 default:
                     break;
