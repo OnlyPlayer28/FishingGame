@@ -1,5 +1,6 @@
 ﻿using Core.SceneManagement;
 using Microsoft.Xna.Framework;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,11 +13,17 @@ namespace Fishing.Scripts
 
     public  class DateHolder:IFormattable
     {
+        [JsonRequired]
         public  int day { get; private set; }
+        [JsonRequired]
         public  int month { get; private set; }
+        [JsonRequired]
         public  int year { get; private set; }
+        [JsonRequired]
         public  int hours { get; private set; }
+        [JsonRequired]
         public  int minutes { get; private set; }
+        [JsonRequired]
         public int week {  get; private set; }
 
         public DateHolder(int day,int week,int month, int year,int hour,int minutes)

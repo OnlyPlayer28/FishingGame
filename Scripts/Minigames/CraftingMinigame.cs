@@ -35,12 +35,12 @@ namespace Fishing.Scripts.Minigames
             spritesInCraftingArea = new List<Image>();
             craftingAreaInventory = new Inventory();
 
-            craftingArea = new Image(new Sprite(position+new Vector2(2,size.Y/3), new Rectangle(109, 101, 19, 19), "Art/UI/UI", layer: layer-.0001f).SetColor(ReferenceHolder.White),true,false);
-            craftButton = new Button(new Sprite(craftingArea.position + new Vector2(27, 5), new Rectangle(100, 29, 12, 9), "Art/UI/UI","craftButton", layer - .001f),false,"click");
-            resetCraftButton = new Button(new Sprite(craftingArea.position + new Vector2(0,-6), new Rectangle(0, 44,5, 5), "Art/UI/UI", "resetCraftButton", layer - .001f).SetColor(ReferenceHolder.White), false, "reset_craft");
+            craftingArea = new Image(new Sprite(position+new Vector2(2,size.Y/3), new Rectangle(109, 101, 19, 19), "Art/UI/UI", layer: layer- .0001f).SetColor(ReferenceHolder.White),true,false);
+            craftButton = new Button(new Sprite(craftingArea.position + new Vector2(27, 5), new Rectangle(100, 29, 12, 9), "Art/UI/UI","craftButton", layer - .0001f),false,"click");
+            resetCraftButton = new Button(new Sprite(craftingArea.position + new Vector2(0,-6), new Rectangle(0, 44,5, 5), "Art/UI/UI", "resetCraftButton", layer - .00001f).SetColor(ReferenceHolder.White), false, "reset_craft");
             arrow = new Image(new Sprite(craftButton.position+new Vector2(-5,2), new Rectangle(12, 37, 4, 7), "Art/UI/UI", layer: layer - .0001f).SetColor(ReferenceHolder.White), true, false);
             arrow2 = new Image(new Sprite(craftButton.position + new Vector2(13,2 ), new Rectangle(12, 37, 4, 7), "Art/UI/UI", layer: layer - .0001f).SetColor(ReferenceHolder.White), true, false);
-            craftingResults = new Button(new Sprite(arrow2.position+new Vector2(6,-3), new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), false, "click");
+            craftingResults = new Button(new Sprite(arrow2.position+new Vector2(6,-3), new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .0001f), false, "click");
 
             itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y +4), "bar", layer - .001f, 5, 2, Tags.Craftable, Game1.player.inventory,
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
@@ -62,6 +62,7 @@ namespace Fishing.Scripts.Minigames
             craftingRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory+"/Data/Crafting/dishCraftingRecipes.json");
             craftingAreaInventory.OnInventoryModifyEvent += OnCraftingInventoryModified;
         }
+        public List<CraftingRecipe> GetCraftingRecipes() => this.craftingRecipes;
         public override IActive SetActive(bool active)
         {
             craftingArea.SetActive(active);
@@ -97,6 +98,7 @@ namespace Fishing.Scripts.Minigames
             float scale = .75f;
             // itemSelectionBar.GetPositionOfItem(ID);
             Sprite spriteToAdd = Game1.GetItem(ID).sprite;
+            spriteToAdd.layer =this.layer-.00012f;
             spriteToAdd.SetScale(scale);
             spriteToAdd.setPosition(Helper.GetRandomPos(
                 (int)craftingArea.position.X, (int)craftingArea.position.Y, (int)craftingArea.position.X + 19-(int)(spriteToAdd.size.X*scale), (int)craftingArea.position.Y + 19- (int)(spriteToAdd.size.Y * scale)
@@ -139,6 +141,7 @@ namespace Fishing.Scripts.Minigames
                         canvas.RemoveElement<Image>(item);
                     }
                     spritesInCraftingArea.RemoveAll(p=>p is  Image);
+                    spritesInCraftingArea = new List<Image>();
                     craftingAreaInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
                     break;
                 case "craftButton":
@@ -147,6 +150,14 @@ namespace Fishing.Scripts.Minigames
                     TryCraftItem(out recipe);
                     if (recipe != null)
                     {
+                        foreach (var item in spritesInCraftingArea.ToArray())
+                        {
+                            if( recipe.input.Any(p=>p.ID==Convert.ToInt16(item.name.Replace("crafting","").ToString())) )
+                            {
+                                canvas.RemoveElement<Image>(item);
+                                spritesInCraftingArea.Remove(item);
+                            }
+                        }
                         recipe.Craft(craftingAreaInventory, Game1.player.inventory);
                         AudioManager.PlayCue("craft_sound");
                         SetCraftingResultsButtonIcon(Game1.GetItem(recipe.output.First().ID).sprite);

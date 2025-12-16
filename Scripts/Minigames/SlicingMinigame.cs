@@ -56,6 +56,7 @@ namespace Fishing.Scripts.Minigames
             itemSelectionBar.OnSelectionMadeEvent += OnItemSelected;
             InputManager.OnMouseDownEvent += OnMouseHold;
         }
+        public List<CraftingRecipe> GetCraftingRecipes()=>this.cuttableFoodRecipes;
         private void OnItemSelected(Object o,ItemSelectionBarEventArgs e)
         {
             currentItemID = e.ID;

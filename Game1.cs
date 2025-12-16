@@ -28,6 +28,7 @@ using Fishing.Scripts.UI;
 using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.Ambience;
 using Core.UI;
+using Fishing.Scripts.SaveSystem;
 
 
 namespace Fishing
@@ -194,6 +195,7 @@ namespace Fishing
             LoadItemsIntoItemRegistry();
 
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
+            SaveManager.OnSaveFileLoadedEvent += OnSaveDataLoaded;
             exitGameEvent += ExitGame;
         }
 
@@ -266,7 +268,10 @@ namespace Fishing
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
 
         }
+        private void OnSaveDataLoaded(Object o,SaveFileEventArgs e)
+        {
 
+        }
         public void OnInput(Object o,KeyboardInputEventArgs e)
         {
             if (e.keys.Contains(ControlsManager.GetInputKey("PAUSE")))
@@ -284,6 +289,13 @@ namespace Fishing
             else if (devMode && e.keys.First() == Keys.M)
             {
                 player.inventory.AddItem(0, 1);
+            }else if(devMode && e.keys.First() == Keys.NumPad0)
+            {
+                SaveManager.SaveGame();
+            }
+            else if (devMode && e.keys.First() == Keys.NumPad1)
+            {
+                SaveManager.LoadGame();
             }
         }
         float testX = 0;
@@ -320,7 +332,7 @@ namespace Fishing
             LineTool.Draw(_spriteBatch);
             _spriteBatch.End();
             //========== On canvas UI rendering ==========
-            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointWrap, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
+            _spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix: CameraManager.GetCurrentCamera().uiMatrix, samplerState: SamplerState.PointClamp, depthStencilState: depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.DrawUI(_spriteBatch);
             defaultCanvas.Draw(_spriteBatch);
             _spriteBatch.End();

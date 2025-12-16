@@ -292,13 +292,14 @@ namespace Core.Components
             if (!isActive) { return; }
             try
             {
-                if(animations.Any(p=>p.state == AnimationState.Playing))
+
+                if (animations.Any(p=>p.state == AnimationState.Playing))
                 {
                     spriteBatch.Draw(texture, position+posOffset,animations.Where(p=>p.state==AnimationState.Playing).First().GetCurrentFrameRect(), color * transparency, rotation, origin, scale, spriteEffects, layer);
                 }
                 else
                 {
-                    spriteBatch.Draw(texture, position+posOffset, tilemapLocationRect, color * transparency, rotation, origin, scale, spriteEffects, layer);
+                    spriteBatch.Draw(texture, position+posOffset,tilemapLocationRect, color * transparency, rotation, origin, scale, spriteEffects, layer);
                 }
             }catch(Exception e )
             {

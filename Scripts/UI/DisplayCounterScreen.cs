@@ -86,13 +86,14 @@ namespace Fishing.Scripts.UI
         }
         public void OnInventoryBarSelection(Object o,ItemSelectionBarEventArgs e)
         {
-            for (int i = 0; i < itemSlots.Length; i++)
+            for (int i = 0; i < itemSlots.ToArray().Length; i++)
             {
                 if (itemSlots[i].name == "")
                 {
                     itemSlots[i].name = e.ID.ToString();
                     itemSlots[i].SetButtonIcon(Game1.GetItem(e.ID).sprite,Game1.contentManager,Vector2.One,true);
                     Game1.player.inventory.AddItem(e.ID, -1);
+                    System.Diagnostics.Debug.WriteLine("added item");
 
                     break;
                 }

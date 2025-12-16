@@ -26,6 +26,7 @@ namespace Fishing.Scripts.UI
         private Text currentMenuText;
         private Image backdropDark;
         private Button getCraftingGuideButton;
+        private CraftingGuideScreen craftingGuide;
 
         private SlicingMinigame slicingMinigame;
         private CraftingMinigame craftingMinigame;
@@ -43,6 +44,8 @@ namespace Fishing.Scripts.UI
             getCraftingGuideButton = new Button(new Sprite(this.position+new Vector2(this.size.X-6, 2), new Rectangle(5, 44, 4, 7), "Art/UI/UI", layer: layer-.0001f,name:"craftingGuide").SetScale(.5f),false,"click");
             currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_Big,layer:layer-.0001f);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
+            craftingGuide = new CraftingGuideScreen(position+new Vector2(10,10), 50, 5, layer-.001f, canvas, new List<Crafting.CraftingRecipe>(),6);
+
 
             canvas.AddUIELement(cuttingBoardSprite);
             canvas.AddClickableElement(slicingMinigameButton);
@@ -50,11 +53,13 @@ namespace Fishing.Scripts.UI
             canvas.AddTextElement(currentMenuText);
             canvas.AddClickableElement(getCraftingGuideButton);
             canvas.AddUIELement(backdropDark);
+            canvas.AddUIELement(craftingGuide);
 
             LoadContent(Game1.contentManager);
 
             slicingMinigameButton.OnButtonClickEvent += OnButtonClick;
             craftingMinigameButton.OnButtonClickEvent += OnButtonClick;
+            getCraftingGuideButton.OnButtonClickEvent+= OnButtonClick;
         }
         public override IActive SetActive(bool active)
         {
@@ -66,6 +71,7 @@ namespace Fishing.Scripts.UI
             currentMenuText.SetActive(active);
             backdropDark.SetActive(active);
             getCraftingGuideButton.SetActive(active);
+            craftingGuide.SetActive(false);
             return base.SetActive(active);
         }
         private void OnButtonClick(Object o,ButtonEventArgs e)
@@ -77,20 +83,31 @@ namespace Fishing.Scripts.UI
                     craftingMinigame.SetActive(false);
                     currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard");
                     currentMenu = CuttingBoardScreenMenu.SlicingMenu;
+                    ResetGuide(false, true);
                     break;
                 case "craftingMinigame":
                     slicingMinigame.SetActive(false);
                     craftingMinigame.SetActive(true);
                     currentMenuText.text = Game1.GetLocalizedText("CuttingBoardScreen_Crafting");
                     currentMenu = CuttingBoardScreenMenu.CraftingMenu;
+                    ResetGuide(false,true);
                     break;
                 case "craftingGuide":
+                    ResetGuide(!craftingGuide.isActive,true);
 
                     break;
                 default:
                     break;
             }
         } 
+        private void ResetGuide(bool active, bool shouldChangeRecipes)
+        {
+            if (shouldChangeRecipes)
+            {
+                craftingGuide.SetNewCraftingRecipes(currentMenu == CuttingBoardScreenMenu.SlicingMenu ? slicingMinigame.GetCraftingRecipes() : craftingMinigame.GetCraftingRecipes());
+            }
+            craftingGuide.SetActive(active);
+        }
         public override void Update(GameTime gameTime)
         {
             slicingMinigame.Update(gameTime);
@@ -107,6 +124,7 @@ namespace Fishing.Scripts.UI
         {
             slicingMinigame.LoadContent(contentManager);
             craftingMinigame.LoadContent(contentManager);
+            craftingGuide.LoadContent(contentManager);
             base.LoadContent(contentManager);
         }
     }

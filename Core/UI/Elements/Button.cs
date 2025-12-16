@@ -134,7 +134,8 @@ namespace Core.UI.Elements
             buttonIcon.position = position+iconOffset;
             buttonIcon.LoadContent(contentManager);
             if (scaleToFitButton) buttonIcon.scale = Helper.FitSizeIntoBounds(buttonIcon.size, size -( new Vector2(1)+iconOffset)).X;
-            buttonIcon.SetLayer(this.layer - .0000001f);
+            buttonIcon.SetLayer(this.layer - .00000001f);
+            buttonIcon.SetActive(isActive);
             return this;
         }
 

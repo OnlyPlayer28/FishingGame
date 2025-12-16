@@ -17,130 +17,8 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.UI
 {
-    public class RowInfo
-    {
-        public List<int> rowIDs;
-        public int rowWidth;
-        public RowInfo()
-        {
-            rowIDs = new List<int>();
-            rowWidth = 0;
-        }
-        public RowInfo(int rowWidth,int ID)
-        {
-            rowIDs = new List<int>();
-            AddItem(ID, rowWidth );
-        }
-        public void AddItem(int ID,int width)
-        {
-            this.rowIDs.Add(ID);
-            if (rowIDs.Count > 1)
-            {
-                this.rowWidth += width;
-                rowWidth += 2;
-            }
-
-        }
-        public void RemoveItem(int ID, int width)
-        {
-            this.rowIDs.Remove(ID);
-            if (rowIDs.Count > 1)
-            {
-                this.rowWidth -= width;
-                rowWidth -= 2;
-            }
-        }
-        public bool IsEmpty() => rowWidth == 0||rowIDs.Count == 0;
-        public override string ToString()
-        {
-            string @object = "";
-            for (int i = 0; i < rowIDs.Count; i++)
-            {
-                if(i > 0) { @object += (", " + rowIDs[i]); }
-                else {  @object += rowIDs[i]; }
-            }
-            return @object;
-        }
-    }
-    public  class ItemTable
-    {
-        public List<RowInfo> rows { get; private set; }
-        private int maxRowWidth;
-        public ItemTable(int maxRowWidth)
-        {
-            rows = new List<RowInfo>();
-            this.maxRowWidth=maxRowWidth;
-        }
-        private int GetTotalItemCount()=>rows.Sum(p=>p.rowIDs.Count);
-        private void FindIndexOfFirstRowWithSpace(int itemWidth,out int? index)
-        {
-            for (int i = 0; i < rows.Count; i++)
-            {
-                if (rows[i].rowWidth+itemWidth<= maxRowWidth) { index = i;return;}
-            }
-            index = null;
-        }
-        public int FindIndexOfRowWithID(int ID)
-        {
-            for (int i = 0; i < rows.Count; i++)
-            {
-                if (rows[i].rowIDs.Contains(ID)) { return i; }
-            }
-            return -1;
-        }
-        //all of this works assuming the item(button) is square
-        public void AddID(int itemWidth,int ID,out Vector2 relativePosition,out bool addedNewItem,out int itemRow)
-        {
-            if(rows.Count == 0) { relativePosition = Vector2.Zero; rows.Add(new RowInfo(itemWidth, ID)); addedNewItem = true;itemRow = 0; return; }
-
-            if(FindIndexOfRowWithID(ID)!= -1) { relativePosition = Vector2.Zero; addedNewItem =false;itemRow = 0; return; }
-            int? rowIndexFound = null;
-            FindIndexOfFirstRowWithSpace(itemWidth, out rowIndexFound);
-            if (rowIndexFound != null)
-            {
-                rows[rowIndexFound.Value].AddItem(ID, itemWidth);
-                relativePosition = new Vector2(rows[rowIndexFound.Value].rowWidth,rowIndexFound.Value * itemWidth);
-                itemRow = rowIndexFound.Value;
-            }
-            else
-            {
-                rows.Add(new RowInfo(itemWidth, ID));
-                relativePosition = new Vector2(0,( rows.Count-1)*itemWidth);
-                itemRow = rows.Count() - 1;
-            }
-            addedNewItem = true;
-        }
-        public void RemoveID(int ID,int itemWidth,out int indexOfRemovedItem,out int indexOfRowWithRemovedItem) 
-        {
-            int rowIndexWithItemID = FindIndexOfRowWithID(ID);
-            indexOfRemovedItem = rows[rowIndexWithItemID].rowIDs.IndexOf(ID);
-            rows[rowIndexWithItemID].RemoveItem(ID, itemWidth);
-            if (rows[rowIndexWithItemID].IsEmpty()) { rows[rowIndexWithItemID].rowWidth = 0; rows.RemoveAt(rowIndexWithItemID); }
-            indexOfRowWithRemovedItem = rowIndexWithItemID;
-
-            ReArrangeRows(indexOfRowWithRemovedItem);
-        }
-        private void ReArrangeRows(int indexOfModifiedRow)
-        {
-            for (int i = indexOfModifiedRow+1; i < rows.Count(); i++)
-            {
-                try
-                {
-                    rows[i - 1].AddItem(rows[i].rowIDs.First(), 13);
-                    rows[i].RemoveItem(rows[i].rowIDs.First(), 13);
-                }catch (Exception ) { }
-            }
-        }
-
-        public override string ToString()
-        {
-            return "total count is: " + GetTotalItemCount();
-        }
-        
-    }
     public class InventoryScreen : IMenu
     {
-        private ItemTable itemIDTable;
         private Image background;
         private ArrowButtons pageButtons;
         private Text itemNameText; 
@@ -158,11 +36,11 @@ namespace Fishing.Scripts.UI
         private int currentPage=0;
         private int lastPage;
 
+        private bool shouldRedrawnUI = false;
 
         public InventoryScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            itemIDTable = new ItemTable(maxWidthOfARow);
 
             itemButtons = new List<Button>();
             background = new Image(new Rect(this.position-new Vector2(2,0) , this.size+new Vector2(3,2), new Color(173, 119, 87), true, layer + .0005f).SetFillColor(new Color(96,44,44)),isActive:false);
@@ -228,6 +106,11 @@ namespace Fishing.Scripts.UI
         
         public override IActive SetActive(bool active)
         {
+            if (active && shouldRedrawnUI)
+            {
+                RedrawUI();
+                shouldRedrawnUI = false;
+            }
             if (!active) { lastPage = currentPage; }
             backdropDark.SetActive(active);
             pageButtons.SetActive(active);
@@ -249,61 +132,54 @@ namespace Fishing.Scripts.UI
         }
         private void InventoryModified(Object o,InventoryEventArgs e)
         {
-            if (e.decreasedItemAmount)
+            if (e.totalItemAmount != 0&& e.decreasedItemAmount)
             {
-                if(e.totalItemAmount<=0)
-                    RemoveItem(e.ID);
+                ModifyExistingItemAmount(e.ID,e.totalItemAmount);
+                if (currentItemIcon.name == e.ID.ToString())
+                    SetExpandedInfo(e.ID);
             }
             else
             {
-                AddNewItem(e.ID,e.totalItemAmount);
-            }
-        }
-        private void AddNewItem(int ID,int totalItemAmount)
-        {
-            
-            itemIDTable.AddID(13, ID,out Vector2 posOffset, out bool shouldAddNewIcon,out int itemRow);
-            if(posOffset.X < 0) { System.Diagnostics.Debug.WriteLine("sjdaaaaaaaaaaaaaaaaaaad"); }
-            pageButtons.SetMinAndMaxValues(0, itemIDTable.rows.Count-1);
-            if (shouldAddNewIcon)
-            {
-                Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
-                @object.scale = Helper.FitSizeIntoBounds(@object.size, new Vector2(10)).X;
-                itemButtons.Add(new Button(new Rectangle((int)this.position.X + (int)buttonsStartposition.X + (int)posOffset.X, (int)this.position.Y + (int)buttonsStartposition.Y + (int)posOffset.Y+(itemRow)*verticalSpacing, 13, 13), new Color(173, 119, 87), new Color(122, 72, 65), this.layer - .0001f, "invs" + ID.ToString(), isActive, "click").SetButtonText(totalItemAmount.ToString(),Color.White,Game1.Font_Big,"invs"+ID).ModifyButonTextPosition(new Vector2(7,5)));
-                itemButtons.Last().SetButtonIcon(@object, Game1.contentManager, Vector2.One * 2);
-                itemButtons.Last().onButtonClickAction = () => { SetExpandedInfo(ID); };
-                canvas.AddClickableElement(itemButtons.Last());
-                SetCurrentPageActive(isActive);
-            }
-            else
-            {
-                ModifyExistingItemAmount(ID, totalItemAmount);
-                if(currentItemIcon.name == ID.ToString())
-                    SetExpandedInfo(ID);
-            }
-        }
-        private void RemoveItem(int ID)
-        {
-            Sprite @object = new Sprite(Game1.GetItem(ID).sprite);
-            itemIDTable.RemoveID(ID,13, out int indexOfRemovedItem,out int rowIndex);
-            Button buttonToRemove = itemButtons.First(p => p.name == "invs" + ID.ToString());
-            canvas.RemoveElement(buttonToRemove);
-            itemButtons.Remove(buttonToRemove);
-
-            pageButtons.SetMinAndMaxValues(0, itemIDTable.rows.Count - 1);
-            int relativeRow = 0;
-
-            for (int i = (5 * rowIndex) + indexOfRemovedItem; i < itemButtons.Count; i++)
-            {
-                itemButtons[i].AddPosition(new Vector2(-13, 0));
-                itemButtons[i].AddPosition(new Vector2(-horizontalSpacing, 0));
-                if (itemButtons[i].position.X < this.position.X+buttonsStartposition.X)
+                if (isActive)
                 {
-                    itemButtons[i].AddPosition(new Vector2(maxWidthOfARow+(5*horizontalSpacing), -13-verticalSpacing));
-                    relativeRow++;
+                    shouldRedrawnUI = false;
+                    RedrawUI();
+                }
+                else
+                {
+                    shouldRedrawnUI = true;
                 }
             }
-            SetCurrentPageActive(isActive);
+        }
+        private void RedrawUI()
+        {
+
+            foreach (var item in itemButtons)
+            {
+                canvas.RemoveElement(item);
+            }
+            itemButtons.Clear();
+            int row = 0;
+            int relativeIndex = 0;
+            foreach (var item in Game1.player.inventory.inventory)
+            {
+                Vector2 posOffset = new Vector2((13+horizontalSpacing) * relativeIndex, 13 *row);
+                Sprite @object = new Sprite(Game1.GetItem(item.ID).sprite);
+                @object.scale = Helper.FitSizeIntoBounds(@object.size, new Vector2(10)).X;
+                itemButtons.Add(new Button(new Rectangle((int)this.position.X + (int)buttonsStartposition.X + (int)posOffset.X, (int)this.position.Y + (int)buttonsStartposition.Y + (int)posOffset.Y + (row) * verticalSpacing, 13, 13), new Color(173, 119, 87), new Color(122, 72, 65), this.layer - .0001f, "invs" + item.ID.ToString(), isActive, "click").SetButtonText(item.amount.ToString(), Color.White, Game1.Font_Big, "invs" + item.ID).ModifyButonTextPosition(new Vector2(7, 5)));
+                itemButtons.Last().SetButtonIcon(@object, Game1.contentManager, Vector2.One * 2);
+                itemButtons.Last().onButtonClickAction = () => { SetExpandedInfo(item.ID); };
+                canvas.AddClickableElement(itemButtons.Last());
+                SetCurrentPageActive(isActive);
+                relativeIndex++;
+                if(relativeIndex >= 5)
+                {
+                    relativeIndex = 0;
+                    row++;
+                }
+            }
+            pageButtons.SetMinAndMaxValues(0, (int)Math.Round((double)(itemButtons.Count / 5), MidpointRounding.AwayFromZero));
+            SetCurrentPageActive(true);
         }
         private void ModifyExistingItemAmount(int ID,int currentAmount)
         {

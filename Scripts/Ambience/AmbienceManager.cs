@@ -51,8 +51,8 @@ namespace Fishing.Scripts.Ambience
         }
         private static void OnHourPass(Object o,DateEventArgs e)
         {
-            lowestColorIndex++;
-            highestColorIndex++;
+            lowestColorIndex = e.date.hours;
+            highestColorIndex= e.date.hours+1;
             if (highestColorIndex == skyboxGradient.colors.Length) { highestColorIndex = 0; }
             if (lowestColorIndex ==skyboxGradient.colors.Length) { lowestColorIndex = 0; }
             cooldown = true;

@@ -43,6 +43,18 @@ namespace Core.InventoryManagement
             OnInventoryModifyEvent += OnInventoryModify;
 
         }
+        public void LoadData(List<InventoryItemHolder> inventory)
+        {
+            for (int i = 0; i < this.inventory.Count; i++)
+            {
+                AddItem(this.inventory[i].ID, -this.inventory[i].amount);
+            }
+            this.inventory.Clear();
+            foreach (InventoryItemHolder item in inventory)
+            {
+                AddItem(item.ID,item.amount);
+            }
+        }
         public void OnInventoryModify(Object sender, InventoryEventArgs e)
         {
 

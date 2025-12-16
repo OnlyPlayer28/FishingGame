@@ -44,14 +44,14 @@ namespace Core
                 allowedNamespacesToDeserialize.Add(item);
             }
         }
-        public static void WriteJson<T>(T objectToSerialize,string path,bool typeNameHandling = true,FileAttributes fileAttributes = default)
+        public static void WriteJson<T>(T objectToSerialize,string path,bool typeNameHandling = true,FileAttributes fileAttributes = default,Formatting formatting =Formatting.Indented)
         {
             JsonSerializerSettings settings;
             if (typeNameHandling)
                 settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All };
             else
                 settings = new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.None };
-            string textOutput = JsonConvert.SerializeObject(objectToSerialize, Formatting.Indented, settings);
+            string textOutput = JsonConvert.SerializeObject(objectToSerialize, formatting, settings);
             File.WriteAllText(path,textOutput);
             File.SetAttributes(path, fileAttributes);
         }
