@@ -34,6 +34,8 @@ namespace Core.InventoryManagement
 
         public int maxStackSize { get; private set; } 
 
+        public int totalItemAmount { get;private set; }
+
         public EventHandler<InventoryEventArgs> OnInventoryModifyEvent { get; set; }
         public Inventory(string name = "defaultInventory",int maxStackSIze = 99)
         {
@@ -74,6 +76,7 @@ namespace Core.InventoryManagement
             return inventory.Any(p=>p.ID == ID)?inventory.Find(p=>p.ID ==ID).amount:-1;
 
         }
+
         public void MoveAllItemsToNewInventory(Inventory inventoryToMoveTo)
         {
             foreach (var item in inventory.ToArray())
@@ -93,6 +96,7 @@ namespace Core.InventoryManagement
             {
                 return;
             }
+            totalItemAmount += amount;
             if(inventory.All(p=>p.ID != itemIDtoAdd))
             {
                 inventory.Add(new InventoryItemHolder(itemIDtoAdd,amount));

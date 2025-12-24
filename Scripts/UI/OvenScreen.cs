@@ -94,7 +94,7 @@ namespace Fishing.Scripts.UI
             bakeProgress = new ProgressBar(position+new Vector2((size.X/2)-12,0), new Vector2(25, 5), ReferenceHolder.LightGray, ReferenceHolder.DarkGray, ReferenceHolder.Green, false, layer: layer - .0001f);
             bakeProgress.SetMaxAndMinValues(0, ovenBakeTime);
             darkBackground = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
-            openOvenButton = new Button(Helper.GetRectFromVector2(position, size), Color.Transparent, Color.Transparent, layer - .001f, "openOvenButton", false, "remove_item_from_oven");
+            openOvenButton = new Button(Helper.GetRectFromVector2(position, size), Color.Transparent, Color.Transparent, layer - .011f, "openOvenButton", false, "remove_item_from_oven");
             ovenLight = new Image(new Rect(oven.position - new Vector2(26,0),new Vector2(38,4), new Color(232,193,112), true, layer-.01f), isActive: false);
 
             startCookingButton.OnButtonClickEvent += OnButtonClick;
@@ -156,9 +156,10 @@ namespace Fishing.Scripts.UI
         }
         private void OnItemSelectionBarClicked(Object o,ItemSelectionBarEventArgs e)
         {
-            if(ovenInventory.inventory.Count > 2) { AudioManager.PlayCue("error");return; }
+            if(ovenInventory.totalItemAmount > 2) { AudioManager.PlayCue("error");return; }
             AudioManager.PlayCue("place_item_in_oven");
-            ovenInventory.AddItem(e.ID);
+            ovenInventory.AddItem(e.ID,1);
+            
             Game1.player.inventory.AddItem(e.ID,-1);
             AddItemToTray(Game1.GetItem(e.ID).sprite);
         }
@@ -187,7 +188,7 @@ namespace Fishing.Scripts.UI
         {
             foreach (var item in ovenInventory.inventory.ToArray())
             {
-                recipes.First(p => p.input.Exists(p => p.ID == item.ID)).Craft(ovenInventory, Game1.player.inventory);
+                recipes.First(p => p.input.Exists(p => p.ID == item.ID)).Craft(ovenInventory, Game1.player.inventory,item.amount);
             }
             currentOvenState = OvenState.None;
             RemoveAllItemsfromTray();

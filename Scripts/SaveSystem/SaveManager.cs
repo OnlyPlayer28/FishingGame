@@ -1,6 +1,10 @@
 ﻿using Core;
+using Core.Debug;
+using Fishing.Scripts.Restaurant;
+using Fishing.Scripts.Upgrades;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,14 +17,6 @@ namespace Fishing.Scripts.SaveSystem
     }
     internal static class SaveManager
     {
-        public const string savePath = "testSave.json";
-#if WINDOWS
-        public const string savePath = "testSave.json";
-#elif LINUX
-        public const string savePath = ;
-#elif OSX
-        public const string savePath = ;
-#endif
         public static EventHandler<SaveFileEventArgs> OnSaveFileLoadedEvent { get; set; }
         static SaveManager()
         {
@@ -28,25 +24,56 @@ namespace Fishing.Scripts.SaveSystem
         }
         public static void SaveGame()
         {
+            string savePath = Path.Combine( Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"FishingGame","Saves","save.json");
             SaveFile saveFile = new SaveFile()
             {
                 inventory = Game1.player.inventory.inventory,
                 money = Game1.player.money,
                 date = DayNightSystem.GetCurrentDate(),
                 totalDaysSinceStart = DayNightSystem.allDaysSum,
+                upgradesContainer = Upgrades.UpgradesManager.SaveUpgrades(),
+                restaurantName = Game1.player.restaurantManager.restaurantName,
+                openingHour = Game1.player.restaurantManager.openingHour,
+                closingHour = Game1.player.restaurantManager.closingHour,
+                peakHour = Game1.player.restaurantManager.peakHour,
+                peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,
+                openingHourTemporary = Game1.player.restaurantManager.openingHourTemporary,
+                closingHourTemporary = Game1.player.restaurantManager.closingHourTemporary,
+                maxCostumersPerHour = Game1.player.restaurantManager.maxCostumersPerHour,
+                currentCustomerCountPerHour = Game1.player.restaurantManager.currentCustomerCountPerHour,
+                totalCustumersPerDay = Game1.player.restaurantManager.totalCustumersPerDay,
+                itemsSoldToday = Game1.player.restaurantManager.itemsSoldToday,
+                numberOfCustomersToday = Game1.player.restaurantManager.numberOfCustomersToday,
+                averageSatisfactionToday = Game1.player.restaurantManager.averageSatisfactionToday,
+                profitsToday = Game1.player.restaurantManager.profitsToday,
+                tipsToday = Game1.player.restaurantManager.tipsToday,
+                moneyBalanceBelowZeroInRow = Game1.player.restaurantManager.moneyBalanceBelowZeroInRow,
+                isFirstTimeMoneyBalanceBelowWarningThreshold = Game1.player.restaurantManager.isFirstTimeMoneyBalanceBelowWarningThreshold,
+                taxPerCustomer = Game1.player.restaurantManager.taxPerCustomer,
+                rent = Game1.player.restaurantManager.rent,
+                isPeakHour = Game1.player.restaurantManager.isPeakHour,
+                wasLastDayBelowWarningThreshold = Game1.player.restaurantManager.wasLastDayBelowWarningThreshold,
+                daysInARowBelowThreshold = Game1.player.restaurantManager.daysInARowBelowThreshold,
+                isOpen = Game1.player.restaurantManager.isOpen,
+                moneyInTippingJar = Game1.player.restaurantManager.GetMoneyAmountInTippingJar(),
+                currentRestaurantMenu = Game1.player.restaurantManager.currentRestaurantMenu,
+                restaurantState = Game1.player.restaurantManager.restaurantState,
+                averageSatisfactionLast7Days = Game1.player.restaurantManager.averageSatisfactionLast7Days
             };
+            
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
         }
         public static void LoadGame()
         {
+            System.IO.Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves"));
+            string savePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves", "save.json");
             try
             {
                 OnSaveFileLoadedEvent?.Invoke(default, new SaveFileEventArgs { saveFile = FileWriter.ReadJson<SaveFile>(savePath, false) });
             }
-            catch (Exception )
+            catch (Exception e)
             {
-
-                throw new Exception("Failed to load save file");
+                throw new Exception("Failed to load save file:\n"+e);
             }
         }
 
@@ -58,6 +85,38 @@ namespace Fishing.Scripts.SaveSystem
             DayNightSystem.SetTime((int)e.saveFile.date.hours, e.saveFile.date.minutes);
             DayNightSystem.SetDate(e.saveFile.date.day,e.saveFile.date.month,e.saveFile.date.year);
             DayNightSystem.allDaysSum = e.saveFile.totalDaysSinceStart;
+            //UpgradesManager.OnSaveFileLoaded(default,e); THIS SHOULD ONLY SET THE UPGRADE LEVELS, NOT UPGRADE 
+
+            Game1.player.restaurantManager.SetRestaurantName(e.saveFile.restaurantName);
+            Game1.player.restaurantManager.SetOpeningHours(e.saveFile.openingHour);
+            Game1.player.restaurantManager.SetClosingHours(e.saveFile.closingHour);
+            Game1.player.restaurantManager.openingHourTemporary = e.saveFile.openingHourTemporary;
+            Game1.player.restaurantManager.closingHourTemporary = e.saveFile.closingHourTemporary;
+            Game1.player.restaurantManager.maxCostumersPerHour = e.saveFile.maxCostumersPerHour;
+            Game1.player.restaurantManager.currentCustomerCountPerHour = e.saveFile.currentCustomerCountPerHour;
+            Game1.player.restaurantManager.totalCustumersPerDay = e.saveFile.totalCustumersPerDay;
+            Game1.player.restaurantManager.itemsSoldToday = e.saveFile.itemsSoldToday;
+            Game1.player.restaurantManager.numberOfCustomersToday = e.saveFile.numberOfCustomersToday;
+            Game1.player.restaurantManager.averageSatisfactionToday = e.saveFile.averageSatisfactionToday;
+            Game1.player.restaurantManager.profitsToday=  e.saveFile.profitsToday;
+            Game1.player.restaurantManager.GiveTip(e.saveFile.moneyInTippingJar);
+            Game1.player.restaurantManager.tipsToday = e.saveFile.tipsToday;
+            Game1.player.restaurantManager.moneyBalanceBelowZeroInRow = e.saveFile.moneyBalanceBelowZeroInRow;
+            Game1.player.restaurantManager.isFirstTimeMoneyBalanceBelowWarningThreshold = e.saveFile.isFirstTimeMoneyBalanceBelowWarningThreshold;
+            Game1.player.restaurantManager.taxPerCustomer = e.saveFile.taxPerCustomer;
+            Game1.player.restaurantManager.rent = e.saveFile.rent;
+            Game1.player.restaurantManager.isPeakHour = e.saveFile.isPeakHour;
+            Game1.player.restaurantManager.wasLastDayBelowWarningThreshold = e.saveFile.wasLastDayBelowWarningThreshold;
+            Game1.player.restaurantManager.daysInARowBelowThreshold = e.saveFile.daysInARowBelowThreshold;
+            Game1.player.restaurantManager.isOpen = e.saveFile.isOpen;
+            foreach (var item in e.saveFile.currentRestaurantMenu.menuItems)
+            {
+                Game1.player.restaurantManager.currentRestaurantMenu.AddMenuItem(item.ID, item.price);
+            }
+            Game1.player.restaurantManager.restaurantState = e.saveFile.restaurantState;
+            Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile .averageSatisfactionLast7Days;
+                //peakHour = Game1.player.restaurantManager.peakHour,
+                //peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,
         }
     }
 }

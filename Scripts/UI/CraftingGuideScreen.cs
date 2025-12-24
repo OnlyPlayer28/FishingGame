@@ -21,23 +21,27 @@ namespace Fishing.Scripts.UI
         private Text[] itemAmountsNeeded;
         private Image arrowSprite;
 
-        public CraftingGuideRow(Sprite craftingResult, Sprite[] itemsNeededForCrafting, Text[] itemAmountsNeeded, int spacing,int iconSize, Vector2 startingPos,Canvas canvas)
+        public CraftingGuideRow(Sprite craftingResult, Sprite[] itemsNeededForCrafting, int[] itemAmountsNeeded, int spacing,int iconSize, Vector2 startingPos,Canvas canvas)
         {
             this.itemsNeededForCrafting = new Image[itemsNeededForCrafting.Length];
+            this.itemAmountsNeeded = new Text[itemsNeededForCrafting.Length+1];
             this.craftingResult = new Image(craftingResult,true,false);
             this.craftingResult.objectToDraw.scale = Helper.FitSizeIntoBounds(this.craftingResult.size, new Vector2(iconSize)).X;
             this.craftingResult.position = startingPos;
+            this.itemAmountsNeeded[0] = new Text(this.craftingResult.position+new Vector2(4,0), itemAmountsNeeded[0].ToString(), Color.White, Game1.Font_Small, "", layer: craftingResult.layer, isActive: false);
             arrowSprite = new Image(new Sprite(startingPos + new Vector2(iconSize + 2, 0), new Rectangle(24,37,3,5), "Art/UI/UI", layer: craftingResult.layer).SetColor(ReferenceHolder.DarkBrown),true,false);
             canvas.AddUIELement(this.craftingResult);
+            canvas.AddTextElement(this.itemAmountsNeeded[0]);
             canvas.AddUIELement(arrowSprite);
             for (int i = 0; i < this.itemsNeededForCrafting.Length; i++)
             {
                 this.itemsNeededForCrafting[i] = new Image(itemsNeededForCrafting[i],true,false);
                 this.itemsNeededForCrafting[i].position = startingPos + new Vector2((iconSize + (5*spacing))  + (i* (iconSize+spacing)), 0);
                 this.itemsNeededForCrafting[i].objectToDraw.scale = Helper.FitSizeIntoBounds(this.itemsNeededForCrafting[i].size, new Vector2(iconSize)).X;
+                this.itemAmountsNeeded[i + 1] = new Text(this.itemsNeededForCrafting[i].position+new Vector2(-3,0), itemAmountsNeeded[i + 1].ToString(), Color.White, Game1.Font_Small, "", layer: craftingResult.layer, isActive: false);
                 canvas.AddUIELement(this.itemsNeededForCrafting[i]);
+                canvas.AddTextElement(this.itemAmountsNeeded[i + 1]);
             }
-            this.itemAmountsNeeded = itemAmountsNeeded;
             LoadContent();
         }
         private void LoadContent()
@@ -113,7 +117,7 @@ namespace Fishing.Scripts.UI
             this.iconSpacing = iconSpacing;
             this.rowsPerPage = rowsPerPage;
 
-            movePageButtons = new ArrowButtons(position+new Vector2(this.size.X-6,1),(int)size.Y-10, new Sprite(Vector2.Zero, new Rectangle(56, 29, 5, 4), "Art/UI/UI", layer: layer).SetSpriteEffects(SpriteEffects.FlipVertically),false,canvas,isVertical:true);
+            movePageButtons = new ArrowButtons(position+new Vector2(this.size.X-6,1),(int)size.Y-10, new Sprite(Vector2.Zero, new Rectangle(56, 29, 5, 4), "Art/UI/UI", layer: layer).SetSpriteEffects(SpriteEffects.FlipVertically),false,canvas,isVertical:true,valueIncrement:-1);
             movePageButtons.SetMinAndMaxValues(-recipes.Count, recipes.Count);
             movePageButtons.SetloopingValue(false);
             backdrop = new Image(new Rect(position, size, ReferenceHolder.Brown, true, layer+.0001f), false, false);
@@ -162,16 +166,18 @@ namespace Fishing.Scripts.UI
             if(recipes.Count == 0) { return; }
             foreach (var item in recipes)
             {
-                Text[] amountText = new Text[item.input.Count];
+                int[] amountText = new int[item.input.Count+1];
                 Sprite[] itemsNeededForCrafting = new Sprite[item.input.Count];
                 for (int y = 0; y < item.input.Count; y++)
                 {
                     itemsNeededForCrafting[y] = new Sprite(Game1.GetItem(item.input[y].ID).sprite);
                 }
+                amountText[0] = item.output[0].amount;
                 for (int x = 0; x < amountText.Length; x++)
                 {
                     //TODO: add amount text
-                    amountText[x] = new Text(Vector2.Zero, "", Color.White, Game1.Font_Small);
+                    if(x == 0) { continue; }
+                    amountText[x] = item.input[x-1].amount;
                 }
                 rows.Add(new CraftingGuideRow(new Sprite(Game1.GetItem(item.output.First().ID).sprite), itemsNeededForCrafting, amountText, iconSpacing, iconSize, this.position + new Vector2(0,GetRowYOffset(i)), canvas));
                 

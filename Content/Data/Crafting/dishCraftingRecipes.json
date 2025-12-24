@@ -35,5 +35,35 @@
       {"ID": 33,"amount": 1}
     ],
     "specialRequirements": 0
+  },
+   {
+    "input": [
+      {"ID": 26,"amount": 5},
+      {"ID": 4,"amount": 1}
+    ],
+    "output": [
+      {"ID": 36,"amount": 1}
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {"ID": 26,"amount": 6},
+      {"ID": 7,"amount": 2}
+    ],
+    "output": [
+      {"ID": 37,"amount": 1}
+    ],
+    "specialRequirements": 0
+  },
+   {
+    "input": [
+      {"ID": 5,"amount": 1},
+      {"ID": 40,"amount": 3}
+    ],
+    "output": [
+      {"ID": 38,"amount": 1}
+    ],
+    "specialRequirements": 0
   }
 ]

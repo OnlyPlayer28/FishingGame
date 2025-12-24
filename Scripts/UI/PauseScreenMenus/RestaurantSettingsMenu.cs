@@ -10,29 +10,28 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Core.Debug;
+using Fishing.Scripts.SaveSystem;
 
 namespace Fishing.Scripts.UI.PauseScreenMenus
 {
     internal class RestaurantSettingsMenu : IMenu
     {
-        private Text restaurantOpeningHoursText { get; set; }
-        private Text bestSellingItemsText { get; set; }
-        private Text customersThisWeekText { get; set; }
-        private Text averageCustomerSatisfactionText { get; set; }
+        private Text restaurantOpeningHoursText;
+        private Text bestSellingItemsText;
+        private Text customersThisWeekText;
+        private Text averageCustomerSatisfactionText;
         private Text openRestaurantToggleText;
         private Toggle openRestaurantToggle;
         private Image arrowsDisableScreen;
 
         public EventHandler OnrestarantOpenToggleEvent { get; set; }
-        private ArrowButtons arrowButtons { get; set; }
-        private ArrowButtons closingArrows { get; set; }
+        private ArrowButtons arrowButtons;
+        private ArrowButtons closingArrows;
 
         private ColorPerPercentage[] satisfactionColorGradient = {  new ColorPerPercentage(new Color(162, 75, 58), .2f), new ColorPerPercentage(new Color(116, 156, 86), 1), new ColorPerPercentage(new Color(209, 140, 83), .5f) };
-
-        static RestaurantSettingsMenu()
-        {
-
-        }
+        private Image warningSprite;
+        private bool hasWarnings = false;
+        private Text warningText;
         public RestaurantSettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -44,12 +43,16 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             openRestaurantToggleText = new Text(position + Vector2.One, Game1.GetLocalizedText("Restaurant_option_1"), Color.Wheat, Game1.Font_Big, layer: layer);
             openRestaurantToggle = new Toggle(position+Vector2.One+new Vector2(50,2), new Vector2(5), layer: layer, new Color(160,111,81), new Color(84,36,36), Helper.HexToRgb("#da863e"), canvas).SetValue(false);
             arrowsDisableScreen = new Image(new Rect(position + new Vector2(1, 11), new Vector2(100, 9), Helper.HexToRgb("#6e3b34"), true, layer - .001f));
+            warningSprite = warningSprite = new Image(new Sprite(openRestaurantToggle.position + new Vector2(10, 0), new Rectangle(119, 61, 7, 8), "Art/UI/UI", "warning", layer - .0000001f).SetScale(.5f), true, false);
+            warningText = new Text(warningSprite.position+new Vector2(5,-3),Game1.GetLocalizedText("ErrorNoMenu"),ReferenceHolder.Red,Game1.Font_Small, layer: layer - .0000001f);
 
             canvas.AddTextElement(restaurantOpeningHoursText);
             canvas.AddTextElement(bestSellingItemsText);
             canvas.AddTextElement(customersThisWeekText);
             canvas.AddTextElement(averageCustomerSatisfactionText);
             canvas.AddTextElement(openRestaurantToggleText);
+            canvas.AddUIELement(warningSprite);
+            canvas.AddTextElement(warningText);
 
             arrowButtons = new ArrowButtons(position + new Vector2(27, 12), 12, new Sprite(Vector2.Zero,new Rectangle(7,37,4,7),"Art/UI/UI","",layer), true,canvas, "click","openingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.openingHour).SetMinAndMaxValues(0,23);
             closingArrows = new ArrowButtons(position + new Vector2(56, 12), 12, new Sprite(Vector2.Zero, new Rectangle(7, 37, 4, 7), "Art/UI/UI", "", layer), true, canvas, "click", "closingArrows", Helper.HexToRgb("#a06f51")).SetValue(Game1.player.restaurantManager.closingHour).SetMinAndMaxValues(0, 23);
@@ -66,11 +69,14 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             OnRestaurantStatsUpdate(this, EventArgs.Empty);
 
             OnrestarantOpenToggleEvent += Game1.player.restaurantManager.OnRestaurantOpenToggle;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveGameLoaded;
         }
         public override IActive SetActive(bool active)
         {
             restaurantOpeningHoursText.isActive = active;
             bestSellingItemsText.SetActive(active);
+            warningSprite.SetActive(active?hasWarnings:false);
+            warningText.SetActive(active?hasWarnings:false);
             customersThisWeekText.SetActive(active);
             averageCustomerSatisfactionText.SetActive(active);
             openRestaurantToggle.SetActive(active);
@@ -78,7 +84,13 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             closingArrows.SetActive(active);
             openRestaurantToggleText.SetActive(active);
             arrowsDisableScreen.SetActive(active?!openRestaurantToggle.isToggled:false);
+
             return base.SetActive(active);
+        }
+        private void OnSaveGameLoaded(Object o,SaveFileEventArgs e)
+        {
+            openRestaurantToggle.SetValue(e.saveFile.isOpen);
+            OnRestaurantStatsUpdate(this, EventArgs.Empty);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
@@ -116,9 +128,34 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         public override void Update(GameTime gameTime)
         {
-            
+            if (!isActive) { return; }
+            if (openRestaurantToggle.isToggled)
+            {
+                if (Game1.player.restaurantManager.currentRestaurantMenu.IsEmpty())
+                {
+                    hasWarnings = true;
+                    if (!warningSprite.isActive)
+                    {
+                        warningSprite.SetActive(true);
+                        warningText.SetActive(true);
+                    }
+                }
+                else
+                {
+                    hasWarnings = false;
+                    warningSprite.SetActive(false);
+                    warningText.SetActive(false);
+                }
 
-            base.Update(gameTime);
+            }
+            else
+            {
+                hasWarnings = false;
+                warningSprite.SetActive(false);
+                warningText.SetActive(false);
+            }
+
+                base.Update(gameTime);
         }
     }
 }

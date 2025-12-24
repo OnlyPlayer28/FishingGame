@@ -164,7 +164,7 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            //return;
+            return;
             if (!isMusicEnabled) { return; }
             try
             {

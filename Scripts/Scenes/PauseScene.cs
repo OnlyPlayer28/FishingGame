@@ -22,6 +22,8 @@ namespace Fishing.Scripts.Scenes
         Menu,
         Settings,
         Upgrades,
+        Saves,
+        Achievments,
         Exit
     }
     internal class PauseScene : IScene
@@ -35,9 +37,12 @@ namespace Fishing.Scripts.Scenes
         private Button settingsButton;
         private Button exitButton;
         private Button upgradesButton;
+        private Button savesButton;
+        private Button achievmentsButton;
+
         private Line buttonsDevider;
 
-        public IMenu[] pages { get; private set; } = new IMenu[5];
+        public IMenu[] pages { get; private set; } = new IMenu[7];
         private int currentPage = 0;
 
         public PauseScene(string name, bool isActive = false, bool isDrawing = false) 
@@ -47,15 +52,21 @@ namespace Fishing.Scripts.Scenes
             currentPageText = new Text(new Vector2((128 / 2) -14, 2), $"-={PauseMenuPages.Restaurant}=-", Color.White, Game1.Font_Big, layer: Layer.UI,isActive:true);
             restaurantButton = new Button(new Vector2(11, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Restaurant.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(13, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager,new Vector2(2));
             menuButton = new Button(new Vector2(24, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Menu.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(7, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
-            settingsButton = new Button(new Vector2(37, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Settings.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(19, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
-            exitButton = new Button(new Vector2(63, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Exit.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(8, 7), new Vector2(26, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
-            upgradesButton = new Button(new Vector2(50, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Upgrades.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(5, 7), new Vector2(41, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(3,2));
+            settingsButton = new Button(new Vector2(50, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Settings.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(19, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
+            upgradesButton = new Button(new Vector2(37, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Upgrades.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(5, 7), new Vector2(41, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(3,2));
+            achievmentsButton = new Button(new Vector2(63, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Achievments.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(119, 54), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2,2));
+            savesButton = new Button(new Vector2(76, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Saves.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(0, 96), "Art/UI/UI", layer: Layer.UI - .01f), Game1.contentManager, new Vector2(2, 2));
+            exitButton = new Button(new Vector2(89, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Exit.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(8, 7), new Vector2(26, 30), "Art/UI/UI", layer: Layer.UI - .01f), Game1.contentManager, new Vector2(2));
+            
             canvas.AddClickableElement(restaurantButton);
             canvas.AddClickableElement(menuButton);
             canvas.AddClickableElement(settingsButton);
             canvas.AddClickableElement(exitButton);
             canvas.AddClickableElement(upgradesButton);
+            canvas.AddClickableElement(savesButton);
+            canvas.AddClickableElement(achievmentsButton);
             canvas.AddTextElement(currentPageText);
+
             backdrop = new Rect(new Vector2(3,3), new Vector2(122, 122), Helper.HexToRgb("#542424"), true, Layer.UI).SetFillColor(Helper.HexToRgb("#6e3b34"));
             outline = new Rect(new Vector2(9,9), new Vector2(111, 114), Helper.HexToRgb("#a06f51"),  layer: Layer.UI-.00000001f);
             buttonsDevider = new Line(new Vector2(9, 23), new Vector2(111, 1), Helper.HexToRgb("#a06f51"), layer: Layer.UI - .00000001f);
@@ -72,13 +83,17 @@ namespace Fishing.Scripts.Scenes
             settingsButton.OnButtonClickEvent += OnButtonClick;
             exitButton.OnButtonClickEvent += OnButtonClick;
             upgradesButton.OnButtonClickEvent += OnButtonClick;
+            achievmentsButton.OnButtonClickEvent += OnButtonClick;
+            savesButton.OnButtonClickEvent += OnButtonClick;
             InputManager.OnMouseClickEvent += OnMouseClick;
 
             pages[0] = new RestaurantSettingsMenu(new Vector2(10,24),new Vector2(109),Layer.UI-.0001f,canvas);
             pages[1] = new RestaurantMenuSettings(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
             pages[2] = new SettingsMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
             pages[3] = new UpgradesMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
-            pages[4] = new ExitMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
+            pages[4] = new AchievmentsMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
+            pages[5] = new SaveMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
+            pages[6] = new ExitMenu(new Vector2(10, 24), new Vector2(109), Layer.UI - .0001f, canvas);
 
             pages[0].SetActive(true);
 

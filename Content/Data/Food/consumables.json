@@ -15,7 +15,7 @@
       },
       "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "DisplayableOnCounter,Friable,Bakeable"
+      "tags": "DisplayableOnCounter,Friable,Bakeable,Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -31,7 +31,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "AddableToMenu"
+      "tags": "AddableToMenu,Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -63,7 +63,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "Bakeable"
+      "tags": "Bakeable,Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -255,7 +255,7 @@
         },
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
-      "tags": "None"
+      "tags": "Craftable"
     },
     {
       "$type": "Fishing.Scripts.Food.Consumable, Fishing",
@@ -384,6 +384,86 @@
         "texturePath": "Art/Food/consumables",
       "rarity": 0.0,
       "tags": "AddableToMenu,Craftable"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 28,
+      "ID": 36,
+      "name": "salmon nigiri",
+        "spriteBounds": {
+          "X": 57,
+          "Y": 36,
+          "Width": 13,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 20,
+      "ID": 37,
+      "name": "tuna nigiri",
+        "spriteBounds": {
+          "X": 70,
+          "Y": 36,
+          "Width": 13,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Grilled",
+      "price": 30,
+      "ID": 38,
+      "name": "grilled salmon with green beans",
+        "spriteBounds": {
+          "X": 83,
+          "Y": 36,
+          "Width": 13,
+          "Height": 12
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "AddableToMenu"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 10,
+      "ID": 39,
+      "name": "sea trout fillet",
+        "spriteBounds": {
+          "X": 52,
+          "Y": 24,
+          "Width": 11,
+          "Height": 4
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "None"
+    },
+    {
+      "$type": "Fishing.Scripts.Food.Consumable, Fishing",
+      "foodState": "Raw",
+      "price": 8,
+      "ID": 40,
+      "name": "vegetables",
+        "spriteBounds": {
+          "X": 53,
+          "Y": 14,
+          "Width": 14,
+          "Height": 10
+        },
+        "texturePath": "Art/Food/consumables",
+      "rarity": 0.0,
+      "tags": "Craftable"
     }
   ]
 }

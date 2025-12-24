@@ -25,29 +25,35 @@ namespace Fishing.Scripts.Crafting
             input = new List<InventoryItemHolder>();
             output = new List<InventoryItemHolder>();
         }
-        public void Craft(Inventory inventory)
+        public void Craft(Inventory inventory,int amount=1)
         {
             //if (!CanCraft(inventory, amount)) { return; }
-            foreach (var item in output)
+            for (int i = 0; i < amount; i++)
             {
-                inventory.AddItem(item.ID, item.amount);
-            }
-            foreach (var item in input)
-            {
-                inventory.AddItem(item.ID, -item.amount);
+                foreach (var item in output)
+                {
+                    inventory.AddItem(item.ID, item.amount);
+                }
+                foreach (var item in input)
+                {
+                    inventory.AddItem(item.ID, -item.amount);
+                }
             }
 
         }
-        public void Craft(Inventory inputInventory,Inventory outputInventory)
+        public void Craft(Inventory inputInventory,Inventory outputInventory,int amount=1)
         {
             //if (!CanCraft(inventory, amount)) { return; }
-            foreach (var item in output)
+            for (int i = 0; i < amount; i++)
             {
-                outputInventory.AddItem(item.ID, item.amount);
-            }
-            foreach (var item in input)
-            {
-                inputInventory.AddItem(item.ID, -item.amount);
+                foreach (var item in output)
+                {
+                    outputInventory.AddItem(item.ID, item.amount);
+                }
+                foreach (var item in input)
+                {
+                    inputInventory.AddItem(item.ID, -item.amount);
+                }
             }
 
         }

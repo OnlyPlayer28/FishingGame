@@ -30,6 +30,18 @@ namespace Fishing.Scripts.Newspaper
             this.saleSlotDiscountSizeByItemRarity =saleSlotDiscountSizeByItemRarity;
             this.specialStockMarkup = specialStockMarkup;
         }
+        public int GetStockCount(StockType stockType)
+        {
+            switch (stockType)
+            {
+                case StockType.Constant:
+                    return constantStock.Length;
+                case StockType.Special:
+                    return specialStock.Length;
+                default:
+                    return -1;
+            }
+        }
         public int[] GetRandomStock(int numberOfItems,StockType stockType,Random random)
         {
             int[] @object=new int[numberOfItems];

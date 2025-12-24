@@ -56,6 +56,13 @@
 	"33":"crab legs with lemon",
 	"34":"lobster pasta",
 	"35":"fries",
+	"36":"salmon nigiri",
+	"37":"tuna nigiri",
+	"38":"grilled salmon with green beans",
+	"39":"sea trout fillet",
+	"40":"vegetables",
+	"41":"pulpo a la gallega",
+	"42":"baked sea trout fillet",
 	"UpgradeProgression": "level: {0}/{1}",
 	"MaxUpgradeLevelReached": "maximum level reached.",
 	"AudioSettingsDescription":"\nenable SFX\nenable music\nSFX volume\nmusic volume",
@@ -86,9 +93,15 @@
 	"BankrupcyWarningTitle":"Bank of Trout Streanm",
 	"BankrupcyWarningText":"Your cash balance is getting low, consider taking out a loan or ",
 	"NewspaperAd1":"Why not try our fresh and delicious fish!",
-	"NewspaperAdUpgradeDescription": "Allows you to post ads in the news, boosting sales",
+	"NewspaperAdUpgradeDescription": "Allows you to post ads in the news, boosting\nsales",
 	"NewspaperAdUpgrade" :"Newspaper ad",
 	"PropertyPurchaseUpgrade": "Purchase property",
-	"PropertyPurchaseUpgradeDescription": "Purchasing this property will reduce rent to $0"
+	"PropertyPurchaseUpgradeDescription": "Purchasing this property will reduce rent to $0",
+	"ErrorNoMenu":"no menu selected",
+	"ErrorHighPrice":"price too high",
+	"ErrorHighPriceGeneral":"some prices are set too high",
+	"CraftingAreaContents":"contents: ",
+	"Achievments":"Achievments",
+	"Saves": "Save"
   }
 }

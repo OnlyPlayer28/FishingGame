@@ -17,12 +17,12 @@ namespace Fishing.Scripts.Upgrades
     }
     static class Upgrades
     {
-        public static MarketingUpgrade marketingUpgrade { get; } = new MarketingUpgrade(UpgradeTypes.Marketing,"Marketing",new int[] { 25,75,100},"MarketingDescription","",new Rectangle(0,0,0,0));
-        public static AccountantUpgrade accountantUpgrade { get; } = new AccountantUpgrade(UpgradeTypes.Accountant,"Accountant", new int[] { 380 }, "AccountantDescription", "", new Rectangle(0, 0, 0, 0));
-        public static FishingRodUpgrade fishingRodUpgrade { get; } = new FishingRodUpgrade(UpgradeTypes.FishingRod,"FishingRod", new int[] { 25, 75, 100 }, "FishingRodDescription", "", new Rectangle(0, 0, 0, 0));
-        public static NewspaperAdUpgrade newspaperAdUpgrade { get; } = new NewspaperAdUpgrade(UpgradeTypes.NewspaperAd, "NewspaperAdUpgrade", new int[] { 100 }, "NewspaperAdUpgradeDescription", "", new Rectangle(0, 0, 0, 0));
+        public static MarketingUpgrade marketingUpgrade { get; } = new MarketingUpgrade(UpgradeTypes.Marketing,"Marketing",new int[] { 150,300,480},"MarketingDescription","Art/UI/UI",new Rectangle(74,85,10,10));
+        public static AccountantUpgrade accountantUpgrade { get; } = new AccountantUpgrade(UpgradeTypes.Accountant,"Accountant", new int[] { 380 }, "AccountantDescription", "Art/UI/UI", new Rectangle(86,84, 8, 8));
+        public static FishingRodUpgrade fishingRodUpgrade { get; } = new FishingRodUpgrade(UpgradeTypes.FishingRod,"FishingRod", new int[] { 25, 75, 100 }, "FishingRodDescription", "Art/UI/UI", new Rectangle(74, 93, 10, 10));
+        public static NewspaperAdUpgrade newspaperAdUpgrade { get; } = new NewspaperAdUpgrade(UpgradeTypes.NewspaperAd, "NewspaperAdUpgrade", new int[] { 70 }, "NewspaperAdUpgradeDescription", "Art/UI/UI", new Rectangle(86, 95, 10, 10));
 
-        public static PropertyPurchaseUpgarde propertyPurchaseUpgrade { get; } = new PropertyPurchaseUpgarde(UpgradeTypes.NewspaperAd, "PropertyPurchaseUpgrade", new int[] { 1200 }, "PropertyPurchaseUpgradeDescription", "", new Rectangle(0, 0, 0, 0));
+        public static PropertyPurchaseUpgarde propertyPurchaseUpgrade { get; } = new PropertyPurchaseUpgarde(UpgradeTypes.NewspaperAd, "PropertyPurchaseUpgrade", new int[] { 1200 }, "PropertyPurchaseUpgradeDescription", "Art/UI/UI", new Rectangle(94, 85, 10, 10));
 
     }
     public class MarketingUpgrade : Upgrade
@@ -37,10 +37,13 @@ namespace Fishing.Scripts.Upgrades
             switch (levelToUpgradeTo)
             {
                 case 2:
+                    Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers-=1.5f;
                     break;
                 case 3:
+                    Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers -= 1f;
                     break;
                 case 4:
+                    Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers -= .75f;
                     break;
                 default:
                     break;
@@ -81,7 +84,7 @@ namespace Fishing.Scripts.Upgrades
 
         public override void SetUpgradeToNextlevel(int levelToUpgradeTo)
         {
-
+            Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers -= .45f;
         }
     }
     public class PropertyPurchaseUpgarde : Upgrade

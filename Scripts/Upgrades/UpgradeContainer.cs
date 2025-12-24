@@ -46,7 +46,7 @@ namespace Fishing.Scripts.Upgrades
             : base(position, size, layer, canvas, name)
         {
             upgradeInfo = upgradeType;
-            icon = new Image(new Sprite(this.position+new Vector2(2,1), new Rectangle(0, 0, 10, 10), "Art/animationTest", layer: layer-.0001f),isActive:false);
+            icon = new Image(new Sprite(this.position+new Vector2(2,1), upgradeInfo.iconBounds, upgradeInfo.iconPath, layer: layer-.0001f),isActive:false);
             backdrop = new Image(new Rect(this.position + new Vector2(13, 1), new Vector2(this.size.X-15,10), Helper.HexToRgb("#542424"), true, layer).SetFillColor(Helper.HexToRgb("#6e3b34")),isActive:false);
             dropdownBackdrop = new Image(new Rect(this.position + new Vector2(2, 11), new Vector2(this.size.X-4 , 22), Helper.HexToRgb("#542424"), true, layer-.0002f).SetFillColor(Helper.HexToRgb("#6e3b34")), isActive: false);
             upgradeName = new Text(this.position + new Vector2(14, 1), Game1.GetLocalizedText(upgradeInfo.upgradeName), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
@@ -172,6 +172,7 @@ namespace Fishing.Scripts.Upgrades
         }
         public override IActive SetActive(bool active)
         {
+            SetCurrentLevel(UpgradesManager.upgradesContainer[upgradeInfo]);
             upgradeName.SetActive(active);
             upgradeDescription.SetActive(active);
             /*upgradeCost.SetActive(active);*/

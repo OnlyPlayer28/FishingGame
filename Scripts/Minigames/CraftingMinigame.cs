@@ -15,6 +15,20 @@ using Core.Audio;
 
 namespace Fishing.Scripts.Minigames
 {
+    internal class ContentWrapper
+    {
+        private Image icon;
+        private Text amountText;
+        public ContentWrapper(Vector2 position,Vector2 bounds,int ID,int amount)
+        {
+            icon = new Image(new Sprite(Game1.GetItem(ID).sprite).setPosition(position),true,false);
+            icon.objectToDraw.scale = Helper.FitSizeIntoBounds(icon.size, bounds).X;
+        }
+        public void SetActive(bool active)
+        {
+
+        }
+    }
     internal class CraftingMinigame : IMenu
     {
         private Image craftingArea;
@@ -24,6 +38,7 @@ namespace Fishing.Scripts.Minigames
         private Image arrow;
         private Image arrow2;
         private Button resetCraftButton;
+        private Text contentText;
 
         private Inventory craftingAreaInventory;
         private List<Image> spritesInCraftingArea;
@@ -41,6 +56,7 @@ namespace Fishing.Scripts.Minigames
             arrow = new Image(new Sprite(craftButton.position+new Vector2(-5,2), new Rectangle(12, 37, 4, 7), "Art/UI/UI", layer: layer - .0001f).SetColor(ReferenceHolder.White), true, false);
             arrow2 = new Image(new Sprite(craftButton.position + new Vector2(13,2 ), new Rectangle(12, 37, 4, 7), "Art/UI/UI", layer: layer - .0001f).SetColor(ReferenceHolder.White), true, false);
             craftingResults = new Button(new Sprite(arrow2.position+new Vector2(6,-3), new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .0001f), false, "click");
+            contentText = new Text(new Vector2(position.X + 5, craftingArea.position.Y + craftingArea.size.Y + 1), Game1.GetLocalizedText("CraftingAreaContents"), Color.White, Game1.Font_Small, layer: craftingArea.layer);
 
             itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y +4), "bar", layer - .001f, 5, 2, Tags.Craftable, Game1.player.inventory,
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
@@ -52,6 +68,7 @@ namespace Fishing.Scripts.Minigames
             canvas.AddUIELement(arrow2);
             canvas.AddClickableElement(craftingResults);
             canvas.AddClickableElement(resetCraftButton);
+            canvas.AddTextElement(contentText);
 
             craftingResults.OnButtonClickEvent += OnButtonClick;
             craftButton.OnButtonClickEvent += OnButtonClick;
@@ -73,6 +90,7 @@ namespace Fishing.Scripts.Minigames
             craftingResults.SetActive(active);
             resetCraftButton.SetActive(active);
             spritesInCraftingArea.ForEach(p => p.SetActive(active));
+            contentText.SetActive(active);
             return base.SetActive(active);
         }
         private void OnInventoryBarClick(Object o,ItemSelectionBarEventArgs e)

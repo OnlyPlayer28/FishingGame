@@ -204,9 +204,14 @@ namespace Fishing.Scripts.Restaurant.Customers
                 foodWanted = menuToChooseFrom.GetRandomMenuItem();
                 satisfactionMultiplier = .85f;
             }
+            if(menuToChooseFrom.GetMenuItem(foodWanted.ID).price > ((ISellable)Game1.GetItem(foodWanted.ID)).price * Game1.player.restaurantManager.customerManager.maxPriceTolerance)
+            {
+                satisfactionMultiplier = .2f;
+            }
             thoughtBubbleFoodIcon = new Sprite(Game1.GetItem(foodWanted.ID).sprite).setPosition(thoughtBubble.position + new Vector2(2)).SetTransparency(0);
             thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
             thoughtBubbleFoodIcon.LoadContent(Game1.contentManager);
+            
         }
         public void Draw(SpriteBatch spriteBatch)
         {
@@ -271,7 +276,7 @@ namespace Fishing.Scripts.Restaurant.Customers
 
 
         }
-        private float CalculateSatisfaction() => waitTime / personality.maxWaitTimeBeforeLeave*satisfactionMultiplier;
+        private float CalculateSatisfaction() => waitTime / (float)Math.Clamp(personality.maxWaitTimeBeforeLeave*satisfactionMultiplier,0.1,1000);
         private void OnLeave(object o,CustomerReportEventArgs e)
         {
             AddFadeEffect(false);
@@ -307,7 +312,8 @@ namespace Fishing.Scripts.Restaurant.Customers
             if(currentEmotion!= Emotion.Annoyed&& waitTime <= progressBar.maxValue / 4f)
             {
                 SetEmotion(Emotion.Annoyed);
-            }else if(currentEmotion != Emotion.Normal&& currentEmotion != Emotion.Annoyed&&waitTime <= progressBar.maxValue / 2f)
+            }
+            if(currentEmotion != Emotion.Normal&& currentEmotion != Emotion.Annoyed&&waitTime <= progressBar.maxValue / 2f)
             {
                 SetEmotion(Emotion.Normal);
             }

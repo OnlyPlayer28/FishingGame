@@ -17,8 +17,8 @@ namespace Fishing.Scripts.Upgrades
         public int[] costPerLevels { get; private set; }
         public string description { get; private set; }
 
-        private string iconPath;
-        private Rectangle iconBounds;
+        public string iconPath { get; private set; }
+        public Rectangle iconBounds { get; private set; }
 
         public Upgrade(UpgradeTypes upgradeType,string upgradeName, int[] costPerLevels, string description, string iconPath, Rectangle iconBounds)
         {

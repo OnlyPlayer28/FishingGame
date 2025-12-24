@@ -72,10 +72,8 @@ namespace Core.UI.Elements
        
         private void OnInventoryModified(Object o,InventoryEventArgs e)
         {
-            
             if (Fishing.Game1.GetItem(e.ID).tags.HasTag(this.acceptedTags))
             {
-
                 if (itemIDs.Exists(p => p == e.ID))
                 {
                     int indexOfSlot = slots.IndexOf(slots.Where(p => p.name == e.ID.ToString()).First());
@@ -89,10 +87,8 @@ namespace Core.UI.Elements
                         itemIDs.Remove(e.ID);
                         slots.Remove(slots.Where(p => p.name == e.ID.ToString()).First());
 
-
                         UpdateItemSlotPositions(indexOfSlot);
                     }
-
                 }
                 else
                 {

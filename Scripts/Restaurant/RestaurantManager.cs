@@ -15,8 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Fishing.Scripts.Restaurant
 {
@@ -25,6 +24,11 @@ namespace Fishing.Scripts.Restaurant
         NoCustomer,
         CustomerWaiting,
         PermanentlyClosed,
+    }
+    public struct RestaurantConfig
+    {
+        //TODO: this could be used to load default settings like timeBetweenCustomers etc.
+        //I have no idea why that would be useful, but maybe it could be??
     }
     public class RestaurantManager
     {
@@ -35,12 +39,12 @@ namespace Fishing.Scripts.Restaurant
         public int closingHour { get; set; }
         public int peakHour { get; private set; } = 7;
         public float peakHourMultiplier { get; private set; } = .2f;
-        private int maxItemsPerMenu { get; set; } = 6;
-        public int? openingHourTemporary { get; private set; }
-        public int? closingHourTemporary { get; private set; }
+        private const int maxItemsPerMenu = 6;
+        public int? openingHourTemporary { get;  set; }
+        public int? closingHourTemporary { get;  set; }
         #endregion General_Settings
         #region Customer_Settings
-        public int maxCostumersPerHour { get; private set; } = 5;
+        public int maxCostumersPerHour { get; set; } = 5;
         public int currentCustomerCountPerHour { get;  set; }
         public int totalCustumersPerDay { get; set; }
         #endregion Customer_Settings
@@ -49,9 +53,9 @@ namespace Fishing.Scripts.Restaurant
         public int numberOfCustomersToday { get;  set; } = 0;
         public float averageSatisfactionToday { get;  set; } = 0f;
         public int profitsToday { get;  set; }
-        public int tipsToday { get; private set; }
-        public int moneyBalanceBelowZeroInRow { get; private set; } = 0;
-        public bool isFirstTimeMoneyBalanceBelowWarningThreshold { get; private set; } = true;
+        public int tipsToday { get;  set; }
+        public int moneyBalanceBelowZeroInRow { get;  set; } = 0;
+        public bool isFirstTimeMoneyBalanceBelowWarningThreshold { get;  set; } = true;
         #endregion Restaurant_Stats
         #region GameSettings
         public int taxPerCustomer { get;  set; } = 2;
@@ -63,16 +67,18 @@ namespace Fishing.Scripts.Restaurant
 
         #endregion GameSettings
 
-        public bool isPeakHour { get; private set; } = false;
-        public bool wasLastDayBelowWarningThreshold { get;private set; } = false;
-        public int daysInARowBelowThreshold { get; private set; } = 0;
-        public bool isOpen { get; private set; } = false;
+        public bool isPeakHour { get;  set; } = false;
+        public bool wasLastDayBelowWarningThreshold { get; set; } = false;
+        public int daysInARowBelowThreshold { get;  set; } = 0;
+        public bool isOpen { get; set; } = false;
         private bool isInResScene = false;
         private int moneyInTippingJar;
         public RestaurantMenu currentRestaurantMenu { get;private set; }
         public RestaurantState restaurantState { get; set; }
 
-        private CustomerManager customerManager;
+        public CustomerManager customerManager { get;set; }
+        public List<float> averageSatisfactionLast7Days { get;  set; } = new List<float>();
+        private float lowSatisfactionThreshold = .2f;
 
         #region Events
         public EventHandler OnRestaurantOpenEvent { get;  set; }
@@ -81,6 +87,7 @@ namespace Fishing.Scripts.Restaurant
         public EventHandler OnRestaurantStatChangeEvent { get;set; }
         public EventHandler OnShiftEndEvent { get; set; }
         #endregion Events
+
         public RestaurantManager(string name)
         {
             itemsSoldToday = new Dictionary<int, int>();
@@ -96,7 +103,9 @@ namespace Fishing.Scripts.Restaurant
             itemsSoldToday.Add(-1, 1);
             Game1.stateManager.OnSceneChangedEvent += OnGameSceneChanged;
             restaurantState = RestaurantState.PermanentlyClosed;
+
         }
+
         public void OnRestaurantOpenToggle(Object o,EventArgs e)
         {
             if((o as Toggle).GetValue())
@@ -134,6 +143,7 @@ namespace Fishing.Scripts.Restaurant
             tipsToday += amount;
             OnTipGivenEvent?.Invoke(this, EventArgs.Empty);
         }
+        public int GetMoneyAmountInTippingJar() => moneyInTippingJar;
         public void EmptyTippingJar()
         {
             if(moneyInTippingJar == 0) { return; }
@@ -172,6 +182,7 @@ namespace Fishing.Scripts.Restaurant
             int profitHolder = profitsToday;
             NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitle_ShiftEnded", (DayNightSystem.allDaysSum).ToString()), () => { Game1.stateManager.SetActiveAndPause(true, "shiftEndScene");(Game1.stateManager.currentScene as ShiftEndScene).SetSummaryText(e.date.day-1,profitHolder, taxes, rent,tipsToday); }));
             CheckForBankrupcy();
+            CheckForLowSatisfaction();
 
             averageSatisfactionToday = 0;
             itemsSoldToday.Clear();
@@ -179,9 +190,24 @@ namespace Fishing.Scripts.Restaurant
             tipsToday = 0;
             profitsToday = 0;
         }
+        private void CheckForLowSatisfaction()
+        {
+            //TODO: add notifications if satisfaction is getting low.
+            if(numberOfCustomersToday != 0) { averageSatisfactionLast7Days.Add(averageSatisfactionToday); }
+
+            if(averageSatisfactionLast7Days.Count > 7) { averageSatisfactionLast7Days.Remove(averageSatisfactionLast7Days.First()); }
+            else { return;  }
+
+            float avgSatisfaction = averageSatisfactionLast7Days.Sum() / 7;
+            if(avgSatisfaction <= lowSatisfactionThreshold)
+            {
+                // End game :(
+                System.Diagnostics.Debug.WriteLine("game ended due to low satisfaction");
+            }
+        }
         private void CheckForBankrupcy()
         {
-            if(Game1.player.money >= warningMoneyThreshold) { wasLastDayBelowWarningThreshold = false;return; }
+            if(Game1.player.money >= warningMoneyThreshold) { wasLastDayBelowWarningThreshold = false;daysInARowBelowThreshold = 0 ; return; }
             if (wasLastDayBelowWarningThreshold&& Game1.player.money <= warningMoneyThreshold) { daysInARowBelowThreshold++; wasLastDayBelowWarningThreshold = true; }
 
             if(Game1.player.money <= bankrupcyMoneyThreshold||daysInARowBelowThreshold >=daysUntilBankrupcyIfBelowMoneyThreshold)

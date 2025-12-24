@@ -14,11 +14,11 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Restaurant.Customers
 {
-    internal class CustomerManager:IComponent
+    public class CustomerManager:IComponent
     {
         private Customer currentCustomer = null;
 
-        private float minTimeBetweenCustumers { get; set; } = 6;
+        public float minTimeBetweenCustumers { get; set; } = 6;
         private Vector2 customerSpawnPosition = new Vector2(50, 58);
         private bool canSpawnNewCustomers = false;
         private CustomerPersonality[] customerPersonalities;
@@ -26,6 +26,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         private float customerSpawnTimer;
 
         private DisplayCounterScreen displayCounter;
+        public float maxPriceTolerance { get; private set; } = 2f;
         public CustomerManager()
         {
             customerSpawnTimer = minTimeBetweenCustumers;

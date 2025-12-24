@@ -228,17 +228,20 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnDisplayCounterUpdate(Object o,DisplayCounterScreenEventArgs e)
         {
-            foreach (var item in displayCounterSlots)
+            foreach (Image item in displayCounterSlots)
             {
-                uiCanvas.RemoveElement(item);
+                if(item != null)
+                    uiCanvas.RemoveElement(item);
             }
-            displayCounterSlots = e.slots;
+            displayCounterSlots = new Image[3];
             for (int i = 0; i < displayCounterSlots.Length; i++)
             {
-                if (displayCounterSlots[i] != null)
+                if (e.slots[i] != null)
                 {
+                    displayCounterSlots[i] = new Image(new Sprite(e.slots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetLayer(displayCounterButton.layer - .000001f), true, isActive);
+                    displayCounterSlots[i].objectToDraw.scale = (Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X);
                     displayCounterSlots[i].LoadContent(Game1.contentManager);
-                    uiCanvas.AddUIELement(new Image((displayCounterSlots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetScale(Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X).SetLayer(displayCounterButton.layer - .000001f),true,isActive));
+                    uiCanvas.AddUIELement(displayCounterSlots[i]);
                 }
             }
         }
@@ -278,6 +281,7 @@ namespace Fishing.Scripts.Scenes
         {
             if (show)
             {
+                mailman.setPosition(new Vector2(8, 34 + 34));
                 mailman.SetTransparency(1);
                 mailman.SetActive(true);
                 mailman.AddEffect(new Move(new Vector2(0, -1), .4f, mailman, 78, goBackToOriginalState: false));
@@ -297,7 +301,7 @@ namespace Fishing.Scripts.Scenes
                 openableMenus.ForEach(p => p.SetActive(false));
             }else if (e.mouseButton == MouseButton.Left)
             {
-                if (InputManager.GetMouseRect().Intersects(mailman.GetCollisionRect()))
+                if (mailman.transparency == 1&&InputManager.GetMouseRect().Intersects(mailman.GetCollisionRect()))
                 {
                     OpenMenu("newspaperScreen");
                 }

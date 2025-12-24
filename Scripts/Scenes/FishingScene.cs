@@ -49,8 +49,6 @@ namespace Fishing.Scripts.Scenes
         public static List<SeaplantSpawnPoint> seafloorFaunaSpawns;
         public static List<SeaPlant> seafloorFauna;
         private ParticleEmmiter waterBubbles;
-        private Color cloudDayTimeColor = Color.White;
-        private Color cloudNighTimeColor = new Color(57, 74, 80);
 
         private BackgroundObjectEmitter backgroundObjectEmitter;
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
@@ -145,20 +143,6 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnHourPass(Object o,DateEventArgs e)
         {
-            if (6<=e.date.hours&&e.date.hours<=19)
-            {
-                foreach (var item in clouds)
-                {
-                    item.color = cloudDayTimeColor;
-                }
-            }
-            else 
-            {
-                foreach (var item in clouds)
-                {
-                    item.color = cloudNighTimeColor;
-                }
-            }
         }
         private void GenerateClouds (int cloudCount)
         {
@@ -215,22 +199,24 @@ namespace Fishing.Scripts.Scenes
             skybox.color = AmbienceManager.currentSkyboxColor;
             backgroundObjectEmitter.Update(gameTime);
             waveScrollX += 11f * (float)gameTime.ElapsedGameTime.TotalSeconds;
-                fishingResultsScreen.Update(gameTime);
-                uiCanvas.Update(gameTime);
-                hud.Update(gameTime);
-                components.ToList().ForEach(p => p.Update(gameTime));
-                foreach (var item in oceanFloorDecorations.ToList())
+            fishingResultsScreen.Update(gameTime);
+            uiCanvas.Update(gameTime);
+            hud.Update(gameTime);
+            components.ToList().ForEach(p => p.Update(gameTime));
+            foreach (var item in oceanFloorDecorations.ToList())
+            {
+                item.Update(gameTime);
+            }
+
+            foreach (var item in clouds)
+            {
+                item.color = AmbienceManager.currentCloudsColor;
+                item.position += new Vector2(cloudMoveSpeed, 0) * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if(item.position.X +item.size.X >128+item.size.X)
                 {
-                    item.Update(gameTime);
+                    item.position = new Vector2(-item.size.X, ReferenceHolder.random.Next(maxCloudYPos, minCloudYPos));
                 }
-                foreach (var item in clouds)
-                {
-                    item.position += new Vector2(cloudMoveSpeed, 0) * (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if(item.position.X +item.size.X >128+item.size.X)
-                    {
-                        item.position = new Vector2(-item.size.X, ReferenceHolder.random.Next(maxCloudYPos, minCloudYPos));
-                    }
-                }
+            }
             timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(timer <= 0)
             {

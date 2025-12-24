@@ -69,7 +69,7 @@ namespace Fishing.Scripts.Newspaper
         }
         private void GenerateRegularStock()
         {
-            int[] generatedStock = newspaperData.GetRandomStock(5, StockType.Constant, ReferenceHolder.random);
+            int[] generatedStock = newspaperData.GetRandomStock(newspaperData.GetStockCount(StockType.Constant), StockType.Constant, ReferenceHolder.random);
             for (int i = 0; i < generatedStock.Length; i++)
             {
                 SetupButton(constantStockButtons[i], generatedStock[i]);

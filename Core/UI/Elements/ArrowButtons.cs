@@ -68,6 +68,11 @@ namespace Core.UI.Elements
             this.value = value;
             return this;
         }
+        public ArrowButtons SetIncrement(float increment)
+        {
+            this.valueIncrement = increment;
+            return this;
+        }
         public override IActive SetActive(bool active)
         {
             this.isActive = active;

@@ -37,7 +37,7 @@ namespace Fishing.Scripts.UI
 
             for (int i = 0; i < 3; i++)
             {
-                itemSlots[i] = new Button(new Sprite(position +new Vector2(10)+ Vector2.One+new Vector2((17+slotSpacing)*i,0), new Rectangle(67, 34, 17, 17), "Art/UI/UI", "", layer - .00001f), false, "");
+                itemSlots[i] = new Button(new Sprite(position +new Vector2(10)+ Vector2.One+new Vector2((17+slotSpacing)*i,0), new Rectangle(67, 34, 17, 17), "Art/UI/UI", "", layer - .0001f), false, "");
                 canvas.AddClickableElement(itemSlots[i]);
                 itemSlots[i].OnButtonClickEvent += OnDisplayCounterSlotsClick;
             }
@@ -75,7 +75,7 @@ namespace Fishing.Scripts.UI
             {
                 if (itemSlots[i].buttonIcon != null)
                 {
-                        sprites[i] = new Image(itemSlots[i].buttonIcon,true,true);
+                    sprites[i] = new Image(new Sprite(itemSlots[i].buttonIcon),true,true);
                 }
                 else
                 {
@@ -91,9 +91,10 @@ namespace Fishing.Scripts.UI
                 if (itemSlots[i].name == "")
                 {
                     itemSlots[i].name = e.ID.ToString();
-                    itemSlots[i].SetButtonIcon(Game1.GetItem(e.ID).sprite,Game1.contentManager,Vector2.One,true);
+                    itemSlots[i].SetButtonIcon(new Sprite(Game1.GetItem(e.ID).sprite),Game1.contentManager,Vector2.One,true);
+                    itemSlots[i].buttonIcon.SetActive(true);
+
                     Game1.player.inventory.AddItem(e.ID, -1);
-                    System.Diagnostics.Debug.WriteLine("added item");
 
                     break;
                 }

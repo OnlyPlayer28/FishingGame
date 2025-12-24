@@ -37,6 +37,7 @@ namespace Fishing.Scripts.Minigames
 
         private List<ParticleEmmiter> guidingParticles;
 
+
         public SlicingMinigame(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
         {
@@ -142,9 +143,10 @@ namespace Fishing.Scripts.Minigames
         }
         private void SetupGuidingParticles(bool isWider)
         {
+            float effectLength = (isWider ? currentIngredientBeingSliced.size.Y : currentIngredientBeingSliced.size.X)/5.5f;
             guidingParticles.Add(new ParticleEmmiter(new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: layer - .0011f).SetScale(2).SetTransparency(.5f)), Helper.GetRectFromVector2(cuttingRectangles.Last().position, Vector2.One), Game1.contentManager, 1));
-            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Move(new Vector2(isWider ? 0 : 1, isWider ? 1 : 0), 2, guidingParticles.Last().particleTemplate.sprite, 10));
-            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Fade(.1f, guidingParticles.Last().particleTemplate.sprite, 1.9f));
+            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Move(new Vector2(isWider ? 0 : 1, isWider ? 1 : 0), effectLength, guidingParticles.Last().particleTemplate.sprite, 10));
+            guidingParticles.Last().particleTemplate.sprite.AddEffect(new Fade(.1f, guidingParticles.Last().particleTemplate.sprite, effectLength-.1f));
             guidingParticles.Last().Start();
         }
         private void SetupCuttingRectangles()

@@ -134,9 +134,17 @@ namespace Fishing.Scripts.UI
         {
             if (e.totalItemAmount != 0&& e.decreasedItemAmount)
             {
-                ModifyExistingItemAmount(e.ID,e.totalItemAmount);
-                if (currentItemIcon.name == e.ID.ToString())
-                    SetExpandedInfo(e.ID);
+                if (isActive)
+                {
+                    shouldRedrawnUI = false;
+                    ModifyExistingItemAmount(e.ID, e.totalItemAmount);
+                    if (currentItemIcon.name == e.ID.ToString())
+                        SetExpandedInfo(e.ID);
+                }
+                else
+                {
+                    shouldRedrawnUI = true;
+                }
             }
             else
             {

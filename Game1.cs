@@ -259,9 +259,9 @@ namespace Fishing
 
             for (int i = 0; i < itemRegistry.Count; i++)
             {
-                player.inventory.AddItem(i, 1);
+                //player.inventory.AddItem(i, 1);
             }
-            player.inventory.AddItem(27, 3);
+            //player.inventory.AddItem(0, 10);
             player.GiveMoney(1000);
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");

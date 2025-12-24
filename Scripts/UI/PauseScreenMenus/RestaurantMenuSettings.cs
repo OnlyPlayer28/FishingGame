@@ -6,6 +6,7 @@ using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.Restaurant;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -53,6 +54,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
 
             itemSelectionScreen.OnItemChooseEvent += OnMenuItemSelectionMade;
             itemSelectionScreen.OnSetActiveEvent += OnSelectionScreenTurnedOn;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveFileLoaded;
         }
 
         private void OnButtonCLick(Object o,ButtonEventArgs e)
@@ -85,8 +87,22 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 AudioManager.PlayCue("success");
             }
         }
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+            for (int i = 0; i < Game1.player.restaurantManager.currentRestaurantMenu.menuItems.Count; i++)
+            {
+                dishes[i].SetMenuItem(Game1.player.restaurantManager.currentRestaurantMenu.menuItems[i]);
+            }
+        }
         public override IActive SetActive(bool active)
         {
+            if (active)
+            {
+                for (int i = 0; i < Game1.player.restaurantManager.currentRestaurantMenu.menuItems.Count; i++)
+                {
+                    dishes[i].SetMenuItem(Game1.player.restaurantManager.currentRestaurantMenu.menuItems[i]);
+                }
+            }
             foreach (var item in dividingLines)
             {
                 item.SetActive(active);
