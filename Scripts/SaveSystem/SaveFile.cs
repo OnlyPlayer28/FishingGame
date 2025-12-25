@@ -12,6 +12,7 @@ namespace Fishing.Scripts.SaveSystem
 {
     public class SaveFile
     {
+        public required string gameVersion;
         public required List<InventoryItemHolder> inventory;
         public required int money;
         public required DateHolder date;

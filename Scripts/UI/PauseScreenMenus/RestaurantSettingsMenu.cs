@@ -89,6 +89,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         private void OnSaveGameLoaded(Object o,SaveFileEventArgs e)
         {
+
             openRestaurantToggle.SetValue(e.saveFile.isOpen);
             OnRestaurantStatsUpdate(this, EventArgs.Empty);
         }

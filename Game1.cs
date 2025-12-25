@@ -35,7 +35,7 @@ namespace Fishing
 {
     public class Game1 : Game
     {
-
+        public const string gameVersion = "1.0.0";
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
         internal static ContentManager contentManager;
@@ -84,6 +84,7 @@ namespace Fishing
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
         internal static Letter letterTemplate;
         internal static Canvas defaultCanvas;
+
         #region ItemLoading
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -180,6 +181,7 @@ namespace Fishing
 
             _graphics.IsFullScreen = true;
             _graphics.IsFullScreen = false;
+            _graphics.PreferHalfPixelOffset = true;
             isFocused = true;
             IsMouseVisible = true;
 
@@ -197,6 +199,8 @@ namespace Fishing
             ControlsManager.SetupInputKeys(Content.RootDirectory + "/Data/Settings/controls.json");
             SaveManager.OnSaveFileLoadedEvent += OnSaveDataLoaded;
             exitGameEvent += ExitGame;
+
+            _graphics.ApplyChanges();
         }
 
         protected override void Initialize()
@@ -291,10 +295,12 @@ namespace Fishing
                 player.inventory.AddItem(0, 1);
             }else if(devMode && e.keys.First() == Keys.NumPad0)
             {
-                SaveManager.SaveGame();
+                System.Diagnostics.Debug.WriteLine("saved game");
+               // SaveManager.SaveGame();
             }
             else if (devMode && e.keys.First() == Keys.NumPad1)
             {
+                System.Diagnostics.Debug.WriteLine("loaded game");
                 SaveManager.LoadGame();
             }
         }
@@ -342,6 +348,7 @@ namespace Fishing
             defaultCanvas.DrawText(_spriteBatch);
             _spriteBatch.DrawString(Font_Big, debugText is null?"":debugText, new Vector2(2, 2), Color.Black);
             _spriteBatch.End();
+
 
             base.Draw(gameTime);
         }

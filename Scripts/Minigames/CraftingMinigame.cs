@@ -19,12 +19,22 @@ namespace Fishing.Scripts.Minigames
     {
         private Image icon;
         private Text amountText;
-        public ContentWrapper(Vector2 position,Vector2 bounds,int ID,int amount)
+        private int ID;
+        public ContentWrapper(Vector2 position,Vector2 bounds,int ID,int amount,float layer,Canvas canvas)
         {
+            this.ID = ID;
             icon = new Image(new Sprite(Game1.GetItem(ID).sprite).setPosition(position),true,false);
             icon.objectToDraw.scale = Helper.FitSizeIntoBounds(icon.size, bounds).X;
+            icon.layer = layer;
+
+            amountText = new Text(position + new Vector2(), amount.ToString(), Color.White, Game1.Font_Small, layer: layer);
         }
         public void SetActive(bool active)
+        {
+            icon.SetActive(active);
+            amountText.SetActive(active);
+        }
+        public void Destroy()
         {
 
         }

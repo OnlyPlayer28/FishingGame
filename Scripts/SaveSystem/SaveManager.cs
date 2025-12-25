@@ -1,6 +1,8 @@
 ﻿using Core;
 using Core.Debug;
+using Core.InventoryManagement;
 using Fishing.Scripts.Restaurant;
+using Fishing.Scripts.Scenes;
 using Fishing.Scripts.Upgrades;
 using System;
 using System.Collections.Generic;
@@ -27,6 +29,7 @@ namespace Fishing.Scripts.SaveSystem
             string savePath = Path.Combine( Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"FishingGame","Saves","save.json");
             SaveFile saveFile = new SaveFile()
             {
+                gameVersion = Game1.gameVersion,
                 inventory = Game1.player.inventory.inventory,
                 money = Game1.player.money,
                 date = DayNightSystem.GetCurrentDate(),
@@ -76,14 +79,13 @@ namespace Fishing.Scripts.SaveSystem
                 throw new Exception("Failed to load save file:\n"+e);
             }
         }
-
-        private static void LoadSaveDataIntoGame(Object o,SaveFileEventArgs e)
+        private static void LoadLatestVersion(SaveFileEventArgs e)
         {
             Game1.player.inventory.LoadData(e.saveFile.inventory);
             Game1.player.GiveMoney(-Game1.player.money);
             Game1.player.GiveMoney(e.saveFile.money);
             DayNightSystem.SetTime((int)e.saveFile.date.hours, e.saveFile.date.minutes);
-            DayNightSystem.SetDate(e.saveFile.date.day,e.saveFile.date.month,e.saveFile.date.year);
+            DayNightSystem.SetDate(e.saveFile.date.day, e.saveFile.date.month, e.saveFile.date.year);
             DayNightSystem.allDaysSum = e.saveFile.totalDaysSinceStart;
             //UpgradesManager.OnSaveFileLoaded(default,e); THIS SHOULD ONLY SET THE UPGRADE LEVELS, NOT UPGRADE 
 
@@ -98,7 +100,7 @@ namespace Fishing.Scripts.SaveSystem
             Game1.player.restaurantManager.itemsSoldToday = e.saveFile.itemsSoldToday;
             Game1.player.restaurantManager.numberOfCustomersToday = e.saveFile.numberOfCustomersToday;
             Game1.player.restaurantManager.averageSatisfactionToday = e.saveFile.averageSatisfactionToday;
-            Game1.player.restaurantManager.profitsToday=  e.saveFile.profitsToday;
+            Game1.player.restaurantManager.profitsToday = e.saveFile.profitsToday;
             Game1.player.restaurantManager.GiveTip(e.saveFile.moneyInTippingJar);
             Game1.player.restaurantManager.tipsToday = e.saveFile.tipsToday;
             Game1.player.restaurantManager.moneyBalanceBelowZeroInRow = e.saveFile.moneyBalanceBelowZeroInRow;
@@ -114,9 +116,21 @@ namespace Fishing.Scripts.SaveSystem
                 Game1.player.restaurantManager.currentRestaurantMenu.AddMenuItem(item.ID, item.price);
             }
             Game1.player.restaurantManager.restaurantState = e.saveFile.restaurantState;
-            Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile .averageSatisfactionLast7Days;
-                //peakHour = Game1.player.restaurantManager.peakHour,
-                //peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,
+            Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile.averageSatisfactionLast7Days;
+
+            //peakHour = Game1.player.restaurantManager.peakHour,
+            //peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,
+        }
+        private static void LoadSaveDataIntoGame(Object o,SaveFileEventArgs e)
+        {
+            if(e.saveFile.gameVersion != Game1.gameVersion)
+            {
+                //TODO: convert save files
+            }
+            else
+            {
+                LoadLatestVersion(e);
+            }
         }
     }
 }
