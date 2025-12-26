@@ -116,9 +116,11 @@ namespace Core.UI
         {
             if(isActive)
             {
+                // this comment is most likely obsolete, right? idk, it works fine, without implementing those changes...
                 //Add checking for mouseHover so that gameInput state can be set to semi UI.Also IClickable should register only if the input state is semiUI or UI.
                 //So that should be implemented
-                foreach (var item in elements)
+
+                foreach (var item in clickableUI)
                 {
                     if (item.isActive)
                     {
@@ -127,28 +129,29 @@ namespace Core.UI
                 }
                 foreach (var item in clickableUI)
                 {
-                    if (item.isActive)
-                    {
-                        item.Update(gameTime);
-                    }
-
-                    if (item.isActive &&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position, item.size)))
+                    if (!item.isActive) { continue; }
+                    if (InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(item.position, item.size)))
                     {
                         if (clickableUI.Any(p => p!= item&&p.isActive && p.layer < item.layer && Helper.GetRectFromVector2(p.position, p.size).Intersects(InputManager.GetMouseRect())))
                         {
-
                             break;
                         }
                         else
                         {
-                            
                             item.OnMouseOver(this, EventArgs.Empty);
                         }
-                            break;
+                        break;
+                    }
+                }
+                foreach (var item in elements)
+                {
+                    if (item.isActive)
+                    {
+                        item.Update(gameTime);
                     }
                 }
 
-                if(InputManager.inputState != GameInputState.UI&&(elements.Any(p=>p.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position,p.size)))|| clickableUI.Any(p =>p.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position, p.size)))))
+                if (InputManager.inputState != GameInputState.UI&&(elements.Any(p=>p.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position,p.size)))|| clickableUI.Any(p =>p.isActive&&InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(p.position, p.size)))))
                 {
                     InputManager.inputState = GameInputState.SemiUI;
                 }

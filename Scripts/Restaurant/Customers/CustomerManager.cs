@@ -43,7 +43,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private CustomerPersonality GenerateCustomerPersonality()
         {
-
+            return customerPersonalities[0];
             return customerPersonalities[ReferenceHolder.random.Next(0,customerPersonalities.Length)];
         }
         public void Draw(SpriteBatch spriteBatch)

@@ -180,31 +180,36 @@ namespace Fishing.Scripts.Restaurant.Customers
                         break;
                     }
                 }
-            }
-            else if (personality.foodPreferences.Length > 0)
-            {
 
-                foreach (var item in personality.foodPreferences)
+            }
+            if (!orderedFromDisplayCounter)
+            {
+                if (personality.foodPreferences.Length > 0)
                 {
-                    if (menuToChooseFrom.HasMenuItem(item))
+
+                    foreach (var item in personality.foodPreferences)
                     {
-                        foodWanted = menuToChooseFrom.GetMenuItem(item);
-                        break;
+                        if (menuToChooseFrom.HasMenuItem(item))
+                        {
+                            foodWanted = menuToChooseFrom.GetMenuItem(item);
+                            break;
+                        }
+                    }
+                    if (foodWanted.ID == -1)
+                    {
+
+                        foodWanted = menuToChooseFrom.GetRandomMenuItem();
+                        satisfactionMultiplier = .85f;
                     }
                 }
-                if(foodWanted.ID == -1)
+                else
                 {
-                    
                     foodWanted = menuToChooseFrom.GetRandomMenuItem();
                     satisfactionMultiplier = .85f;
                 }
             }
-            else
-            {
-                foodWanted = menuToChooseFrom.GetRandomMenuItem();
-                satisfactionMultiplier = .85f;
-            }
-            if(menuToChooseFrom.GetMenuItem(foodWanted.ID).price > ((ISellable)Game1.GetItem(foodWanted.ID)).price * Game1.player.restaurantManager.customerManager.maxPriceTolerance)
+
+            if(!orderedFromDisplayCounter&&menuToChooseFrom.GetMenuItem(foodWanted.ID).price > ((ISellable)Game1.GetItem(foodWanted.ID)).price * Game1.player.restaurantManager.customerManager.maxPriceTolerance)
             {
                 satisfactionMultiplier = .2f;
             }

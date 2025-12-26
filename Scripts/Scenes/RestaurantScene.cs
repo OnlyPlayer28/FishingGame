@@ -301,7 +301,9 @@ namespace Fishing.Scripts.Scenes
                 openableMenus.ForEach(p => p.SetActive(false));
             }else if (e.mouseButton == MouseButton.Left)
             {
-                if (mailman.transparency == 1&&InputManager.GetMouseRect().Intersects(mailman.GetCollisionRect()))
+
+
+                if (openableMenus.All(p=>!p.isActive)&&mailman.transparency == 1&&InputManager.GetMouseRect().Intersects(mailman.GetCollisionRect()))
                 {
                     OpenMenu("newspaperScreen");
                 }

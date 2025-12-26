@@ -102,6 +102,10 @@
 	"ErrorHighPriceGeneral":"some prices are set too high",
 	"CraftingAreaContents":"contents: ",
 	"Achievments":"Achievments",
-	"Saves": "Save"
+	"Saves": "Save",
+	"SaveMenuSelectSaveSlot": "save to this slot",
+	"SaveMenuSaves": "saves",
+	"SaveMenuSaveGame": "save game",
+	"ConfirmationWindowText":"Are you sure you want to\n{0} ?"
   }
 }

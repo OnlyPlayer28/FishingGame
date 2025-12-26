@@ -22,8 +22,8 @@ namespace Fishing.Scripts.Scenes
         Menu,
         Settings,
         Upgrades,
-        Saves,
         Achievments,
+        Saves,
         Exit
     }
     internal class PauseScene : IScene

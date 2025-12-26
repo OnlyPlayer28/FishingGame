@@ -20,13 +20,19 @@ namespace Fishing.Scripts.SaveSystem
     internal static class SaveManager
     {
         public static EventHandler<SaveFileEventArgs> OnSaveFileLoadedEvent { get; set; }
+        public static EventHandler OnSaveFileCreatedEvent { get; set; }
         static SaveManager()
         {
             OnSaveFileLoadedEvent += LoadSaveDataIntoGame;
         }
-        public static void SaveGame()
+        public static string GetSavePathFolder()
         {
-            string savePath = Path.Combine( Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"FishingGame","Saves","save.json");
+            //TODO: handle different operating systems?
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves");
+        }
+        public static void SaveGame(string saveName = "save")
+        {
+            string savePath = Path.Combine(GetSavePathFolder(),$"{saveName}.json");
             SaveFile saveFile = new SaveFile()
             {
                 gameVersion = Game1.gameVersion,
@@ -65,6 +71,7 @@ namespace Fishing.Scripts.SaveSystem
             };
             
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
+            OnSaveFileCreatedEvent?.Invoke(default, EventArgs.Empty);
         }
         public static void LoadGame()
         {

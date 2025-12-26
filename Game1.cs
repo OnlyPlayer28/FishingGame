@@ -263,7 +263,7 @@ namespace Fishing
 
             for (int i = 0; i < itemRegistry.Count; i++)
             {
-                //player.inventory.AddItem(i, 1);
+                player.inventory.AddItem(i, 10);
             }
             //player.inventory.AddItem(0, 10);
             player.GiveMoney(1000);

@@ -23,20 +23,25 @@ namespace Fishing.Scripts.Minigames
         public ContentWrapper(Vector2 position,Vector2 bounds,int ID,int amount,float layer,Canvas canvas)
         {
             this.ID = ID;
-            icon = new Image(new Sprite(Game1.GetItem(ID).sprite).setPosition(position),true,false);
+            icon = new Image(new Sprite(Game1.GetItem(ID).sprite).setPosition(position+new Vector2(2,0)),true,false);
             icon.objectToDraw.scale = Helper.FitSizeIntoBounds(icon.size, bounds).X;
             icon.layer = layer;
 
-            amountText = new Text(position + new Vector2(), amount.ToString(), Color.White, Game1.Font_Small, layer: layer);
+            amountText = new Text(position + new Vector2(-5,-3), amount.ToString() + "x", Color.White, Game1.Font_Small, layer: layer);
+
+            icon.LoadContent(Game1.contentManager);
+            canvas.AddTextElement(amountText);
+            canvas.AddUIELement(icon);
         }
         public void SetActive(bool active)
         {
             icon.SetActive(active);
             amountText.SetActive(active);
         }
-        public void Destroy()
+        public void Destroy(Canvas canvas)
         {
-
+            canvas.RemoveElement(icon);
+            canvas.RemoveElement(amountText);
         }
     }
     internal class CraftingMinigame : IMenu
@@ -53,11 +58,16 @@ namespace Fishing.Scripts.Minigames
         private Inventory craftingAreaInventory;
         private List<Image> spritesInCraftingArea;
         private List<CraftingRecipe> craftingRecipes;
+        private List<ContentWrapper> contentWrappers;
+
+        private int maxUniqueItemsAddableToInventory = 12;
+        private int maxContentWrappersInColumn = 3;
 
         public CraftingMinigame(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
             spritesInCraftingArea = new List<Image>();
+            contentWrappers = new List<ContentWrapper>();
             craftingAreaInventory = new Inventory();
 
             craftingArea = new Image(new Sprite(position+new Vector2(2,size.Y/3), new Rectangle(109, 101, 19, 19), "Art/UI/UI", layer: layer- .0001f).SetColor(ReferenceHolder.White),true,false);
@@ -101,11 +111,19 @@ namespace Fishing.Scripts.Minigames
             resetCraftButton.SetActive(active);
             spritesInCraftingArea.ForEach(p => p.SetActive(active));
             contentText.SetActive(active);
+            contentWrappers.ForEach(p => p.SetActive(active));
             return base.SetActive(active);
         }
         private void OnInventoryBarClick(Object o,ItemSelectionBarEventArgs e)
         {
-            craftingAreaInventory.AddItem(e.ID);
+            if (craftingAreaInventory.GetItemAmount(e.ID) > 0|| craftingAreaInventory.inventory.Count < maxUniqueItemsAddableToInventory)
+            {
+                craftingAreaInventory.AddItem(e.ID);
+            }
+            else
+            {
+                AudioManager.PlayCue("error");
+            }
         }
         private void OnCraftingInventoryModified(Object o,InventoryEventArgs e)
         {
@@ -120,6 +138,7 @@ namespace Fishing.Scripts.Minigames
                 Game1.player.inventory.AddItem(e.ID, -1);
                 MoveItemToCraftArea(e.ID);
             }
+            RebuildContentsCounter();
         }
         private void MoveItemToCraftArea(int ID)
         {
@@ -193,6 +212,25 @@ namespace Fishing.Scripts.Minigames
                     break;
                 default:
                     break;
+            }
+        }
+        private void RebuildContentsCounter()
+        {
+            contentWrappers.ForEach(p => p.Destroy(canvas));
+            contentWrappers.Clear();
+            int i = 0;
+            int x = 0;
+            foreach (var item in craftingAreaInventory.inventory)
+            {
+                if(i == maxContentWrappersInColumn)
+                {
+                    x++;
+                    i = 0;
+                }
+
+                contentWrappers.Add(new ContentWrapper(contentText.GetWorldPosition()+new Vector2(1,7) + new Vector2(x*15,i*6), new Vector2(6), item.ID, item.amount, contentText.layer, canvas));
+                contentWrappers.Last().SetActive(isActive);
+                i++;
             }
         }
     }

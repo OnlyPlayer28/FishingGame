@@ -71,7 +71,7 @@ namespace Fishing.Scripts.UI
                 Game1.player.restaurantManager.currentRestaurantMenu.RemoveMenuItem(currentMenuItem.Value.ID);
                 currentMenuItem = new MenuItem(-1);
                 dishButton.name = "defaultB";
-                dishNameText.text = "";
+                dishNameText.text = Game1.GetLocalizedText("Menu_option_1");
                 priceText.text = "";
                 isPriceTooHigh = false;
                 warningSprite.SetActive(false);
