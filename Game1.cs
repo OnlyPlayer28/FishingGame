@@ -243,7 +243,6 @@ namespace Fishing
             player = new Player();
 
             dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
-            DayNightSystem.SetTime(4, 0);
 
             letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
@@ -271,6 +270,7 @@ namespace Fishing
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
 
+            DayNightSystem.SetTime(4, 0);
         }
         private void OnSaveDataLoaded(Object o,SaveFileEventArgs e)
         {
@@ -301,7 +301,7 @@ namespace Fishing
             else if (devMode && e.keys.First() == Keys.NumPad1)
             {
                 System.Diagnostics.Debug.WriteLine("loaded game");
-                SaveManager.LoadGame();
+               // SaveManager.LoadGame();
             }
         }
         float testX = 0;

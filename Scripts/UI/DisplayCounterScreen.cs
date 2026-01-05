@@ -5,6 +5,7 @@ using Core.Debug;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core.Components;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -44,6 +45,7 @@ namespace Fishing.Scripts.UI
             canvas.AddUIELement(backdrop);
             canvas.AddUIELement(inventoryBar);
             inventoryBar.OnSelectionMadeEvent += OnInventoryBarSelection;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveFileLoaded;
 
         }
         public void OnDisplayCounterSlotsClick(Object o,ButtonEventArgs e)
@@ -86,6 +88,7 @@ namespace Fishing.Scripts.UI
         }
         public void OnInventoryBarSelection(Object o,ItemSelectionBarEventArgs e)
         {
+
             for (int i = 0; i < itemSlots.ToArray().Length; i++)
             {
                 if (itemSlots[i].name == "")
@@ -101,6 +104,24 @@ namespace Fishing.Scripts.UI
             }
             OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots = GetSlotIconsAsSprites() });
         }
+        private void UpdateDisplayVisualsAfterSave(int[] itemsStored)
+        {
+            for (int i = 0; i < itemSlots.ToArray().Length; i++)
+            {
+                if (itemsStored[i] != -1)
+                {
+                    itemSlots[i].name = itemsStored[i].ToString();
+                    itemSlots[i].SetButtonIcon(new Sprite(Game1.GetItem(itemsStored[i]).sprite), Game1.contentManager, Vector2.One, true);
+                    itemSlots[i].buttonIcon.SetActive(isActive);
+                }
+                else
+                {
+                    itemSlots[i].name = "";
+                    itemSlots[i].RemoveButtonIcon();
+                }
+            }
+            OnDisplayCounterUpdateEvent?.Invoke(this, new DisplayCounterScreenEventArgs { slots = GetSlotIconsAsSprites() });
+        }
 
         public override IActive SetActive(bool active)
         {
@@ -112,6 +133,24 @@ namespace Fishing.Scripts.UI
         public override void Update(GameTime gameTime)
         {
             base.Update(gameTime);
+        }
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+            UpdateDisplayVisualsAfterSave(e.saveFile.displayCounterContent);
+        }
+        public int[] GetItemsStoredInDisplayCounter()
+        {
+            int[] items = { -1, -1, -1 };
+            int i = 0;
+            foreach (var item in itemSlots)
+            {
+                if(item.name != "")
+                {
+                    items[i] = Convert.ToInt16(item.name);
+                }
+                i++;
+            }
+            return items;
         }
     }
 }

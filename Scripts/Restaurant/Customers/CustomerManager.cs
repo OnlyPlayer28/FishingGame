@@ -31,7 +31,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         {
             customerSpawnTimer = minTimeBetweenCustumers;
             customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
-
+            customerPersonalities = customerPersonalities.OrderBy(p=>p.chanceToSpawn).ToArray();
         }
         public void OnRestaurantOpen(Object o,EventArgs e)
         {
@@ -43,8 +43,13 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private CustomerPersonality GenerateCustomerPersonality()
         {
-            return customerPersonalities[0];
-            return customerPersonalities[ReferenceHolder.random.Next(0,customerPersonalities.Length)];
+            float[] spawnChances = new float[customerPersonalities.Length];
+            for (int i = 0; i < spawnChances.Length; i++)
+            {
+                spawnChances[i] = customerPersonalities[i].chanceToSpawn;
+            }
+
+            return customerPersonalities[Helper.GenerateRandomNumBasedOnRarity(spawnChances)];
         }
         public void Draw(SpriteBatch spriteBatch)
         {

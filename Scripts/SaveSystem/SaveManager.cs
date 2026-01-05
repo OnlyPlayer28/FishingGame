@@ -21,6 +21,7 @@ namespace Fishing.Scripts.SaveSystem
     {
         public static EventHandler<SaveFileEventArgs> OnSaveFileLoadedEvent { get; set; }
         public static EventHandler OnSaveFileCreatedEvent { get; set; }
+        public static EventHandler OnSaveFileDeletedEvent { get; set; }
         static SaveManager()
         {
             OnSaveFileLoadedEvent += LoadSaveDataIntoGame;
@@ -29,6 +30,12 @@ namespace Fishing.Scripts.SaveSystem
         {
             //TODO: handle different operating systems?
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves");
+        }
+        public static void DeleteSave(string path)
+        {
+            File.Delete(path+".json");
+            System.Diagnostics.Debug.WriteLine("Deleted file: " + path);
+            OnSaveFileDeletedEvent?.Invoke(default, EventArgs.Empty);
         }
         public static void SaveGame(string saveName = "save")
         {
@@ -67,16 +74,26 @@ namespace Fishing.Scripts.SaveSystem
                 moneyInTippingJar = Game1.player.restaurantManager.GetMoneyAmountInTippingJar(),
                 currentRestaurantMenu = Game1.player.restaurantManager.currentRestaurantMenu,
                 restaurantState = Game1.player.restaurantManager.restaurantState,
-                averageSatisfactionLast7Days = Game1.player.restaurantManager.averageSatisfactionLast7Days
+                averageSatisfactionLast7Days = Game1.player.restaurantManager.averageSatisfactionLast7Days,
+                craftingAreaContent = Game1.stateManager.GetGameState<RestaurantScene>().cuttingBoardScreen.GetCraftingAreaInventoryContent(),
+                slicingAreaContent = 0,
+                ovenContent = Game1.stateManager.GetGameState<RestaurantScene>().ovenScreen.GetCurrentItemsInOven(),
+                ovenTimeRemaining = Game1.stateManager.GetGameState<RestaurantScene>().ovenScreen.GetCurrentBakeTime(),
+                ovenState = Game1.stateManager.GetGameState<RestaurantScene>().ovenScreen.currentOvenState,
+                displayCounterContent = Game1.stateManager.GetGameState<RestaurantScene>().displayCounterScreen.GetItemsStoredInDisplayCounter(),
+                fryerContent = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.GetCurrentItemBeingFried(),
+                fryingTimeRemaining = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.GetCurrentFryingProgress(),
+                fryingStage = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.fryingStage,
+                currentSceneName = Game1.stateManager.GetActiveGameState().name
             };
             
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
             OnSaveFileCreatedEvent?.Invoke(default, EventArgs.Empty);
         }
-        public static void LoadGame()
+        public static void LoadGame(string saveName)
         {
             System.IO.Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves"));
-            string savePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves", "save.json");
+            string savePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves",saveName+ ".json");
             try
             {
                 OnSaveFileLoadedEvent?.Invoke(default, new SaveFileEventArgs { saveFile = FileWriter.ReadJson<SaveFile>(savePath, false) });
@@ -133,6 +150,7 @@ namespace Fishing.Scripts.SaveSystem
             if(e.saveFile.gameVersion != Game1.gameVersion)
             {
                 //TODO: convert save files
+                System.Diagnostics.Debug.WriteLine("game version and save version don't match up");
             }
             else
             {

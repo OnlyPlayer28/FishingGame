@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace Core.UI
 {
@@ -23,8 +24,11 @@ namespace Core.UI
         public bool isActive { get; set ; }
         public bool isDrawing { get; set ; }
 
+        private Dictionary<string, List<IActive>> elementGroups;
+
         public Canvas( string name, bool isActive)
         {
+            elementGroups = new Dictionary<string, List<IActive>>();
             InputManager.OnMouseClickEvent += OnMouseClick;
             this.elements = new List<IUIElement>();
             textElements = new List<Text>();
@@ -68,21 +72,55 @@ namespace Core.UI
             }
 
         }
-
+        public void CreateElementGroup(string name)
+        {
+            elementGroups.Add(name, new List<IActive>());
+        }
+        public void AddElementsToGroup(string groupName,params IActive[] elements)
+        {
+            if (!elementGroups.ContainsKey(groupName)) { return; }
+            elementGroups[groupName].AddRange(elements);
+        }
+        public void SetGroupElementsActive(string groupName,bool active)
+        {
+            if (!elementGroups.ContainsKey(groupName)) { return; }
+            elementGroups[groupName].ForEach(p=>p.SetActive(active));
+        }
         public void LoadContent(ContentManager contentManager)
         {
             elements.ForEach(p=>p.LoadContent(contentManager));
             clickableUI.ForEach(p => p.LoadContent(contentManager));
             textElements.ForEach(p => p.LoadContent(contentManager));
         }
-        public void AddTextElement(Text texToAdd)
+        public void AddElement<T>(string addToGroup = "None",params T[] elementsToAdd)
         {
-            textElements.Add(texToAdd);
-        }
-        public void AddUIELement(IUIElement uIElement)
-        {
-            elements.Add(uIElement);
-            elements = elements.OrderBy(p => p.layer).ToList();
+
+            if (elementsToAdd is ICLickable[])
+            {
+                clickableUI.AddRange(elementsToAdd as ICLickable[]);
+                clickableUI = clickableUI.OrderBy(p => p.layer).ToList();
+            }
+            else if (elementsToAdd is Text[])
+            {
+                textElements.AddRange(elementsToAdd as Text[]);
+            }
+            else if (elementsToAdd is IUIElement[])
+            {
+                elements.AddRange(elementsToAdd as IUIElement[]);
+                elements = elements.OrderBy(p => p.layer).ToList();
+            }
+            else
+            {
+                return;
+            }
+            if (addToGroup != "None")
+            {
+                if (!elementGroups.ContainsKey(addToGroup))
+                {
+                    CreateElementGroup(addToGroup);
+                }
+                AddElementsToGroup(addToGroup, elementsToAdd as IActive[]);
+            }
         }
         public void RemoveElement<T>(T element)
         {
@@ -105,12 +143,24 @@ namespace Core.UI
                 return;
             }
         }
-        public void AddClickableElement (ICLickable clickable)
+
+        [Obsolete("Use method AddElement instead")]
+        public  void AddClickableElement (params ICLickable[] clickable)
         {
-            clickableUI.Add(clickable);
+           clickableUI.AddRange(clickable);
            clickableUI =  clickableUI.OrderBy(p => p.layer).ToList();
         }
-
+        [Obsolete("Use method AddElement instead")]
+        public void AddTextElement(params Text[] texToAdd)
+        {
+            textElements.AddRange(texToAdd);
+        }
+        [Obsolete("Use method AddElement instead")]
+        public void AddUIELement(params IUIElement[] uIElement)
+        {
+            elements.AddRange(uIElement);
+            elements = elements.OrderBy(p => p.layer).ToList();
+        }
 
         public void Update(GameTime gameTime)
         {

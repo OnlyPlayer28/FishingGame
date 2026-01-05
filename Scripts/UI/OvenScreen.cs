@@ -8,6 +8,7 @@ using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core.Components;
 using Fishing.Scripts.Crafting;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -54,7 +55,7 @@ namespace Fishing.Scripts.UI
     internal class OvenScreen : IMenu
     {
         private Inventory ovenInventory;
-        private OvenState currentOvenState;/* =OvenState.Cooking;*/
+        public OvenState currentOvenState { get; private set; }/* =OvenState.Cooking;*/
 
         private Image cookingTray;
         private Image oven;
@@ -99,18 +100,12 @@ namespace Fishing.Scripts.UI
 
             startCookingButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnItemSelectionBarClicked;
-            resetTrayItemsButton.onButtonClickAction=RemoveAllItemsfromTray;
+            resetTrayItemsButton.onButtonClickAction=()=> { RemoveAllItemsfromTray(); };
             openOvenButton.onButtonClickAction = CraftCurrentItemsInTray;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveFileLoaded;
 
-            canvas.AddClickableElement(startCookingButton);
-            canvas.AddUIELement(cookingTray);
-            canvas.AddUIELement(itemSelectionBar);
-            canvas.AddClickableElement(resetTrayItemsButton);
-            canvas.AddUIELement(oven);
-            canvas.AddUIELement(bakeProgress);
-            canvas.AddUIELement(darkBackground);
-            canvas.AddClickableElement(openOvenButton);
-            canvas.AddUIELement(ovenLight);
+            canvas.AddElement("None", startCookingButton, resetTrayItemsButton, openOvenButton);
+            canvas.AddElement("None", cookingTray, itemSelectionBar as IUIElement, oven, bakeProgress, darkBackground, ovenLight);
 
             SetupPages();
         }
@@ -144,7 +139,7 @@ namespace Fishing.Scripts.UI
             ovenUIPages.First().AddItemReference(spritesOnTray.Last());
 
         }
-        private void RemoveAllItemsfromTray()
+        private void RemoveAllItemsfromTray(bool moveItemsToPlayersInventory = true)
         {
             foreach (var item in spritesOnTray.ToArray())
             {
@@ -152,7 +147,14 @@ namespace Fishing.Scripts.UI
                 canvas.RemoveElement(item);
                 spritesOnTray.Remove(item);
             }
-            ovenInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
+            if (moveItemsToPlayersInventory)
+            {
+                ovenInventory.MoveAllItemsToNewInventory(Game1.player.inventory);
+            }
+            else
+            {
+                ovenInventory.inventory.Clear();
+            }
         }
         private void OnItemSelectionBarClicked(Object o,ItemSelectionBarEventArgs e)
         {
@@ -229,6 +231,34 @@ namespace Fishing.Scripts.UI
                     break;
             }
             base.Update(gameTime);
+        }
+
+        public int[] GetCurrentItemsInOven()
+        {
+            int[] items = new int[3];
+            int x = 0;
+            foreach (var item in ovenInventory.inventory)
+            {
+                for (int i = 0; i < item.amount; i++)
+                {
+                    items[x] = item.ID;
+                    x++;
+                }
+            }
+            return items;
+        }
+        public float GetCurrentBakeTime() => bakeProgress.GetValue();
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+            RemoveAllItemsfromTray(false);
+            foreach (var item in e.saveFile.ovenContent)
+            {
+                ovenInventory.AddItem(item, 1);
+                AddItemToTray(Game1.GetItem(item).sprite);
+            }
+            currentOvenState = e.saveFile.ovenState;
+            bakeProgress.SetValue(e.saveFile.ovenTimeRemaining);
+            SetActiveCurrentOvenState(isActive);
         }
     }
 }

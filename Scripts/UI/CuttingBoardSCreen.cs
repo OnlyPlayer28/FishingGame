@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.Components;
 using Core.Debug;
+using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
 using Fishing.Scripts.Minigames;
@@ -47,12 +48,10 @@ namespace Fishing.Scripts.UI
             craftingGuide = new CraftingGuideScreen(position+new Vector2(10,10), 50, 5, layer-.001f, canvas, new List<Crafting.CraftingRecipe>(),6);
 
 
-            canvas.AddUIELement(cuttingBoardSprite);
-            canvas.AddClickableElement(slicingMinigameButton);
-            canvas.AddClickableElement(craftingMinigameButton);
-            canvas.AddTextElement(currentMenuText);
-            canvas.AddClickableElement(getCraftingGuideButton);
-            canvas.AddUIELement(backdropDark);
+            canvas.AddElement("CuttingBoardMenu", cuttingBoardSprite, backdropDark);
+            canvas.AddElement("CuttingBoardMenu", slicingMinigameButton, craftingMinigameButton, getCraftingGuideButton);
+            canvas.AddElement("CuttingBoardMenu", currentMenuText);
+
             canvas.AddUIELement(craftingGuide);
 
             LoadContent(Game1.contentManager);
@@ -63,15 +62,10 @@ namespace Fishing.Scripts.UI
         }
         public override IActive SetActive(bool active)
         {
-            cuttingBoardSprite.SetActive(active);
-            slicingMinigameButton.SetActive(active);
-            craftingMinigameButton.SetActive(active);
-            slicingMinigame.SetActive(active);
-            craftingMinigame.SetActive(false);
-            currentMenuText.SetActive(active);
-            backdropDark.SetActive(active);
-            getCraftingGuideButton.SetActive(active);
+            canvas.SetGroupElementsActive("CuttingBoardMenu", active);
             craftingGuide.SetActive(false);
+            craftingMinigame.SetActive(false);
+            slicingMinigame.SetActive(active);
             return base.SetActive(active);
         }
         private void OnButtonClick(Object o,ButtonEventArgs e)
@@ -127,5 +121,7 @@ namespace Fishing.Scripts.UI
             craftingGuide.LoadContent(contentManager);
             base.LoadContent(contentManager);
         }
+
+        public List<InventoryItemHolder> GetCraftingAreaInventoryContent()=>craftingMinigame.craftingAreaInventory.inventory;
     }
 }

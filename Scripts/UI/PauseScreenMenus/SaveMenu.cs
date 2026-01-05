@@ -22,10 +22,9 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
     }
     internal class ConfirmationWindow : IMenu
     {
-        private Action actionToPerformAfterAffirmativeConfirmation;
-        private Action actionToPerformAfterNegativeConfirmation;
 
         private Image backdrop;
+        private Image backdropDark;
         private Text confirmationText;
         private Button confirmationButton;
         private Button cancelButton;
@@ -33,15 +32,22 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         public ConfirmationWindow(Vector2 position, Vector2 size, float layer, Canvas canvas,string actionToPerform,Action affirmativeAction,Action negativeAction ,string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
-            backdrop = new Image(new Rect(position, size, ReferenceHolder.DarkBrown, ReferenceHolder.Brown,layer));
-            confirmationText = new Text(position+new Vector2(2,5), Game1.GetLocalizedText("ConfirmationWindowText"), Color.White, Game1.Font_Big,layer:layer-.0001f);
+            backdrop = new Image(new Rect(position, size, ReferenceHolder.DarkBrown, ReferenceHolder.Brown,layer - .0001f));
+            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.5f, Color.Black*.5f, layer));
 
 
-            actionToPerformAfterAffirmativeConfirmation = affirmativeAction;
-            actionToPerformAfterNegativeConfirmation = negativeAction;
-
+            confirmationText = new Text(position+new Vector2(2,5), Game1.GetLocalizedText("ConfirmationWindowText",actionToPerform), Color.White, Game1.Font_Big,layer:layer-.001f);
+            cancelButton = new Button(Helper.GetRectFromVector2(position + new Vector2(20,size.Y-10), new Vector2(10, 6)), Color.Black, Color.Red, layer - .001f, "cancel", true, "");
+            confirmationButton = new Button(Helper.GetRectFromVector2(cancelButton.position+new Vector2(20,0),new Vector2(10,6)),Color.Black,Color.Green,layer - .001f,"confirm",true,"");
+         
             canvas.AddUIELement(backdrop);
             canvas.AddTextElement(confirmationText);
+            canvas.AddClickableElement(cancelButton);
+            canvas.AddClickableElement(confirmationButton);
+            canvas.AddUIELement(backdropDark);
+
+            cancelButton.onButtonClickAction = negativeAction;
+            confirmationButton.onButtonClickAction = affirmativeAction;
         }
 
         public override IActive SetActive(bool active)
@@ -52,28 +58,36 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         public void DeleteWindow()
         {
+            cancelButton.onButtonClickAction = null;
+            confirmationButton.onButtonClickAction =null;
             canvas.RemoveElement(backdrop);
             canvas.RemoveElement(confirmationText);
+            canvas.RemoveElement(cancelButton);
+            canvas.RemoveElement(confirmationButton);
+            canvas.RemoveElement(backdropDark);
+
         }
     }
     internal class SaveContainer : IMenu
     {
         public SaveSlotState slotState { get; private set; }
-        private Text saveInfoText;
+        public Text saveInfoText { get; private set; }
         private Text saveDateText;
         private Button saveGameButton;
         private Button deleteSaveButton;
 
         private IActive[] emptySlotElements;
         private IActive[] occupiedSlotElements;
-        public SaveContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
+
+        private ConfirmationWindow? confirmationWindow;
+        public SaveContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "") 
             : base(position, size, layer, canvas, name)
         {
-            saveInfoText = new Text(position+new Vector2(1,0), "", Color.White, Game1.Font_Big, layer: layer);
-            saveDateText = new Text(position + new Vector2(1, 4), "", Color.Wheat, Game1.Font_Small, layer: layer);
-            saveGameButton = new Button(Helper.GetRectFromVector2(position, size), ReferenceHolder.DarkBrown, Color.Transparent,layer,"",false,"");
+            saveInfoText = new Text(position+new Vector2(1,0), " ", Color.White, Game1.Font_Big, layer: layer);
+            saveDateText = new Text(position + new Vector2(1, 4), " ", Color.Wheat, Game1.Font_Small, layer: layer);
+            saveGameButton = new Button(Helper.GetRectFromVector2(position, size), ReferenceHolder.DarkBrown, Color.Transparent,layer,"saveGame",false,"");
             saveGameButton.SetButtonText("", Color.White, Game1.Font_Big).ModifyButonTextPosition(new Vector2(32, 0));
-            deleteSaveButton = new Button(new Rectangle((int)(position.X + size.X - 7), (int)(position.Y + 2), 5, 5), ReferenceHolder.DarkRed, ReferenceHolder.Red, layer - .0000001f, isActive: false, onClickSound: "reset_craft").SetButtonText("x", Color.White, Game1.Font_Big);
+            deleteSaveButton = new Button(new Rectangle((int)(position.X + size.X - 7), (int)(position.Y + 2), 5, 5), ReferenceHolder.DarkRed, ReferenceHolder.Red, layer - .0000001f, isActive: false, onClickSound: "reset_craft").SetButtonText("x", Color.White, Game1.Font_Big).SetButtonName("deleteSave");
             deleteSaveButton.ModifyButonTextPosition(new Vector2(-.5f, -3));
 
             canvas.AddTextElement(saveInfoText);
@@ -92,13 +106,48 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 deleteSaveButton as IActive,
             };
             saveGameButton.OnButtonClickEvent += OnButtonCLick;
+            deleteSaveButton.OnButtonClickEvent += OnButtonCLick;
 
             SetSlotState(SaveSlotState.Empty);
         }
         private void OnButtonCLick(Object o,ButtonEventArgs e)
         {
-            SaveManager.SaveGame("save_" + this.name);
-            System.Diagnostics.Debug.WriteLine("saved game");
+            Random random = new Random((int)DateTime.Now.Ticks);
+            if (e.buttonRef.name == "saveGame")
+            {
+                if (slotState == SaveSlotState.Empty)
+                {
+                    SaveManager.SaveGame("save_" + random.Next(100000, 999999));
+                    System.Diagnostics.Debug.WriteLine("saved game");
+                }
+                else
+                {
+                    CreateConfirmationWindow(Game1.GetLocalizedText("ConfirmationLoadSave"), () => {
+                        confirmationWindow.DeleteWindow();
+                        confirmationWindow = null;
+                        SaveManager.LoadGame(saveInfoText.text);
+
+
+                    });
+                }
+            }else if(e.buttonRef.name == "deleteSave")
+            {
+                CreateConfirmationWindow(Game1.GetLocalizedText("ConfirmationDeleteSave"), () => {
+                    confirmationWindow.DeleteWindow();
+                    confirmationWindow = null;
+                    SaveManager.DeleteSave(Path.Combine(SaveManager.GetSavePathFolder(), saveInfoText.text.ToString()));
+
+                });
+            }
+
+        }
+        private void CreateConfirmationWindow(string actionName,Action actionToPerform)
+        {
+            confirmationWindow = new ConfirmationWindow(new Vector2(15,30),new Vector2(100, 50), this.layer - .0001f, canvas, actionName, actionToPerform, () => {
+                confirmationWindow.DeleteWindow();
+                confirmationWindow = null;
+            });
+            confirmationWindow.SetActive(true);
 
         }
         private void SetSlotState(SaveSlotState state)
@@ -108,6 +157,13 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             {
                 SetCurrentStateActive(isActive);
             }
+        }
+        public void Remove()
+        {
+            canvas.RemoveElement(saveInfoText);
+            canvas.RemoveElement(saveDateText);
+            canvas.RemoveElement(saveGameButton);
+            canvas.RemoveElement(deleteSaveButton);
         }
         private void SetCurrentStateActive(bool active)
         {
@@ -136,10 +192,16 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 }
             }
         }
+        public void RemoveSaveData()
+        {
+            saveInfoText.name = " ";
+            SetSlotState(SaveSlotState.Empty);
+        }
         public void SetSaveData(string saveFileName,DateTime saveCreationDate)
         {
             saveInfoText.text = saveFileName;
             saveDateText.text = saveCreationDate.ToString();
+
             SetSlotState(SaveSlotState.Occupied);
             if (isActive)
             {
@@ -148,6 +210,9 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         public override IActive SetActive(bool active)
         {
+            confirmationWindow?.DeleteWindow();
+            confirmationWindow = null;
+
             if (active)
             {
                 SetCurrentStateActive(true);
@@ -169,7 +234,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
     }
     internal class SaveMenu : IMenu
     {
-        private SaveContainer[] saveSlots;
+        private List<SaveContainer> saveSlots;
         private const int numberOfSaveSlots = 6;
         private int spacing = 1;
         private int slotHeight = 12;
@@ -179,18 +244,14 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         public SaveMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
         {
-            saveSlots = new SaveContainer[numberOfSaveSlots];
-
-            for (int i = 0; i < saveSlots.Length; i++)
-            {
-                saveSlots[i] = new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * i), new Vector2(100, slotHeight), this.layer - .0001f, canvas, (i + 1).ToString());
-            }
+            saveSlots = new List<SaveContainer>();
 
             savesText = new Text(position + new Vector2(45, 0), Game1.GetLocalizedText("SaveMenuSaves"), Color.Wheat, Game1.Font_Big, layer: layer - 0.0001f);
 
             LoadSaveFileSummaries();
             canvas.AddTextElement(savesText);
             SaveManager.OnSaveFileCreatedEvent += OnSaveFileCreated;
+            SaveManager.OnSaveFileDeletedEvent += OnSaveFileCreated;
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -200,15 +261,32 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         {
             LoadSaveFileSummaries();
         }
+        private void AddNewSaveSlotUI()
+        {
+            saveSlots.Add(new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * (saveSlots.Count())), new Vector2(100, slotHeight), this.layer - .0001f, canvas,""));
+        }
         private void LoadSaveFileSummaries()
         {
             int i = 0;
-            foreach (string item in Directory.GetFiles(SaveManager.GetSavePathFolder()).ToArray())
+            string[] saves = Directory.GetFiles(SaveManager.GetSavePathFolder()).ToArray() as string[];
+            saves = saves.OrderBy(p => File.GetCreationTime(p)).ToArray();
+
+            saveSlots.ForEach(p => p.Remove());
+            saveSlots = new List<SaveContainer>();
+
+            foreach (string item in saves)
             {
-                if(i == numberOfSaveSlots) { break; }
-                saveSlots[i].SetSaveData(Path.GetFileNameWithoutExtension(item),File.GetCreationTime(item));
-                i++;
+
+                AddNewSaveSlotUI();
+                saveSlots.Last().SetActive(isActive);
+                saveSlots.Last().SetSaveData(Path.GetFileNameWithoutExtension(item), File.GetLastWriteTime(item));
             }
+            if (saveSlots.Count < numberOfSaveSlots)
+            {
+                saveSlots.Add(new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * saveSlots.Count()), new Vector2(100, slotHeight), this.layer - .0001f, canvas, ""));
+                saveSlots.Last().SetActive(isActive);
+            }
+
         }
         public override IActive SetActive(bool active)
         {

@@ -1,6 +1,8 @@
 ﻿using Core.InventoryManagement;
+using Fishing.Scripts.Minigames;
 using Fishing.Scripts.Restaurant;
 using Fishing.Scripts.Restaurant.Customers;
+using Fishing.Scripts.UI;
 using Fishing.Scripts.Upgrades;
 using System;
 using System.Collections.Generic;
@@ -45,5 +47,15 @@ namespace Fishing.Scripts.SaveSystem
         public required RestaurantMenu currentRestaurantMenu;
         public required RestaurantState restaurantState;
         public required List<float> averageSatisfactionLast7Days;
+        public required List<InventoryItemHolder> craftingAreaContent;
+        public required int[] ovenContent = new int[3];
+        public required int slicingAreaContent;
+        public required int[] displayCounterContent = new int[3];
+        public required int fryerContent;
+        public required float fryingTimeRemaining;
+        public required float ovenTimeRemaining;
+        public required OvenState ovenState;
+        public required string currentSceneName;
+        public required FryingStage fryingStage;
     }
 }

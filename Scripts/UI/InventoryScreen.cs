@@ -5,6 +5,7 @@ using Core.Debug;
 using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -66,6 +67,7 @@ namespace Fishing.Scripts.UI
 
             Game1.player.inventory.OnInventoryModifyEvent += InventoryModified;
             pageButtons.OnValueChangedEvent += OnPageButtonsCLicked;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveFileLoaded;
         }
 
         public override void LoadContent(ContentManager contentManager)
@@ -103,7 +105,6 @@ namespace Fishing.Scripts.UI
                 }
             }
         }
-        
         public override IActive SetActive(bool active)
         {
             if (active && shouldRedrawnUI)
@@ -123,7 +124,6 @@ namespace Fishing.Scripts.UI
             currentItemIcon.SetActive(active);
             return base.SetActive(active);
         }
-
         private void OnPageButtonsCLicked(Object o,ArrowButtonsEventArgs e)
         {
             lastPage = currentPage;
@@ -161,12 +161,7 @@ namespace Fishing.Scripts.UI
         }
         private void RedrawUI()
         {
-
-            foreach (var item in itemButtons)
-            {
-                canvas.RemoveElement(item);
-            }
-            itemButtons.Clear();
+            ClearCurrentUI();
             int row = 0;
             int relativeIndex = 0;
             foreach (var item in Game1.player.inventory.inventory)
@@ -188,6 +183,14 @@ namespace Fishing.Scripts.UI
             }
             pageButtons.SetMinAndMaxValues(0, (int)Math.Round((double)(itemButtons.Count / 5), MidpointRounding.AwayFromZero));
             SetCurrentPageActive(true);
+        }
+        private void ClearCurrentUI()
+        {
+            foreach (var item in itemButtons)
+            {
+                canvas.RemoveElement(item);
+            }
+            itemButtons.Clear();
         }
         private void ModifyExistingItemAmount(int ID,int currentAmount)
         {
@@ -215,12 +218,16 @@ namespace Fishing.Scripts.UI
 
             base.Draw(spriteBatch);
         }
-
         public override void Update(GameTime gameTime)
         {
             if (!isActive) { return; }
             
             base.Update(gameTime);
+        }
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+
+            currentPage = 0;
         }
     }
 }

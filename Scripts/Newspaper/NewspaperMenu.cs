@@ -22,43 +22,45 @@ namespace Fishing.Scripts.Newspaper
         private Text constantSectionTitleText;
         private Text dateText;
         private Text onSaleTitleText;
-        private Text saleDiscountSizeText;
         private Text specialsText;
         private Button[] constantStockButtons;
         private Button[] onSaleStockButtons;
         private Button[] specialStockButtons;
-        private Image dateDivider;
+        private Image newsDivider;
+        private Image adDivider;
         private Image titleDivider;
+        private Image border;
+        private Text adText;
+        private Text newsText;
 
         private NewspaperInventoryData newspaperData;
         public NewspaperMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
+
             backdrop = new Image(new Rect(new Vector2(15,1), new Vector2(98, 126), new Color(231,213,179), new Color(231, 213, 179), layer - .0001f),isActive:false);
-            dateDivider = new Image(new Line(new Vector2(17,5), new Vector2(94,1), new Color(37, 58, 94)*.8f, layer - .0001f),isActive:false);
-            titleDivider = new Image(new Line(new Vector2(22, 19), new Vector2(86, 1), new Color(37, 58, 94)*.8f, layer - .0001f), isActive: false);
-            titleText = new Text(new Vector2(42, 7), Game1.GetLocalizedText("NewspaperTitle"), new Color(37, 58, 94), Game1.Font_Big, layer: layer - .0001f);
+            border = new Image(new Rect(backdrop.position+Vector2.One, new Vector2(96,124), new Color(192, 148, 115), layer: backdrop.layer - .00001f), true, false);
+            newsDivider = new Image(new Line(backdrop.position+new Vector2(4,77), new Vector2(90,1), new Color(192, 148, 115), layer - .001f),isActive:false);
+            adDivider = new Image(new Line(backdrop.position + new Vector2(4, 110), new Vector2(90, 1), new Color(192, 148, 115), layer - .001f), isActive: false);
+            titleDivider = new Image(new Line(backdrop.position+new Vector2(7, 11), new Vector2(84, 2), new Color(192, 148, 115), layer - .001f), isActive: false);
+            titleText = new Text(new Vector2(55, 2), Game1.GetLocalizedText("NewspaperTitle"), ReferenceHolder.DarkBlue, Game1.Font_Big, layer: layer - .0001f);
             titleText.scale = 1.5f;
-            constantSectionTitleText = new Text(new Vector2(25, 20), Game1.GetLocalizedText("NewspaperConstantStock"), new Color(37, 58, 94), Game1.Font_Big, layer: layer - .0001f);
-            dateText = new Text(new Vector2(93, -1), DayNightSystem.GetCurrentDate().ToString("EUDY", default), new Color(37, 58, 94), Game1.Font_Small, layer: layer - .0001f);
-            onSaleTitleText = new Text(new Vector2(30, 64), Game1.GetLocalizedText("NewspaperSale"), ReferenceHolder.Red, Game1.Font_Big, layer: layer - .0001f);
-            saleDiscountSizeText = new Text(new Vector2(50, 60), Game1.GetLocalizedText("NewspaperSalePercentage","-50"), ReferenceHolder.Red, Game1.Font_Big, layer: layer - .0001f);
-            specialsText = new Text(new Vector2(30, 80), Game1.GetLocalizedText("NewspaperSpecial"), ReferenceHolder.Gold, Game1.Font_Big, layer: layer - .0001f);
+            constantSectionTitleText = new Text(new Vector2(25, 15), Game1.GetLocalizedText("NewspaperConstantStock"),ReferenceHolder.DarkBlue, Game1.Font_Big, layer: layer - .0001f);
+            dateText = new Text(new Vector2(97,0), DayNightSystem.GetCurrentDate().ToString("EUDY", default), ReferenceHolder.DarkBlue, Game1.Font_Small, layer: layer - .0001f);
+            onSaleTitleText = new Text(new Vector2(45, 40), Game1.GetLocalizedText("NewspaperSale"), ReferenceHolder.Red, Game1.Font_Big, layer: layer - .0001f);
+            specialsText = new Text(new Vector2(35, 52), Game1.GetLocalizedText("NewspaperSpecial"), ReferenceHolder.Gold, Game1.Font_Big, layer: layer - .0001f);
+            adText = new Text(backdrop.position + new Vector2(5, 112), Game1.GetLocalizedText("NewspaperAdNone"), ReferenceHolder.DarkBlue, Game1.Font_Big, layer: specialsText.layer);
+            newsText = new Text(backdrop.position + new Vector2(5, 79), Game1.GetLocalizedText("NewspaperNews_LowSatisfaction1"), ReferenceHolder.DarkBlue, Game1.Font_Big, layer: specialsText.layer);
 
             newspaperData = FileWriter.ReadJson<NewspaperInventoryData>(Game1.contentManager.RootDirectory+"/Data/Settings/newspaper.json");
 
-            SetupButtons(2, 5, 2, 14, ReferenceHolder.LightGray, new Vector2(26, 30), out constantStockButtons);
-            SetupButtons(1, 1, 2, 15, ReferenceHolder.Red, new Vector2(79, 64), out onSaleStockButtons);
-            SetupButtons(1, 2, 36, 16, ReferenceHolder.Gold, new Vector2(30, 90), out specialStockButtons);
-            canvas.AddUIELement(backdrop);
-            canvas.AddTextElement(titleText);
-            canvas.AddTextElement(constantSectionTitleText);
-            canvas.AddTextElement(dateText);
-            canvas.AddTextElement(onSaleTitleText);
-            canvas.AddTextElement(saleDiscountSizeText);
-            canvas.AddTextElement(specialsText);
-            canvas.AddUIELement(dateDivider);
-            canvas.AddUIELement(titleDivider);
+            SetupButtons(1, 7, 2, 10, new Color(192,148,115), new Vector2(8, 22), out constantStockButtons);
+            SetupButtons(1, 2, 58, 12, ReferenceHolder.Red, new Vector2(8, 39), out onSaleStockButtons);
+            SetupButtons(1, 2, 3, 10, new Color(218,134,62), new Vector2(37, 61), out specialStockButtons);
+
+            canvas.CreateElementGroup("NewspaperMenu");
+            canvas.AddElement("NewspaperMenu", titleText, constantSectionTitleText, dateText, onSaleTitleText, specialsText,adText,newsText);
+            canvas.AddElement("NewspaperMenu", newsDivider, titleDivider, border, backdrop,adDivider);
 
             RegenerateStock();
         }
@@ -114,7 +116,7 @@ namespace Fishing.Scripts.Newspaper
             {
                 for (int x = 0; x < buttonsPerRow; x++)
                 {
-                    buttonArrayToAddTo[i] = new Button(Helper.GetRectFromVector2(posOffset+new Vector2(x*(buttonWidth+buttonSpacing),y*(buttonWidth+buttonSpacing)),new Vector2(buttonWidth)),color,color*.5f,this.layer-.001f,isActive:false);
+                    buttonArrayToAddTo[i] = new Button(Helper.GetRectFromVector2(this.backdrop.position+posOffset+new Vector2(x*(buttonWidth+buttonSpacing),y*(buttonWidth+buttonSpacing)),new Vector2(buttonWidth)),color,color*.5f,this.layer-.001f,isActive:false);
                     buttonArrayToAddTo[i].OnButtonClickEvent += OnButtonClick;
                     canvas.AddClickableElement(buttonArrayToAddTo[i]);
                     i++;
@@ -124,15 +126,7 @@ namespace Fishing.Scripts.Newspaper
         public override IActive SetActive(bool active)
         {
             if (active) { RegenerateStock();dateText.text = DayNightSystem.GetCurrentDate().ToString("EUDY", default); }
-            backdrop.SetActive(active);
-            titleText.SetActive(active);
-            constantSectionTitleText.SetActive(active);
-            dateText.SetActive(active);
-            onSaleTitleText.SetActive(active);
-            saleDiscountSizeText.SetActive(active);
-            specialsText.SetActive(active);
-            titleDivider.SetActive(active);
-            dateDivider.SetActive(active);
+            canvas.SetGroupElementsActive("NewspaperMenu",active);
             foreach (var item in constantStockButtons)
             {
                 item?.SetActive(active);

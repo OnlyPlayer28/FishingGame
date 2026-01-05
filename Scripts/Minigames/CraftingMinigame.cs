@@ -12,6 +12,7 @@ using Core;
 using Core.InventoryManagement;
 using Fishing.Scripts.Crafting;
 using Core.Audio;
+using Fishing.Scripts.SaveSystem;
 
 namespace Fishing.Scripts.Minigames
 {
@@ -55,7 +56,7 @@ namespace Fishing.Scripts.Minigames
         private Button resetCraftButton;
         private Text contentText;
 
-        private Inventory craftingAreaInventory;
+        public Inventory craftingAreaInventory { get;private set; }
         private List<Image> spritesInCraftingArea;
         private List<CraftingRecipe> craftingRecipes;
         private List<ContentWrapper> contentWrappers;
@@ -81,20 +82,16 @@ namespace Fishing.Scripts.Minigames
             itemSelectionBar = new ItemSelectionBar(position + new Vector2(0, size.Y +4), "bar", layer - .001f, 5, 2, Tags.Craftable, Game1.player.inventory,
                 new Sprite(position, new Rectangle(56, 17, 12, 12), "Art/UI/UI", "", layer - .001f), Game1.contentManager, Game1.Font_Big, canvas, false);
 
-            canvas.AddUIELement(craftingArea);
-            canvas.AddClickableElement(craftButton);
-            canvas.AddUIELement(itemSelectionBar);
-            canvas.AddUIELement(arrow);
-            canvas.AddUIELement(arrow2);
-            canvas.AddClickableElement(craftingResults);
-            canvas.AddClickableElement(resetCraftButton);
-            canvas.AddTextElement(contentText);
+            canvas.AddElement("CraftingMenu", craftingArea, itemSelectionBar as IUIElement, arrow, arrow2);
+            canvas.AddElement("CraftingMenu", craftButton, craftingResults, resetCraftButton);
+            canvas.AddElement("CraftingMenu", contentText);
 
             craftingResults.OnButtonClickEvent += OnButtonClick;
             craftButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnInventoryBarClick;
             resetCraftButton.OnButtonClickEvent += OnButtonClick;
             craftingResults.onButtonClickAction = TryGetCraftingResults;
+            SaveManager.OnSaveFileLoadedEvent += OnSaveFileLoaded;
 
             craftingRecipes = FileWriter.ReadJson<List<CraftingRecipe>>(Game1.contentManager.RootDirectory+"/Data/Crafting/dishCraftingRecipes.json");
             craftingAreaInventory.OnInventoryModifyEvent += OnCraftingInventoryModified;
@@ -102,15 +99,8 @@ namespace Fishing.Scripts.Minigames
         public List<CraftingRecipe> GetCraftingRecipes() => this.craftingRecipes;
         public override IActive SetActive(bool active)
         {
-            craftingArea.SetActive(active);
-            craftButton.SetActive(active);
-            itemSelectionBar.SetActive(active);
-            arrow.SetActive(active);
-            arrow2.SetActive(active);
-            craftingResults.SetActive(active);
-            resetCraftButton.SetActive(active);
+            canvas.SetGroupElementsActive("CraftingMenu", active);
             spritesInCraftingArea.ForEach(p => p.SetActive(active));
-            contentText.SetActive(active);
             contentWrappers.ForEach(p => p.SetActive(active));
             return base.SetActive(active);
         }
@@ -129,7 +119,6 @@ namespace Fishing.Scripts.Minigames
         {
             if(e.totalItemAmount <= 0)
             {
-
                 canvas.RemoveElement(spritesInCraftingArea.FirstOrDefault(p => p.name == e.ID.ToString()+"crafting"));
                 spritesInCraftingArea.RemoveAll(p=>p.name==e.ID.ToString() + "crafting");
             }
@@ -222,15 +211,23 @@ namespace Fishing.Scripts.Minigames
             int x = 0;
             foreach (var item in craftingAreaInventory.inventory)
             {
-                if(i == maxContentWrappersInColumn)
+                if (i == maxContentWrappersInColumn)
                 {
                     x++;
                     i = 0;
                 }
 
-                contentWrappers.Add(new ContentWrapper(contentText.GetWorldPosition()+new Vector2(1,7) + new Vector2(x*15,i*6), new Vector2(6), item.ID, item.amount, contentText.layer, canvas));
+                contentWrappers.Add(new ContentWrapper(contentText.GetWorldPosition() + new Vector2(1, 7) + new Vector2(x * 15, i * 6), new Vector2(6), item.ID, item.amount, contentText.layer, canvas));
                 contentWrappers.Last().SetActive(isActive);
                 i++;
+            }
+        }
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+            craftingAreaInventory.inventory.Clear();
+            foreach (var item in e.saveFile.craftingAreaContent)
+            {
+                craftingAreaInventory.AddItem(item.ID, item.amount);
             }
         }
     }

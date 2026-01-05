@@ -83,7 +83,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             arrowButtons.SetActive(active);
             closingArrows.SetActive(active);
             openRestaurantToggleText.SetActive(active);
-            arrowsDisableScreen.SetActive(active?!openRestaurantToggle.isToggled:false);
+            arrowsDisableScreen.SetActive(active? (!openRestaurantToggle.isToggled):(false));
 
             return base.SetActive(active);
         }
@@ -99,7 +99,10 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         private void OnRestaurantOpenToggle(Object o,ToggleEventArgs e)
         {
-            arrowsDisableScreen.SetActive(!e.isToggled);
+            if (isActive)
+            {
+                arrowsDisableScreen.SetActive(!e.isToggled);
+            }
             OnrestarantOpenToggleEvent?.Invoke(openRestaurantToggle, EventArgs.Empty);
         }
         private void OnOpeningHoursChanged(object o, ArrowButtonsEventArgs e)

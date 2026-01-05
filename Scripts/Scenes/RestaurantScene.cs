@@ -110,7 +110,6 @@ namespace Fishing.Scripts.Scenes
             Game1.disableHUDGloballyEvent += OnHUDDisable;
             Game1.enableHUDGloballyEvent += OnHUDEnable;
 
-            InputManager.OnKeyboardPressEvent += OnKeyboardPress;
             InputManager.OnMouseClickEvent += OnMouseButtonPress;
             Game1.player.restaurantManager.OnTipGivenEvent += OnTip;
             fryerScreen.minigame.OnBurningStartEvent += OnBurningStart;
@@ -122,16 +121,8 @@ namespace Fishing.Scripts.Scenes
         }
         private void AddElementsToCanvas()
         {
-            uiCanvas.AddClickableElement(goToOceanButton);
-            uiCanvas.AddClickableElement(inventoryButton);
-            uiCanvas.AddClickableElement(cuttingBoardButton);
-            uiCanvas.AddClickableElement(displayCounterButton);
-            uiCanvas.AddClickableElement(fryerButton);
-            uiCanvas.AddClickableElement(cashRegister);
-            uiCanvas.AddUIELement(hud);
-            uiCanvas.AddClickableElement(ovenButton);
-            uiCanvas.AddClickableElement(tippingJar);
-            uiCanvas.AddUIELement(new Image(displayCounterWindow, true, true));
+            uiCanvas.AddElement("None", goToOceanButton, inventoryButton, cuttingBoardButton, displayCounterButton, fryerButton, cashRegister, ovenButton, tippingJar);
+            uiCanvas.AddElement("None", hud as IUIElement, new Image(displayCounterWindow, true, true));
         }
         private void AddElementsToComponents()
         {
@@ -154,7 +145,6 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(newspaperMenu);
             components.Add(ovenLight);
             components.Add(mailman);
-            //components.Add(displayCounterWindow);
         }
         private void InitializeMenus()
         {
@@ -212,14 +202,6 @@ namespace Fishing.Scripts.Scenes
             Game1.stateManager.SetActiveAndPause(true, "pauseScene");
 
         }
-        
-        private void OnKeyboardPress(Object o,KeyboardInputEventArgs e)
-        {
-            if (e.keys.Contains(Microsoft.Xna.Framework.Input.Keys.H))
-            {
-
-            }
-        }
         private void OnOvenLightChange(Object o,OvenEventArgs e)
         {
            // if (!isActive) { return; }
@@ -238,7 +220,7 @@ namespace Fishing.Scripts.Scenes
             {
                 if (e.slots[i] != null)
                 {
-                    displayCounterSlots[i] = new Image(new Sprite(e.slots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetLayer(displayCounterButton.layer - .000001f), true, isActive);
+                    displayCounterSlots[i] = new Image(new Sprite(e.slots[i].objectToDraw as Sprite).setPosition(new Vector2(24 + 5 + (12 * i), 77)).SetLayer(displayCounterButton.layer - .000001f), true, true);
                     displayCounterSlots[i].objectToDraw.scale = (Helper.FitSizeIntoBounds(displayCounterSlots[i].size, new Vector2(6, 5)).X);
                     displayCounterSlots[i].LoadContent(Game1.contentManager);
                     uiCanvas.AddUIELement(displayCounterSlots[i]);
@@ -314,40 +296,30 @@ namespace Fishing.Scripts.Scenes
             Game1.stateManager.SetActive(true, "fishingScene");
             inventoryScreen.LoadContent(Game1.contentManager);
         }
-        /// <summary>
-        /// attempts to open a menu from <see cref="openableMenus"/>
-        /// </summary>
-        /// <param name="menuName"></param>
         public void OpenMenu(string menuName)
         {
             openableMenus.ForEach(p=>p.SetActive(p.name==menuName?!p.isActive:false));
         }
-            
         public override void Draw(SpriteBatch spriteBatch)
         {
-                components.ForEach(p => p.Draw(spriteBatch));
-
+            components.ForEach(p => p.Draw(spriteBatch));
         }
-
         public override void DrawUI(SpriteBatch spriteBatch)
         {
-                openableMenus.ForEach(p => p.Draw(spriteBatch));
-                uiCanvas.Draw(spriteBatch);
+            openableMenus.ForEach(p => p.Draw(spriteBatch));
+            uiCanvas.Draw(spriteBatch);
         }
-
-
-
         public override void Update(GameTime gameTime)
         {
-                openableMenus.ForEach(p => p.Update(gameTime));
+            openableMenus.ForEach(p => p.Update(gameTime));
             uiCanvas.Update(gameTime);
-                components.ForEach(p => p.Update(gameTime));
+            components.ForEach(p => p.Update(gameTime));
             skybox.color = AmbienceManager.currentSkyboxColor;
         }
 
         public override void DrawText(SpriteBatch spriteBatch)
         {
-                uiCanvas.DrawText(spriteBatch);
+            uiCanvas.DrawText(spriteBatch);
         }
     }
 }

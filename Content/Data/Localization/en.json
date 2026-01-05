@@ -81,10 +81,9 @@
 	"InventoryScreenItemInfo":"amount: {0}\nprice: {1}g",
 	"NewDayScreen_Title":"               Day {0}\n             summary\n\n",
 	"NewDayScreen_Summary":"earnings: +{0}\ntaxes: {1}\nrent: -{2}\n-------------------------------\ntotal: {3}",
-	"NewspaperTitle":"Ron's supplies",
+	"NewspaperTitle":"News",
 	"NewspaperConstantStock":"~the famililiar classics~",
-	"NewspaperSale":"On Sale!",
-	"NewspaperSalePercentage":"%\n   {0}\n         %",
+	"NewspaperSale":"On Sale!    {0}%",
 	"NewspaperSpecial":"/// Todays special ///",
 	"NotificationTitleBailout":"bailout",
 	"BailoutTitle":"Bank of Trout Streanm",
@@ -106,6 +105,12 @@
 	"SaveMenuSelectSaveSlot": "save to this slot",
 	"SaveMenuSaves": "saves",
 	"SaveMenuSaveGame": "save game",
-	"ConfirmationWindowText":"Are you sure you want to\n{0} ?"
+	"ConfirmationWindowText":"Are you sure you want to\n{0} ?",
+	"ConfirmationLoadSave":"load this save",
+	"ConfirmationDeleteSave": "delete this save",
+	"NewspaperAdNone":"Post your advertisement here!",
+	"NewspaperNews_BrandNewRestaurant":"A new restaurant has opened in town!\nWe are always excited about\nnew development coming here.",
+	"NewspaperNews_HighSatisfaction1":"Customers are really happy about\nthe quality of service at a local\nrestaurant. Can they keep up the good\nwork?",
+	"NewspaperNews_LowSatisfaction1":"'It's bad, really bad...' said\nof the many disappointed customers\nfor our exclusive interview. Can the \nrestuarant bounce back?"
   }
 }

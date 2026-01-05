@@ -8,6 +8,7 @@ using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core.Components;
 using Fishing.Scripts.Crafting;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,7 +20,7 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Minigames
 {
-    enum FryingStage
+    public enum FryingStage
     {
         None,
         Frying,
@@ -31,12 +32,12 @@ namespace Fishing.Scripts.Minigames
         private float timeUntilBurned = 4f;
         private float minigameTimeBonus = 1.5f;
         private float cursorSpeed = 30f;
-
-        private FryingStage fryingStage;
+        public FryingStage fryingStage { get;private set; }
 
         public List<CraftingRecipe> recipes;
         private Inventory frierInventory;
         private Vector2 progressBarRelativePos;
+        private Vector2 defaultMeshPosition;
         #region UI
         private ItemSelectionBar inventoryBar;
         private Image mesh;
@@ -56,7 +57,8 @@ namespace Fishing.Scripts.Minigames
             : base(position, size, layer, canvas, name)
         {
             frierInventory = new Inventory("frierInventory");
-            mesh = new Image(new Sprite(position + new Vector2((size.X / 4), 10) + new Vector2(28, 15), new Rectangle(28, 54, 57, 30), "Art/UI/UI", layer: layer - .00001f), true, false);
+            defaultMeshPosition = position + new Vector2((size.X / 4), 10) + new Vector2(28, 15);
+            mesh = new Image(new Sprite(defaultMeshPosition, new Rectangle(28, 54, 57, 30), "Art/UI/UI", layer: layer - .00001f), true, false);
             ((Sprite)mesh.objectToDraw).SetOrigin(Origin.Center);
 
             inventoryBar = new ItemSelectionBar(position + new Vector2(11, size.Y - 25), "bar", layer - .001f, 5, 2, Tags.Friable, Game1.player.inventory,
@@ -70,17 +72,13 @@ namespace Fishing.Scripts.Minigames
             timingMinigameHitArea = new Image(new Line(fryingProgress.position+new Vector2(0,0), new Vector2(5,fryingProgress.size.Y-2), new Color(223, 132, 165), layer: layer - .0001f), true, false);
             minigameCursor = new Image(new Line(timingMinigameHitArea.position+new Vector2(20,0), new Vector2(1, timingMinigameHitArea.size.Y), Color.Red, timingMinigameHitArea.layer - .0001f), false, false);
 
-            canvas.AddUIELement(inventoryBar);
-            canvas.AddUIELement(mesh);
-            canvas.AddUIELement(fryingProgress);
-            canvas.AddUIELement(timingMinigameBackdrop);
-            canvas.AddUIELement(timingMinigameHitArea);
-            canvas.AddUIELement(minigameCursor);
+            canvas.AddElement("None", inventoryBar as IUIElement, mesh, fryingProgress, timingMinigameBackdrop, timingMinigameHitArea, minigameCursor);
 
             inventoryBar.OnSelectionMadeEvent += OnFryerTurnedOn;
             OnFryingEndEvent += OnFryingEnd;
             OnBurningStartEvent += OnBurningStart;
             InputManager.OnMouseClickEvent += OnMouseButtonClicked;
+            SaveManager.OnSaveFileLoadedEvent+= OnSaveFileLoaded;
 
             CalculateNewHitAreaPosition();
             minigameCursor.position = timingMinigameHitArea.position+new Vector2(timingMinigameHitArea.size.X+2,0);
@@ -128,15 +126,19 @@ namespace Fishing.Scripts.Minigames
         {
             if (fryingStage == FryingStage.None)
             {
-                StartTimingMinigame();
-                AudioManager.PlayCue("sizzle");
-                ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f, fryingTime, mesh.objectToDraw));
+                StartFryingProcess();
                 frierInventory.AddItem(e.ID);
                 Game1.player.inventory.AddItem(e.ID, -1);
-                fryingStage = FryingStage.Frying;
-
-                OnFryingStartEvent?.Invoke(this, EventArgs.Empty);
             }
+        }
+        private void StartFryingProcess()
+        {
+            StartTimingMinigame();
+            AudioManager.PlayCue("sizzle");
+            ((Sprite)mesh.objectToDraw).AddEffect(new Shake(.02f, fryingProgress.GetValue(), mesh.objectToDraw));
+            fryingStage = FryingStage.Frying;
+
+            OnFryingStartEvent?.Invoke(this, EventArgs.Empty);
         }
         private void OnFryingEnd(Object o, EventArgs e)
         {
@@ -149,6 +151,10 @@ namespace Fishing.Scripts.Minigames
         }
         private void OnBurningStart(Object o, EventArgs e)
         {
+            StartBurning();
+        }
+        private void StartBurning()
+        {
             EndTimingMinigame();
             AudioManager.StopCue("sizzle");
             AudioManager.PlayCue("frying_ended");
@@ -159,7 +165,6 @@ namespace Fishing.Scripts.Minigames
             fryingStage = FryingStage.Burning;
             fryingProgress.SetFillColor(Helper.HexToRgb("#a53030"));
         }
-
         private void StartTimingMinigame()
         {
             MoveUI(-1);
@@ -170,7 +175,14 @@ namespace Fishing.Scripts.Minigames
         }
         private void MoveUI(int direction)
         {
-            mesh.objectToDraw.AddEffect(new Move(new Vector2(0, direction), .25f, mesh.objectToDraw, 40, goBackToOriginalState: false));
+            if(direction == -1)
+            {
+                mesh.objectToDraw.position = defaultMeshPosition;
+            }
+            if (direction == -1||(direction == 1&& mesh.objectToDraw.position.Y < defaultMeshPosition.Y))
+            {
+                mesh.objectToDraw.AddEffect(new Move(new Vector2(0, direction), .25f, mesh.objectToDraw, 40, goBackToOriginalState: false));
+            }
             if (isActive)
             {
                 timingMinigameBackdrop.SetActive(!timingMinigameBackdrop.isActive);
@@ -223,10 +235,28 @@ namespace Fishing.Scripts.Minigames
         }
         private void UpdateCursor(GameTime gameTime)
         {
-
             minigameCursor.position += new Vector2(direction*cursorSpeed, 0) * (float)gameTime.ElapsedGameTime.TotalSeconds;
             if(minigameCursor.position.X >= timingMinigameBackdrop.size.X + timingMinigameBackdrop.position.X) { direction = -1; }
             else if (minigameCursor.position.X <= timingMinigameBackdrop.position.X) { direction = 1; }
+        }
+        public int GetCurrentItemBeingFried() => fryingStage == FryingStage.None?-1: frierInventory.inventory.First().ID;
+        public float GetCurrentFryingProgress() => fryingProgress.GetValue();
+
+        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        {
+            if(e.saveFile.fryerContent == -1) { return; }
+            fryingProgress.SetValue( e.saveFile.fryingTimeRemaining);
+            if (e.saveFile.fryingStage == FryingStage.Frying)
+            {
+                StartFryingProcess();
+                frierInventory.AddItem(e.saveFile.fryerContent);
+            }else if(e.saveFile.fryingStage == FryingStage.Burning)
+            {
+                //don't load the burning timer, it would be extremely annoying to load into the game and immediately lose the current item being fried
+                OnBurningStartEvent?.Invoke(this, EventArgs.Empty);
+                frierInventory.AddItem(e.saveFile.fryerContent);
+            }
+
         }
     }
 }

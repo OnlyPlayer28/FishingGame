@@ -1,14 +1,14 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Core.Components;
+using Core.InventoryManagement;
+using Microsoft.Xna;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using System.Text;
 using System.Threading.Tasks;
-using Core.Components;
-using Microsoft.Xna;
-using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Core
 {
@@ -208,6 +208,23 @@ namespace Core
             float B = (color1.B * (1 - blendFactor)) + (color2.B * blendFactor);
             float A = (color1.A * (1 - blendFactor)) + (color2.A * blendFactor);
             return new Color((byte)R, (byte)G, (byte)B,(byte)A);
+        }
+        public static int GenerateRandomNumBasedOnRarity(params float[] rarities)
+        {
+            float sumOfPropabilities = rarities.Sum();
+
+            float randomValue = ReferenceHolder.random.Next(0, (int)(sumOfPropabilities));
+
+            int indexToReturn = -1;
+            rarities = rarities.Order().ToArray();
+            float currentRarity = 0;
+            for (int i = 0; i < rarities.Length; i++)
+            {
+                currentRarity += rarities[i];
+                if (currentRarity >= randomValue) { indexToReturn = i; break; }
+            }
+            return indexToReturn;
+
         }
     }
 }

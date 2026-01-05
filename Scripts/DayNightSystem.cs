@@ -132,7 +132,7 @@ namespace Fishing.Scripts
         }
         public static void SetTime(int hour,int minutes)
         {
-            if(currentHour != hour) { OnHourPassEvent?.Invoke(new Object(), new DateEventArgs { date = new DateHolder(currentDay, currentWeek, currentMonth,currentYear, hour, minutes) }); }
+            if(currentHour != hour) { System.Diagnostics.Debug.WriteLine("INVOOOOOOOOOOOKEDDDDDDDDDDDDDDDDDDDDDDDDDD"); OnHourPassEvent?.Invoke(new Object(), new DateEventArgs { date = new DateHolder(currentDay, currentWeek, currentMonth,currentYear, hour, minutes) }); }
             currentHour = hour;
             currentMinutes = minutes;
             

@@ -140,12 +140,10 @@ namespace Core.SceneManagement
         {
             return gameStates.Where(p=>p.name ==  name).FirstOrDefault();
         }
-
-        public IScene GetGameState<T>(T gameState)
+        public T GetGameState<T>()
         {
-            return gameStates.Where(p=>p.GetType()== typeof(T)).FirstOrDefault();
+            return gameStates.OfType<T>().FirstOrDefault();
         }
-
         public IScene GetActiveGameState()
         {
             return gameStates.Where(p=>p.isActive).FirstOrDefault();

@@ -39,8 +39,7 @@ namespace Fishing.Scripts.Restaurant
     public class RestaurantMenu
     {
         public List<MenuItem> menuItems { get; private set; }
-
-        private int maxSellableItems { get; set; }
+        private int maxSellableItems;
 
         public RestaurantMenu(int maxSellableItems)
         {

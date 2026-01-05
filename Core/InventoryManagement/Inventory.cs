@@ -117,10 +117,9 @@ namespace Core.InventoryManagement
         }
         public static int GenerateLoot(params IAddableToInventory[] items)
         {
-            float sumOfPropabilities = items.Sum(p => p.rarity)/**100*/;
+            float sumOfPropabilities = items.Sum(p => p.rarity);
 
             float randomValue = ReferenceHolder.random.Next(0, (int)(sumOfPropabilities));
-            //randomValue /= 100;
 
             int IDToReturn = -1;
             items = items.OrderBy(p => p.rarity).ToArray();
