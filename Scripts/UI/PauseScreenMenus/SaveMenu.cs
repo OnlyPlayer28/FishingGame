@@ -39,12 +39,10 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             confirmationText = new Text(position+new Vector2(2,5), Game1.GetLocalizedText("ConfirmationWindowText",actionToPerform), Color.White, Game1.Font_Big,layer:layer-.001f);
             cancelButton = new Button(Helper.GetRectFromVector2(position + new Vector2(20,size.Y-10), new Vector2(10, 6)), Color.Black, Color.Red, layer - .001f, "cancel", true, "");
             confirmationButton = new Button(Helper.GetRectFromVector2(cancelButton.position+new Vector2(20,0),new Vector2(10,6)),Color.Black,Color.Green,layer - .001f,"confirm",true,"");
-         
-            canvas.AddUIELement(backdrop);
+
+            canvas.AddElement("None", backdrop, backdropDark);
+            canvas.AddElement("None", cancelButton, confirmationButton);
             canvas.AddTextElement(confirmationText);
-            canvas.AddClickableElement(cancelButton);
-            canvas.AddClickableElement(confirmationButton);
-            canvas.AddUIELement(backdropDark);
 
             cancelButton.onButtonClickAction = negativeAction;
             confirmationButton.onButtonClickAction = affirmativeAction;
@@ -80,9 +78,11 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private IActive[] occupiedSlotElements;
 
         private ConfirmationWindow? confirmationWindow;
-        public SaveContainer(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "") 
+        private bool canSaveGame;
+        public SaveContainer(Vector2 position, Vector2 size, float layer, Canvas canvas,bool allowSavingGame, string name = "") 
             : base(position, size, layer, canvas, name)
         {
+            canSaveGame = allowSavingGame;
             saveInfoText = new Text(position+new Vector2(1,0), " ", Color.White, Game1.Font_Big, layer: layer);
             saveDateText = new Text(position + new Vector2(1, 4), " ", Color.Wheat, Game1.Font_Small, layer: layer);
             saveGameButton = new Button(Helper.GetRectFromVector2(position, size), ReferenceHolder.DarkBrown, Color.Transparent,layer,"saveGame",false,"");
@@ -115,7 +115,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             Random random = new Random((int)DateTime.Now.Ticks);
             if (e.buttonRef.name == "saveGame")
             {
-                if (slotState == SaveSlotState.Empty)
+                if (slotState == SaveSlotState.Empty && canSaveGame)
                 {
                     SaveManager.SaveGame("save_" + random.Next(100000, 999999));
                     System.Diagnostics.Debug.WriteLine("saved game");
@@ -169,6 +169,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         {
             if (slotState == SaveSlotState.Empty)
             {
+                if(!canSaveGame) { return; }
                 saveGameButton.buttonText.text = Game1.GetLocalizedText("SaveMenuSelectSaveSlot");
                 foreach (var item in emptySlotElements)
                 {
@@ -241,12 +242,13 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private Vector2 saveSlotsStartPosition = new Vector2(5,9);
 
         private Text savesText;
-        public SaveMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
+        private bool canSaveGame;
+        public SaveMenu(Vector2 position, Vector2 size, float layer, Canvas canvas,bool canSaveGame = true ,string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
         {
+            this.canSaveGame = canSaveGame;
             saveSlots = new List<SaveContainer>();
-
-            savesText = new Text(position + new Vector2(45, 0), Game1.GetLocalizedText("SaveMenuSaves"), Color.Wheat, Game1.Font_Big, layer: layer - 0.0001f);
+            savesText = new Text(position + new Vector2((float)(this.size.X-Game1.GetLocalizedTextLength("SaveMenuSaves"))/2f, 0), Game1.GetLocalizedText("SaveMenuSaves"), Color.Wheat, Game1.Font_Big, layer: layer - 0.0001f);
 
             LoadSaveFileSummaries();
             canvas.AddTextElement(savesText);
@@ -263,7 +265,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         private void AddNewSaveSlotUI()
         {
-            saveSlots.Add(new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * (saveSlots.Count())), new Vector2(100, slotHeight), this.layer - .0001f, canvas,""));
+            saveSlots.Add(new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * (saveSlots.Count())), new Vector2(this.size.X-9, slotHeight), this.layer - .0001f, canvas,canSaveGame,""));
         }
         private void LoadSaveFileSummaries()
         {
@@ -281,9 +283,9 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                 saveSlots.Last().SetActive(isActive);
                 saveSlots.Last().SetSaveData(Path.GetFileNameWithoutExtension(item), File.GetLastWriteTime(item));
             }
-            if (saveSlots.Count < numberOfSaveSlots)
+            if (canSaveGame&& saveSlots.Count < numberOfSaveSlots)
             {
-                saveSlots.Add(new SaveContainer(position + saveSlotsStartPosition + new Vector2(0, (spacing + slotHeight) * saveSlots.Count()), new Vector2(100, slotHeight), this.layer - .0001f, canvas, ""));
+                AddNewSaveSlotUI();
                 saveSlots.Last().SetActive(isActive);
             }
 

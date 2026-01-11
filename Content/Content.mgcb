@@ -265,6 +265,9 @@
 #begin Data/Localization/en.json
 /copy:Data/Localization/en.json
 
+#begin Data/Localization/sk.json
+/copy:Data/Localization/sk.json
+
 #begin Data/Settings/backgroundObjects.json
 /copy:Data/Settings/backgroundObjects.json
 
@@ -295,43 +298,12 @@
 #begin Data/test.json
 /copy:Data/test.json
 
-#begin Fonts/Font_Pixel.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Font_Pixel.spritefont
-
-#begin Fonts/PixelFJVerdana12pt.ttf
-/copy:Fonts/PixelFJVerdana12pt.ttf
-
-#begin Fonts/Tuna_12.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Tuna_12.spritefont
-
 #begin Fonts/Tuna_24.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /processorParam:PremultiplyAlpha=True
 /processorParam:TextureFormat=Compressed
 /build:Fonts/Tuna_24.spritefont
-
-#begin Fonts/Tuna_HUD.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Tuna_HUD.spritefont
-
-#begin Fonts/Tuna.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Tuna.spritefont
 
 #begin Fonts/Tuna.ttf
 /copy:Fonts/Tuna.ttf
@@ -345,39 +317,4 @@
 
 #begin Fonts/TunaSmall.ttf
 /copy:Fonts/TunaSmall.ttf
-
-#begin Fonts/TunaSmallNumbers.ttf
-/copy:Fonts/TunaSmallNumbers.ttf
-
-#begin Fonts/Verdana_10px.png
-/importer:TextureImporter
-/processor:FontTextureProcessor
-/processorParam:FirstCharacter= 
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Color
-/build:Fonts/Verdana_10px.png
-
-#begin Fonts/Verdana_12px.png
-/importer:TextureImporter
-/processor:FontTextureProcessor
-/processorParam:FirstCharacter= 
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Color
-/build:Fonts/Verdana_12px.png
-
-#begin Fonts/Verdana_15.png
-/importer:TextureImporter
-/processor:FontTextureProcessor
-/processorParam:FirstCharacter= 
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Color
-/build:Fonts/Verdana_15.png
-
-#begin Fonts/Verdana_20.png
-/importer:TextureImporter
-/processor:FontTextureProcessor
-/processorParam:FirstCharacter= 
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Color
-/build:Fonts/Verdana_20.png
 

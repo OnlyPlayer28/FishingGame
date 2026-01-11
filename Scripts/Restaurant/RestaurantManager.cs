@@ -66,19 +66,21 @@ namespace Fishing.Scripts.Restaurant
         public int bailoutMoney { get; private set; } = 300;
 
         #endregion GameSettings
-
         public bool isPeakHour { get;  set; } = false;
         public bool wasLastDayBelowWarningThreshold { get; set; } = false;
         public int daysInARowBelowThreshold { get;  set; } = 0;
         public bool isOpen { get; set; } = false;
         private bool isInResScene = false;
         private int moneyInTippingJar;
-        public RestaurantMenu currentRestaurantMenu { get;private set; }
+        public RestaurantMenu currentRestaurantMenu { get; set; }
         public RestaurantState restaurantState { get; set; }
 
         public CustomerManager customerManager { get;set; }
         public List<float> averageSatisfactionLast7Days { get;  set; } = new List<float>();
         private float lowSatisfactionThreshold = .2f;
+
+        public static bool lowSatisfactionEndGame;
+        public static bool lowCashBalanceEndGame;
 
         #region Events
         public EventHandler OnRestaurantOpenEvent { get;  set; }
@@ -105,7 +107,6 @@ namespace Fishing.Scripts.Restaurant
             restaurantState = RestaurantState.PermanentlyClosed;
 
         }
-
         public void OnRestaurantOpenToggle(Object o,EventArgs e)
         {
             if((o as Toggle).GetValue())
@@ -203,6 +204,8 @@ namespace Fishing.Scripts.Restaurant
             {
                 // End game :(
                 System.Diagnostics.Debug.WriteLine("game ended due to low satisfaction");
+                lowSatisfactionEndGame = true;
+                Game1.stateManager.SetActive(true, "gameOverScene");
             }
         }
         private void CheckForBankrupcy()
@@ -213,6 +216,9 @@ namespace Fishing.Scripts.Restaurant
             if(Game1.player.money <= bankrupcyMoneyThreshold||daysInARowBelowThreshold >=daysUntilBankrupcyIfBelowMoneyThreshold)
             {
                 //End game :(
+                lowCashBalanceEndGame = true;
+                System.Diagnostics.Debug.WriteLine("EEEEEEEEEEEEEEEEND: " + lowCashBalanceEndGame);
+                Game1.stateManager.SetActive(true, "gameOverScene");
                 return;
             }
             if(isFirstTimeMoneyBalanceBelowWarningThreshold &&Game1.player.money <= warningMoneyThreshold)
@@ -229,7 +235,7 @@ namespace Fishing.Scripts.Restaurant
             else
             {
                 //warning notification 
-                NotificationManager.AddNotification(new Notification("NotificationTitleBankrupcyWarning", () => { Game1.letterTemplate.OpenLetter(Game1.defaultCanvas, "hi", "this isnt going well now, is it?\ndays in bankrupcy: "+daysInARowBelowThreshold); }));
+                NotificationManager.AddNotification(new Notification(Game1.GetLocalizedText("NotificationTitleBankrupcyWarning"), () => { Game1.letterTemplate.OpenLetter(Game1.defaultCanvas, Game1.GetLocalizedText("BankrupcyWarningTitle"), Game1.GetLocalizedText("BankrupcyWarningText", daysInARowBelowThreshold.ToString())); }));
                 wasLastDayBelowWarningThreshold = true;
             }
         }

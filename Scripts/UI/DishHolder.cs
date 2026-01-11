@@ -69,25 +69,28 @@ namespace Fishing.Scripts.UI
             }else if(o == removeDishButton)
             {
                 Game1.player.restaurantManager.currentRestaurantMenu.RemoveMenuItem(currentMenuItem.Value.ID);
-                currentMenuItem = new MenuItem(-1);
-                dishButton.name = "defaultB";
-                dishNameText.text = Game1.GetLocalizedText("Menu_option_1");
-                priceText.text = "";
-                isPriceTooHigh = false;
-                warningSprite.SetActive(false);
-                errorText.SetActive(false);
-                ChangeDishButtonSpriteToDefault();
-
+                RemoveDish();
             }
 
+        }
+        public void RemoveDish()
+        {
+            currentMenuItem = new MenuItem(-1);
+            dishButton.name = "defaultB";
+            dishNameText.text = Game1.GetLocalizedText("Menu_option_1");
+            priceText.text = "";
+            isPriceTooHigh = false;
+            warningSprite.SetActive(false);
+            errorText.SetActive(false);
+            ChangeDishButtonSpriteToDefault();
         }
         private void CheckForHighPrice(float price)
         {
             if ((int)price > Game1.player.restaurantManager.customerManager.maxPriceTolerance * (Game1.GetItem(currentMenuItem.Value.ID) as ISellable).price)
             {
                 isPriceTooHigh = true;
-                warningSprite.SetActive(true);
-                errorText.SetActive(true);
+                warningSprite.SetActive(isActive);
+                errorText.SetActive(isActive);
             }
             else
             {
@@ -123,6 +126,7 @@ namespace Fishing.Scripts.UI
         }
         public override void Update(GameTime gameTime)
         {
+            if (!isActive) { return; }
             base.Update(gameTime);
             if (InputManager.GetMouseRect().Intersects(collisionRect))
             {
@@ -163,6 +167,7 @@ namespace Fishing.Scripts.UI
             priceArrows.SetActive(false);
             priceText.SetActive(false);
             errorText.SetActive(false);
+            warningSprite.SetActive(false);
             return base.SetActive(active);
         }
     }

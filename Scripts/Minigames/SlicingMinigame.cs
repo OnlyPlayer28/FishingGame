@@ -128,7 +128,10 @@ namespace Fishing.Scripts.Minigames
         }
         private void GiveItemAfterCutting()
         {
-            cuttableFoodRecipes.Find(p => p.input.Exists(l=>l.ID==currentItemID)).Craft(Game1.player.inventory);
+            if (Game1.player.inventory.GetItemAmount(currentItemID) >= 1)
+            {
+                cuttableFoodRecipes.Find(p => p.input.Exists(l => l.ID == currentItemID)).Craft(Game1.player.inventory);
+            }
         }
         private int CalculateNumberOfCuttingRects(int numberOfPixels) => numberOfPixels % 2 == 0 ? ((numberOfPixels - 2) / 4) : ((numberOfPixels - 1) / 4);
         private int GetCurrentItemSizeOrientated(bool isWider) => isWider ? (int)currentIngredientBeingSliced.size.X : (int)currentIngredientBeingSliced.size.Y;

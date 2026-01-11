@@ -47,6 +47,7 @@ namespace Fishing
         internal static SceneManagement stateManager;
         private PauseScene pauseScene;
         private ShiftEndScene shiftEndScene;
+        private GameOverScene gameOverScene;
 
         internal static CameraManager cameraManager;
         internal static Vector2 resolution = new Vector2(128*5, 128*5);
@@ -70,7 +71,7 @@ namespace Fishing
 
         internal DayNightSystem dayNightSystem;
 
-        public static bool devMode = true;
+        public static bool devMode = false;
 
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
@@ -79,12 +80,14 @@ namespace Fishing
         internal static LanguageFile currentLanguage { get; private set; }
         internal static int[] currentLanguageTextlength { get; private set; }
         public static List<string> allAvailableLanguages { get; private set; }
-
+        public static List<string> allAvailableLanguagesAbr { get; private set; }
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
         internal static Letter letterTemplate;
         internal static Canvas defaultCanvas;
 
+        private const int gameStartHour = 4;
+        public static string languageAbrToSave { get;  set; }
         #region ItemLoading
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -118,7 +121,7 @@ namespace Fishing
         }
         public static int GetLocalizedTextLength(string ID)
         {
-            return -1;
+            return (int)(currentLanguageTextlength[currentLanguage.translations.Keys.ToList().IndexOf(ID)] / CameraManager.GetCurrentCamera().zoom);
         }
         private static void GenerateTextLengthForCurrentLanguage()
         {
@@ -135,6 +138,11 @@ namespace Fishing
         private static void LoadTextLengthForCurrentLanguage()
         {
             int[] textLengthTemp = FileWriter.ReadJson<int[]>(contentManager.RootDirectory + $"/Data/Localization/{currentLanguage.language_abr}_length.json", false);
+            if(textLengthTemp == null)
+            {
+                GenerateTextLengthForCurrentLanguage();
+                textLengthTemp = FileWriter.ReadJson<int[]>(contentManager.RootDirectory + $"/Data/Localization/{currentLanguage.language_abr}_length.json", false);
+            }
             if(textLengthTemp.Length != currentLanguage.translations.Count)
             {
                 System.Diagnostics.Debug.WriteLine("regenerated text length.");
@@ -155,8 +163,8 @@ namespace Fishing
             {
                 try
                 {
-                    Object o = FileWriter.ReadJson<LanguageName>(item, false);
-                    if (o is LanguageName) { allAvailableLanguages.Add((o as LanguageName).language); }
+                    Object o = FileWriter.ReadJson<LanguageFile>(item, false);
+                    if (o is LanguageFile) { allAvailableLanguages.Add((o as LanguageFile).language); allAvailableLanguagesAbr.Add((o as LanguageFile).language_abr); }
                     o = null;
                 }
                 catch (Exception)
@@ -164,16 +172,13 @@ namespace Fishing
                     throw;
                 }
             }
-            foreach (var item in allAvailableLanguages)
-            {
-                System.Diagnostics.Debug.WriteLine("detected language: " + item);
-            }
         }
         #endregion Localization
         public Game1()
         {
             FileWriter.SetAllowedTypesToDeserialize("Fishing","Core");
             allAvailableLanguages = new List<string>();
+            allAvailableLanguagesAbr = new List<string>();
             itemRegistry = new List<IAddableToInventory>();
 
             _graphics = new GraphicsDeviceManager(this);
@@ -192,7 +197,9 @@ namespace Fishing
             CameraManager.SetCurrentCamera("mainCamera");
 
             LoadAllAvailableLanguages();
-            LoadLanguage("en");
+            LoadLanguage(SaveManager.LoadUserSettings().language);
+            languageAbrToSave = currentLanguage.language_abr;
+            LoadUserSettings();
 
             LoadItemsIntoItemRegistry();
 
@@ -202,7 +209,14 @@ namespace Fishing
 
             _graphics.ApplyChanges();
         }
-
+        private static void LoadUserSettings()
+        {
+            UserSettings settings = SaveManager.LoadUserSettings();
+            AudioManager.SetSFXEnabled(settings.SFXToggle);
+            AudioManager.SetMusicEnabled(settings.musicToggle);
+            AudioManager.SetMusicVolume(settings.musicVolume);
+            AudioManager.SetSFXVolume(settings.SFXVolume);
+        }
         protected override void Initialize()
         {
             base.Initialize();
@@ -224,6 +238,7 @@ namespace Fishing
         }
         protected override void OnExiting(object sender, EventArgs args)
         {
+            SaveManager.SaveUserSettings();
             AudioManager.Dispose();
             MonoSoundLibrary.DeInit();
             base.OnExiting(sender, args);
@@ -238,11 +253,12 @@ namespace Fishing
             Font_Small = Content.Load<SpriteFont>("Fonts/TunaSmall");
             LoadTextLengthForCurrentLanguage();
 
+            DayNightSystem.SetTime(gameStartHour, 0);
             testEffect = Content.Load<SoundEffect>("Audio/error");
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState) });
+            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState),typeof(GameOverScene) });
 
             letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
@@ -251,8 +267,10 @@ namespace Fishing
             mainMenuState = new MainMenuState("mainMenuScene");
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
-            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene);
-            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
+            gameOverScene = new GameOverScene("gameOverScene");
+            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene);
+            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
+            stateManager.OnSceneChangedEvent += OnSceneChanged;
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -260,21 +278,26 @@ namespace Fishing
 
             InputManager.OnKeyboardPressEvent += OnInput;
 
-            for (int i = 0; i < itemRegistry.Count; i++)
+            if (devMode)
             {
-                player.inventory.AddItem(i, 10);
+                for (int i = 0; i < itemRegistry.Count; i++)
+                {
+                    player.inventory.AddItem(i, 1);
+                }
+                //player.inventory.AddItem(0, 10);
+                player.GiveMoney(1000);
             }
-            //player.inventory.AddItem(0, 10);
-            player.GiveMoney(1000);
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
-
-            DayNightSystem.SetTime(4, 0);
         }
         private void OnSaveDataLoaded(Object o,SaveFileEventArgs e)
         {
 
+        }
+        private void OnSceneChanged(Object o,SceneEventArgs e)
+        {
+           // AudioManager.currentMusicStream.Metrics.Volume = stateManager.currentScene.name == "restaurantScene" ? AudioManager.backdropMusicVolume * AudioManager.musicVolume : AudioManager.musicVolume;
         }
         public void OnInput(Object o,KeyboardInputEventArgs e)
         {

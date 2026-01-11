@@ -46,7 +46,8 @@ namespace Fishing.Scripts.Restaurant.Customers
         Normal,
         Content,
         Annoyed,
-        Angry
+        Angry,
+        None
     }
     public class CustomerReportEventArgs : EventArgs
     {
@@ -59,7 +60,7 @@ namespace Fishing.Scripts.Restaurant.Customers
         private MenuItem foodWanted { get; set; }
 
         private CustomerPersonality personality;
-        private Emotion currentEmotion;
+        private Emotion currentEmotion = Emotion.None;
 
         public EventHandler<CustomerReportEventArgs> OnCustomerLeaveEvent { get; set; }
 
@@ -114,7 +115,6 @@ namespace Fishing.Scripts.Restaurant.Customers
             hitBox.onButtonClickAction += OnCustomerClick;
 
             Order(menuToChooseFrom, displayCounterToChooseFrom);
-
         }
         
         private Sprite GetRandomBodyPartSprite(Part bodyPart)
@@ -130,11 +130,11 @@ namespace Fishing.Scripts.Restaurant.Customers
                 torso.transparency = 0f;
                 head.transparency = 0f;
                 hair.transparency = 0f;
-                expression.transparency = 0f;
+                if (expression != null) { expression.transparency = 0f; }
                 torso.setPosition(torso.position + spawnPosition);
                 head.setPosition(head.position + spawnPosition + new Vector2(torso.size.X / 5, -head.size.Y + 1));
                 hair.setPosition(hair.position + head.getPosition());
-                expression.setPosition(head.position + new Vector2(0, 50));
+                expression?.setPosition(head.position + new Vector2(0, 50));
 
                 torso.setPosition(torso.position + new Vector2(0, 50));
                 head.setPosition(head.position + new Vector2(0, 50));
@@ -143,7 +143,7 @@ namespace Fishing.Scripts.Restaurant.Customers
                 torso.AddEffect(new Move(new Vector2(0, -1), .4f, torso, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f,torso,goBackToOriginalState:false));
                 head.AddEffect(new Move(new Vector2(0, -1), .4f, head, 112, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f,head,goBackToOriginalState:false));
                 hair.AddEffect(new Move(new Vector2(0, -1), .4f, hair, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f, hair, goBackToOriginalState: false));
-                expression.AddEffect(new Move(new Vector2(0, -1), .4f, expression, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f, expression, goBackToOriginalState: false));
+                expression?.AddEffect(new Move(new Vector2(0, -1), .4f, expression, 112f, goBackToOriginalState: false)).AddEffect(new FadeIn(.2f, expression, goBackToOriginalState: false));
 
             }
             else
@@ -158,13 +158,11 @@ namespace Fishing.Scripts.Restaurant.Customers
             torso = GetRandomBodyPartSprite(Part.Torso).SetLayer(Layer.Backdrop - .000021f);
             hair = GetRandomBodyPartSprite(Part.Hair).SetLayer(Layer.Backdrop - .0000212f);
             head = GetRandomBodyPartSprite(Part.Head).SetLayer(Layer.Backdrop - .000021f);
-
-            SetEmotion(Emotion.Content);
         }
         private void SetEmotion(Emotion emotion)
         {
             currentEmotion = emotion;
-            expression = Game1.faceExpressions.First(p => p.emotionType == emotion).GetSprite().setPosition(head.position).SetLayer(Layer.Backdrop - .0000213f);
+            expression = Game1.faceExpressions.First(p => p.emotionType == emotion).GetSprite().setPosition(head.position).SetLayer(Layer.Backdrop - .0000214f);
             expression.LoadContent(Game1.contentManager);
         }
         private void Order(RestaurantMenu menuToChooseFrom,DisplayCounterScreen displayCounterToChooseFrom)
@@ -212,6 +210,7 @@ namespace Fishing.Scripts.Restaurant.Customers
             if(!orderedFromDisplayCounter&&menuToChooseFrom.GetMenuItem(foodWanted.ID).price > ((ISellable)Game1.GetItem(foodWanted.ID)).price * Game1.player.restaurantManager.customerManager.maxPriceTolerance)
             {
                 satisfactionMultiplier = .2f;
+                waitTime /= 2;
             }
             thoughtBubbleFoodIcon = new Sprite(Game1.GetItem(foodWanted.ID).sprite).setPosition(thoughtBubble.position + new Vector2(2)).SetTransparency(0);
             thoughtBubbleFoodIcon.SetScale(Helper.FitSizeIntoBounds(thoughtBubbleFoodIcon.size, new Vector2(16)).X);
@@ -237,7 +236,7 @@ namespace Fishing.Scripts.Restaurant.Customers
             hair.LoadContent(contentManager);
             torso.LoadContent(contentManager);
             head.LoadContent(contentManager);
-            expression.LoadContent(contentManager);
+            expression?.LoadContent(contentManager);
         }
         private void OnCustomerClick()
         {
@@ -281,10 +280,14 @@ namespace Fishing.Scripts.Restaurant.Customers
 
 
         }
-        private float CalculateSatisfaction() => waitTime / (float)Math.Clamp(personality.maxWaitTimeBeforeLeave*satisfactionMultiplier,0.1,1000);
+        private float CalculateSatisfaction() => (waitTime / personality.maxWaitTimeBeforeLeave)*satisfactionMultiplier;
         private void OnLeave(object o,CustomerReportEventArgs e)
         {
             AddFadeEffect(false);
+            RemoveCustomerUI();
+        }
+        public void RemoveCustomerUI()
+        {
             canvas.RemoveElement(progressBar);
             canvas.RemoveElement(hitBox);
         }
@@ -300,7 +303,7 @@ namespace Fishing.Scripts.Restaurant.Customers
             torso.Update(gameTime);
             head.Update(gameTime);
             hair.Update(gameTime);
-            expression.Update(gameTime);
+            expression?.Update(gameTime);
             try
             {
                 thoughtBubbleFoodIcon.Update(gameTime);
@@ -314,13 +317,16 @@ namespace Fishing.Scripts.Restaurant.Customers
             {
                 OnCustomerLeaveEvent?.Invoke(this,new CustomerReportEventArgs() { satisfaction = 0,foodOrderedID = foodWanted.ID});
             }
-            if(currentEmotion!= Emotion.Annoyed&& waitTime <= progressBar.maxValue / 4f)
+            if(waitTime <= progressBar.maxValue / 4f)
             {
-                SetEmotion(Emotion.Annoyed);
+                    SetEmotion(Emotion.Annoyed);
             }
-            if(currentEmotion != Emotion.Normal&& currentEmotion != Emotion.Annoyed&&waitTime <= progressBar.maxValue / 2f)
+            else if(waitTime <= progressBar.maxValue / 2f)
             {
-                SetEmotion(Emotion.Normal);
+                    SetEmotion(Emotion.Normal);
+            }else if(waitTime <= progressBar.maxValue)
+            {
+                    SetEmotion(Emotion.Content);
             }
 
             if (Game1.stateManager.currentScene.GetType() != typeof(RestaurantScene)) { return; }

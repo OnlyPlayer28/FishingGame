@@ -7,7 +7,7 @@
       "foodPreferences": {
         "$values": [1]
       },
-      "maxWaitTimeBeforeLeave": 5,
+      "maxWaitTimeBeforeLeave": 35,
       "chanceToSpawn": 80.0,
 	  "clothing":{"$values":["head_1","torso_1","torso_2","torso_3","torso_4","torso_5","torso_6","torso_7","torso_8","torso_9","hair_1","hair_2","hair_3","hair_4"]}
     },
@@ -18,7 +18,7 @@
       "foodPreferences": {
         "$values": []
       },
-      "maxWaitTimeBeforeLeave": 5,
+      "maxWaitTimeBeforeLeave": 30,
       "chanceToSpawn": 5.0,
 	  "clothing":{"$values":["head_1","torso_11","torso_12","hair_1","hair_2","hair_3","hair_4"]}
     },    
@@ -29,7 +29,7 @@
       "foodPreferences": {
         "$values": []
       },
-      "maxWaitTimeBeforeLeave": 5,
+      "maxWaitTimeBeforeLeave": 20,
       "chanceToSpawn": 15.0,
 	  "clothing":{"$values":["head_1","torso_10","hair_1","hair_2","hair_3","hair_4","torso_13"]}
     } 

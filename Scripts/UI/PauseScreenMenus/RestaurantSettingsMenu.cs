@@ -21,7 +21,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private Text customersThisWeekText;
         private Text averageCustomerSatisfactionText;
         private Text openRestaurantToggleText;
-        private Toggle openRestaurantToggle;
+        public Toggle openRestaurantToggle { get; private set; }
         private Image arrowsDisableScreen;
 
         public EventHandler OnrestarantOpenToggleEvent { get; set; }
@@ -90,7 +90,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private void OnSaveGameLoaded(Object o,SaveFileEventArgs e)
         {
 
-            openRestaurantToggle.SetValue(e.saveFile.isOpen);
+            openRestaurantToggle.SetValue(e.saveFile.isServingCustomersToggleToggled);
             OnRestaurantStatsUpdate(this, EventArgs.Empty);
         }
         public override void Draw(SpriteBatch spriteBatch)

@@ -13,6 +13,7 @@ using Fishing.Scripts.BellsAndWhistles;
 using Fishing.Scripts.Crafting;
 using Fishing.Scripts.Newspaper;
 using Fishing.Scripts.NotificationSystem;
+using Fishing.Scripts.SaveSystem;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
@@ -61,7 +62,7 @@ namespace Fishing.Scripts.Scenes
         private string[] restaurantTracks;
         public HUD hud { get; set; }
 
-        private int postmanArrivalHour = 5;
+        private int postmanArrivalHour = 4;
         private int postamnDepartureHour = 7;
 
         #region Initialization
@@ -118,6 +119,7 @@ namespace Fishing.Scripts.Scenes
             displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
             ovenScreen.OnOvenLightChangeEvent += OnOvenLightChange;
             tippingJar.onButtonClickAction = ()=>Game1.player.restaurantManager.EmptyTippingJar();
+            SaveManager.OnSaveFileLoadedEvent += OnSaveLoaded;
         }
         private void AddElementsToCanvas()
         {
@@ -174,6 +176,10 @@ namespace Fishing.Scripts.Scenes
             OnOvenLightChange(this, new OvenEventArgs { isLightTurnedOn = false });
             DayNightSystem.OnHourPassEvent += OnHourPass;
         }
+        private void OnSaveLoaded(Object o,SaveFileEventArgs e)
+        {
+            ShowPostman(ShouldPostmanBeActive());
+        }
         public override void LoadContent(ContentManager contentManager)
         {
             inventoryScreen.LoadContent(contentManager);
@@ -185,6 +191,10 @@ namespace Fishing.Scripts.Scenes
         }
         public override IScene SetActive(bool active)
         {
+            if (active)
+            {
+                ShowPostman(ShouldPostmanBeActive());
+            }
             uiCanvas.SetActive(active);
             if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], Game1.stateManager.currentScene.name,true); }
             
@@ -249,32 +259,32 @@ namespace Fishing.Scripts.Scenes
             tippingJar.buttonSprite.AddEffect(new Scale(1.3f, .15f, tippingJar.buttonSprite));
 
         }
-        private void OnHourPass(Object o,DateEventArgs e)
+        private void OnHourPass(Object o, DateEventArgs e)
         {
-            if(e.date.hours == postmanArrivalHour)
-            {
-                ShowPostman(true);
-            }else if(e.date.hours == postamnDepartureHour)
-            {
-                ShowPostman(false);
-            }
+            ShowPostman(ShouldPostmanBeActive());
         }
         private void ShowPostman(bool show)
         {
             if (show)
             {
-                mailman.setPosition(new Vector2(8, 34 + 34));
-                mailman.SetTransparency(1);
-                mailman.SetActive(true);
-                mailman.AddEffect(new Move(new Vector2(0, -1), .4f, mailman, 78, goBackToOriginalState: false));
+                if (mailman.transparency <= .11f)
+                {
+                    mailman.setPosition(new Vector2(8, 68));
+                    mailman.SetTransparency(1);
+                    mailman.SetActive(true);
+                    mailman.AddEffect(new Move(new Vector2(0, -1), .4f, mailman, 78, goBackToOriginalState: false));
+                }
             }
             else
             {
-                
-                mailman.AddEffect(new Move(new Vector2(0, 1), .4f, mailman, 83, goBackToOriginalState: false, setActiveDelegate: mailman.SetActive));
-                mailman.AddEffect(new Fade(.05f, mailman, .35f,goBackToOriginalState:false));
+                if (mailman.transparency == 1)
+                {
+                    mailman.AddEffect(new Move(new Vector2(0, 1), .4f, mailman, 83, goBackToOriginalState: false, setActiveDelegate: mailman.SetActive));
+                    mailman.AddEffect(new Fade(.05f, mailman, .35f, goBackToOriginalState: false));
+                }
             }
         }
+        private bool ShouldPostmanBeActive() => DayNightSystem.currentHour >= postmanArrivalHour && DayNightSystem.currentHour < postamnDepartureHour;
         private void OnMouseButtonPress(Object o,MouseInputEventArgs e)
         {
             if(!isActive) { return; }

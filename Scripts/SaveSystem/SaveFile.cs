@@ -57,5 +57,9 @@ namespace Fishing.Scripts.SaveSystem
         public required OvenState ovenState;
         public required string currentSceneName;
         public required FryingStage fryingStage;
+        public required bool hasAdUpgradeBeenPurchased;
+        public required float minTimeBetweenCustumers;
+        public required float fishingRodCatchRadius;
+        public required bool isServingCustomersToggleToggled;
     }
 }

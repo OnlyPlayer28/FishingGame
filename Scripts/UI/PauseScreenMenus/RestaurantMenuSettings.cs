@@ -89,8 +89,13 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         }
         private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
         {
+            foreach (var item in dishes)
+            {
+                item.RemoveDish();
+            }
             for (int i = 0; i < Game1.player.restaurantManager.currentRestaurantMenu.menuItems.Count; i++)
             {
+                System.Diagnostics.Debug.WriteLine(Game1.player.restaurantManager.currentRestaurantMenu.menuItems[i].ID);
                 dishes[i].SetMenuItem(Game1.player.restaurantManager.currentRestaurantMenu.menuItems[i]);
             }
         }

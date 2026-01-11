@@ -54,7 +54,6 @@ namespace Fishing.Scripts.Minigames
         private float randomNoiseCalculationInterval = .2f;
         private float pauseTimeOnFishingEnded = 1.5f;
         private int difficultyBaseSpeedModifier;
-        private float distanceThreshold = 1.5f;
         private float difficulty;
         private float baseSpeed = 20f;
         #endregion Settings
@@ -168,7 +167,7 @@ namespace Fishing.Scripts.Minigames
                         scoreBar.IncreaseValue(negativeScoreDecrease * (float)gameTime.ElapsedGameTime.TotalSeconds);
                     }
 
-                    if (Math.Abs(velocity.X) <= distanceThreshold && Math.Abs(velocity.Y) <= distanceThreshold)
+                    if (Math.Abs(velocity.X) <= Game1.player.fishingRodCatchRadius && Math.Abs(velocity.Y) <= Game1.player.fishingRodCatchRadius)
                     {
                         CalculateNewPositionToSwimTowards();
                         currentSpeed = GetRandomSpeed();

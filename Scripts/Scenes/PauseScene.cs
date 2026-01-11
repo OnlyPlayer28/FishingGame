@@ -49,7 +49,7 @@ namespace Fishing.Scripts.Scenes
             : base(name, isActive, isDrawing)
         {
             canvas = new Canvas("canvas", true);
-            currentPageText = new Text(new Vector2((128 / 2) -14, 2), $"-={PauseMenuPages.Restaurant}=-", Color.White, Game1.Font_Big, layer: Layer.UI,isActive:true);
+            currentPageText = new Text(new Vector2((128 / 2) -14, 2), $"-={Game1.GetLocalizedText(PauseMenuPages.Restaurant.ToString())}=-", Color.White, Game1.Font_Big, layer: Layer.UI,isActive:true);
             restaurantButton = new Button(new Vector2(11, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Restaurant.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(13, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager,new Vector2(2));
             menuButton = new Button(new Vector2(24, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Menu.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(7, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
             settingsButton = new Button(new Vector2(50, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Settings.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(19, 30), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2));
@@ -57,15 +57,9 @@ namespace Fishing.Scripts.Scenes
             achievmentsButton = new Button(new Vector2(63, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Achievments.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(7, 7), new Vector2(119, 54), "Art/UI/UI", layer: Layer.UI - .01f),Game1.contentManager, new Vector2(2,2));
             savesButton = new Button(new Vector2(76, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Saves.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(6, 7), new Vector2(0, 96), "Art/UI/UI", layer: Layer.UI - .01f), Game1.contentManager, new Vector2(2, 2));
             exitButton = new Button(new Vector2(89, 11), new Vector2(11, 11), Layer.UI - .001f, PauseMenuPages.Exit.ToString(), true, "click").SetSimpleSprite(Helper.HexToRgb("#542424"), Helper.HexToRgb("#6e3b34")).SetButtonIcon(new Sprite(new Vector2(0), new Vector2(8, 7), new Vector2(26, 30), "Art/UI/UI", layer: Layer.UI - .01f), Game1.contentManager, new Vector2(2));
-            
-            canvas.AddClickableElement(restaurantButton);
-            canvas.AddClickableElement(menuButton);
-            canvas.AddClickableElement(settingsButton);
-            canvas.AddClickableElement(exitButton);
-            canvas.AddClickableElement(upgradesButton);
-            canvas.AddClickableElement(savesButton);
-            canvas.AddClickableElement(achievmentsButton);
-            canvas.AddTextElement(currentPageText);
+
+            canvas.AddElement("None", restaurantButton, menuButton, settingsButton, exitButton, upgradesButton, savesButton, achievmentsButton);
+            canvas.AddElement("None",currentPageText);
 
             backdrop = new Rect(new Vector2(3,3), new Vector2(122, 122), Helper.HexToRgb("#542424"), true, Layer.UI).SetFillColor(Helper.HexToRgb("#6e3b34"));
             outline = new Rect(new Vector2(9,9), new Vector2(111, 114), Helper.HexToRgb("#a06f51"),  layer: Layer.UI-.00000001f);
@@ -124,12 +118,14 @@ namespace Fishing.Scripts.Scenes
                 if(i == currentPage) { pages[i].SetActive(true); }
                 else {  pages[i].SetActive(false); }
             }
+            currentPageText.setPosition(new Vector2((backdrop.size.X-10-Game1.GetLocalizedTextLength(e.buttonRef.name))/2f,currentPageText.GetWorldPosition().Y));
             currentPageText.text = $"-={Game1.GetLocalizedText(e.buttonRef.name)}=-";
         }
         public void OnMouseClick(Object o,MouseInputEventArgs e)
         {
             if(isActive&& e.mouseButton is MouseButton.Right) {Game1.stateManager.SetActiveAndPause(!Game1.stateManager.GetGameState("pauseScene").isActive, "pauseScene"); }
         }
+        public bool GetServingCustomersToggleState() => pages.ToList().OfType<RestaurantSettingsMenu>().First().openRestaurantToggle.GetValue();
         public override void Update(GameTime gameTime)
         {
             canvas.Update(gameTime);

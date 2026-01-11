@@ -25,6 +25,8 @@ namespace Fishing.Scripts
 
         public RestaurantManager restaurantManager { get; set; }
         public EventHandler OnMoneyGivenToPlayerEvent { get; set; }
+        public bool hasPurchasedAdUpgrade { get; set; }
+        public float fishingRodCatchRadius { get; set; } = 1.5f;
         public Player()
         {
             inventory = new Inventory();
@@ -52,17 +54,14 @@ namespace Fishing.Scripts
         {
             (Game1.stateManager.GetActiveGameState() as FishingScene).boat.fishingState = FishingState.Ascending;
         }
-
         public void OnFishHook(Object sender,FishHookEventArgs e)
         {
             e.fishingMinigame.OnFishCatchEvent += OnFishCatch;
         }
-
         public void Update(GameTime gameTime)
         {
             Game1.player.restaurantManager.Update(gameTime);
         }
-
         public void Draw(SpriteBatch spriteBatch)
         {
             restaurantManager.Draw(spriteBatch);

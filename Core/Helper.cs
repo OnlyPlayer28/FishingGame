@@ -226,5 +226,9 @@ namespace Core
             return indexToReturn;
 
         }
+        public static Vector2 GetCenteredPosition(Vector2 blockPosition,Vector2 objectSize,Vector2 blockSize)
+        {
+            return  blockPosition + new Vector2((blockSize.X-objectSize.X)/2,(blockSize.Y-objectSize.Y)/2);
+        }
     }
 }

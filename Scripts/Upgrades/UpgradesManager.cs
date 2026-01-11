@@ -18,7 +18,7 @@ namespace Fishing.Scripts.Upgrades
         {
             {Upgrades.marketingUpgrade, 0 },
             {Upgrades.accountantUpgrade, 0 },
-            { Upgrades.fishingRodUpgrade, 0},
+            {Upgrades.fishingRodUpgrade, 0},
             {Upgrades.newspaperAdUpgrade, 0 },
             {Upgrades.propertyPurchaseUpgrade, 0 }
         };
@@ -34,9 +34,10 @@ namespace Fishing.Scripts.Upgrades
                     for (int i = 0; i < item.Value; i++)
                     {
                         upgradesContainer[@object] += 1;
-                        @object.SetUpgradeToNextlevel(upgradesContainer[@object]);
+                        //it should upgrade stuff, all the related data is loaded in, only the currentLevel needs adjusting
+                        //@object.SetUpgradeToNextlevel(upgradesContainer[@object]);
                     }
-                    System.Diagnostics.Debug.WriteLine("its now level: "+ upgradesContainer[@object]);
+                    //System.Diagnostics.Debug.WriteLine("its now level: "+ upgradesContainer[@object]);
                 }
                 else
                 {

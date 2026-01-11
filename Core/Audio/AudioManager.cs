@@ -46,8 +46,8 @@ namespace Core.Audio
         public static SongInfo lastSong;
 
 #nullable disable
-        public static float musicVolume { get; set; } = 1;
-        public const float backdropMusicVolume = .08f;
+        public static float musicVolume { get;private set; } = 1;
+        public const float backdropMusicVolume = .3f;
         public static float sfxVolume = 1f;
         public static bool isSoundEnabled { get; private set; } = true;
         public static bool isMusicEnabled {get; private set; } = true;  
@@ -98,6 +98,15 @@ namespace Core.Audio
         public static void SetMusicEnabled(bool enabled)
         {
             isMusicEnabled = enabled;
+            CheckIfCanContinuePlayingCurrentMusic();
+        }
+        private static void CheckIfCanContinuePlayingCurrentMusic()
+        {
+            if (!isMusicEnabled)
+            {
+                currentMusicStream?.Stop();
+            }
+
         }
         public static void PlayCue(string cueName)
         {
@@ -124,7 +133,10 @@ namespace Core.Audio
         public static void SetMusicVolume(float volume)
         {
             musicVolume = volume;
-            currentMusicStream.Metrics.Volume = musicVolume;
+            if (currentMusicStream != null)
+            {
+                currentMusicStream.Metrics.Volume = musicVolume;
+            }
         }
         public static void SetSFXVolume(float volume)
         {
@@ -164,7 +176,6 @@ namespace Core.Audio
         /// <param name="volume"></param>
         public static void PlaySong(string songName,string sceneName = "",bool looping = false)
         {
-            return;
             if (!isMusicEnabled) { return; }
             try
             {

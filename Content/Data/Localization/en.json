@@ -90,8 +90,7 @@
 	"BailoutText":"It has come to our attention that your credit is \ngetting low. Since you are a long time customer, \nand it's your first time, we are providing you \nwith an one-time cash injection of {0}g.\n\nBest regards...",
 	"NotificationTitleBankrupcyWarning":"Low balance warning",
 	"BankrupcyWarningTitle":"Bank of Trout Streanm",
-	"BankrupcyWarningText":"Your cash balance is getting low, consider taking out a loan or ",
-	"NewspaperAd1":"Why not try our fresh and delicious fish!",
+	"BankrupcyWarningText":"Your cash balance is getting low. If it stays low,\nwe won't have any other, other than close down\nyour restaurant.\n consecutive days with low cash balance: {0}",
 	"NewspaperAdUpgradeDescription": "Allows you to post ads in the news, boosting\nsales",
 	"NewspaperAdUpgrade" :"Newspaper ad",
 	"PropertyPurchaseUpgrade": "Purchase property",
@@ -109,8 +108,18 @@
 	"ConfirmationLoadSave":"load this save",
 	"ConfirmationDeleteSave": "delete this save",
 	"NewspaperAdNone":"Post your advertisement here!",
-	"NewspaperNews_BrandNewRestaurant":"A new restaurant has opened in town!\nWe are always excited about\nnew development coming here.",
+	"NewspaperAd_1":"Why not try our delicious fish?",
+	"NewspaperAd_2":"Best food in town! Come and try it!",
+	"NewspaperAd_3":"Hungry? We can help you with that!",
+	"NewspaperNews_BrandNewRestaurant":"A new restaurant has opened in town!\nWe are always excited about\nnew development coming to our small\ncoastal town.",
 	"NewspaperNews_HighSatisfaction1":"Customers are really happy about\nthe quality of service at a local\nrestaurant. Can they keep up the good\nwork?",
-	"NewspaperNews_LowSatisfaction1":"'It's bad, really bad...' said\nof the many disappointed customers\nfor our exclusive interview. Can the \nrestuarant bounce back?"
+	"NewspaperNews_HighSatisfaction2":"Sales are booming and customer\nhappines as at an all time high.\nLet's keep it that way!",
+	"NewspaperNews_LowSatisfaction1":"'It's bad, really bad...' said\nof the many disappointed customers\nfor our exclusive interview. Can the \nrestuarant bounce back?",
+	"NewspaperNews_HighPrices1":"We guess inflation has hit our town too\nguessing by the high prices at some\nestablishments. Customers are not going\nto like this",
+	"MainMenuSaves":"Saves",
+	"LanguageChangedWarning":"Changes will take effect after restarting the game.",
+	"GameOverTitle":"Game Over!",
+	"GameOverReasonLowCashBalance":"Game ended due to low cash balance",
+	"GameOverReasonLowSatisfaction":"Game ended due to low customer satisfaction"
   }
 }

@@ -95,6 +95,7 @@ namespace Core.UI.Elements
         }
         private void OnArrowsClick(object o,ButtonEventArgs e)
         {
+            if(minAndMaxValues == null) { return; }
             if (loopValueOnBoundaryReached&&minAndMaxValues.Value.X ==minAndMaxValues.Value.Y) { return; }
             lastValue = value;
             if (e.buttonRef.name == "left") { value = minAndMaxValues is null ? value - valueIncrement : (value == minAndMaxValues.Value.X ? (loopValueOnBoundaryReached? minAndMaxValues.Value.Y:minAndMaxValues.Value.X ): value - valueIncrement); }

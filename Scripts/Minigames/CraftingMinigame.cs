@@ -139,7 +139,7 @@ namespace Fishing.Scripts.Minigames
             spriteToAdd.setPosition(Helper.GetRandomPos(
                 (int)craftingArea.position.X, (int)craftingArea.position.Y, (int)craftingArea.position.X + 19-(int)(spriteToAdd.size.X*scale), (int)craftingArea.position.Y + 19- (int)(spriteToAdd.size.Y * scale)
             ));
-            spritesInCraftingArea.Add(new Image(spriteToAdd, true, true));
+            spritesInCraftingArea.Add(new Image(spriteToAdd, true, isActive));
             spritesInCraftingArea.Last().name = ID.ToString()+ "crafting";
             canvas.AddUIELement(spritesInCraftingArea.Last());
             spritesInCraftingArea.Last().LoadContent(Game1.contentManager);

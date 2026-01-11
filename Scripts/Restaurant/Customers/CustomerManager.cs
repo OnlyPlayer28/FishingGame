@@ -1,6 +1,7 @@
 ﻿using Core;
 using Core.Components;
 using Core.UI;
+using Fishing.Scripts.SaveSystem;
 using Fishing.Scripts.Scenes;
 using Fishing.Scripts.UI;
 using Microsoft.Xna.Framework;
@@ -32,6 +33,8 @@ namespace Fishing.Scripts.Restaurant.Customers
             customerSpawnTimer = minTimeBetweenCustumers;
             customerPersonalities = FileWriter.ReadJson<CustomerPersonality[]>(Game1.contentManager.RootDirectory + "/Data/Settings/personalities.json");
             customerPersonalities = customerPersonalities.OrderBy(p=>p.chanceToSpawn).ToArray();
+
+            SaveManager.OnSaveFileLoadedEvent += OnSaveLoaded;
         }
         public void OnRestaurantOpen(Object o,EventArgs e)
         {
@@ -104,6 +107,13 @@ namespace Fishing.Scripts.Restaurant.Customers
                 }
             }
             currentCustomer?.Update(gameTime);
+        }
+
+        private void OnSaveLoaded(Object o,SaveFileEventArgs e)
+        {
+            currentCustomer.RemoveCustomerUI();
+            currentCustomer = null;
+            canSpawnNewCustomers = Game1.player.restaurantManager.isOpen ? true : false;
         }
     }
 }

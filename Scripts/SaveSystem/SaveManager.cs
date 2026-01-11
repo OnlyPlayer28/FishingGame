@@ -1,8 +1,10 @@
 ﻿using Core;
+using Core.Audio;
 using Core.Debug;
 using Core.InventoryManagement;
 using Fishing.Scripts.Restaurant;
 using Fishing.Scripts.Scenes;
+using Fishing.Scripts.UI.PauseScreenMenus;
 using Fishing.Scripts.Upgrades;
 using System;
 using System.Collections.Generic;
@@ -13,6 +15,14 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.SaveSystem
 {
+    public class UserSettings
+    {
+        public float SFXVolume;
+        public float musicVolume;
+        public bool SFXToggle;
+        public bool musicToggle;
+        public string language;
+    }
     public class SaveFileEventArgs : EventArgs
     {
         public SaveFile saveFile;
@@ -34,11 +44,12 @@ namespace Fishing.Scripts.SaveSystem
         public static void DeleteSave(string path)
         {
             File.Delete(path+".json");
-            System.Diagnostics.Debug.WriteLine("Deleted file: " + path);
+            System.Diagnostics.Debug.WriteLine("Deleted save: " + path);
             OnSaveFileDeletedEvent?.Invoke(default, EventArgs.Empty);
         }
         public static void SaveGame(string saveName = "save")
         {
+            System.IO.Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves"));
             string savePath = Path.Combine(GetSavePathFolder(),$"{saveName}.json");
             SaveFile saveFile = new SaveFile()
             {
@@ -84,15 +95,39 @@ namespace Fishing.Scripts.SaveSystem
                 fryerContent = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.GetCurrentItemBeingFried(),
                 fryingTimeRemaining = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.GetCurrentFryingProgress(),
                 fryingStage = Game1.stateManager.GetGameState<RestaurantScene>().fryerScreen.minigame.fryingStage,
-                currentSceneName = Game1.stateManager.GetActiveGameState().name
+                currentSceneName = Game1.stateManager.currentScene.GetType() == typeof(PauseScene) ? Game1.stateManager.gameStates.FirstOrDefault(p => p.isDrawing).name : Game1.stateManager.GetActiveGameState().name,
+                hasAdUpgradeBeenPurchased = Game1.player.hasPurchasedAdUpgrade,
+                minTimeBetweenCustumers = Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers,
+                fishingRodCatchRadius = Game1.player.fishingRodCatchRadius,
+                isServingCustomersToggleToggled = Game1.stateManager.GetGameState<PauseScene>().GetServingCustomersToggleState()
             };
             
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
             OnSaveFileCreatedEvent?.Invoke(default, EventArgs.Empty);
         }
+        public static void SaveUserSettings()
+        {
+            System.IO.Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Settings"));
+            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Settings", "settings.json");
+
+            FileWriter.WriteJson(new UserSettings
+            {
+                SFXVolume = AudioManager.sfxVolume,
+                musicVolume = AudioManager.musicVolume,
+                SFXToggle = AudioManager.isSoundEnabled,
+                musicToggle = AudioManager.isMusicEnabled,
+                language = Game1.languageAbrToSave
+            },
+                path,false
+            );
+        }
+        public static UserSettings LoadUserSettings()
+        {
+            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Settings", "settings.json");
+            return FileWriter.ReadJson<UserSettings>(path, false);
+        }
         public static void LoadGame(string saveName)
         {
-            System.IO.Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves"));
             string savePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves",saveName+ ".json");
             try
             {
@@ -111,7 +146,7 @@ namespace Fishing.Scripts.SaveSystem
             DayNightSystem.SetTime((int)e.saveFile.date.hours, e.saveFile.date.minutes);
             DayNightSystem.SetDate(e.saveFile.date.day, e.saveFile.date.month, e.saveFile.date.year);
             DayNightSystem.allDaysSum = e.saveFile.totalDaysSinceStart;
-            //UpgradesManager.OnSaveFileLoaded(default,e); THIS SHOULD ONLY SET THE UPGRADE LEVELS, NOT UPGRADE 
+            UpgradesManager.OnSaveFileLoaded(default,e);
 
             Game1.player.restaurantManager.SetRestaurantName(e.saveFile.restaurantName);
             Game1.player.restaurantManager.SetOpeningHours(e.saveFile.openingHour);
@@ -135,12 +170,18 @@ namespace Fishing.Scripts.SaveSystem
             Game1.player.restaurantManager.wasLastDayBelowWarningThreshold = e.saveFile.wasLastDayBelowWarningThreshold;
             Game1.player.restaurantManager.daysInARowBelowThreshold = e.saveFile.daysInARowBelowThreshold;
             Game1.player.restaurantManager.isOpen = e.saveFile.isOpen;
+            foreach (var item in Game1.player.restaurantManager.currentRestaurantMenu.menuItems.ToArray())
+            {
+                Game1.player.restaurantManager.currentRestaurantMenu.RemoveMenuItem(item.ID);
+            }
             foreach (var item in e.saveFile.currentRestaurantMenu.menuItems)
             {
                 Game1.player.restaurantManager.currentRestaurantMenu.AddMenuItem(item.ID, item.price);
             }
             Game1.player.restaurantManager.restaurantState = e.saveFile.restaurantState;
             Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile.averageSatisfactionLast7Days;
+            Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers = e.saveFile.minTimeBetweenCustumers;
+            Game1.player.fishingRodCatchRadius = e.saveFile.fishingRodCatchRadius;
 
             //peakHour = Game1.player.restaurantManager.peakHour,
             //peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,

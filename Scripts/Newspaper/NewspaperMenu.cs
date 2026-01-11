@@ -5,6 +5,7 @@ using Core.Debug;
 using Core.InventoryManagement;
 using Core.UI;
 using Core.UI.Elements;
+using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,6 @@ namespace Fishing.Scripts.Newspaper
 {
     internal class NewspaperMenu : IMenu
     {
-
         private Image backdrop;
         private Text titleText;
         private Text constantSectionTitleText;
@@ -34,6 +34,12 @@ namespace Fishing.Scripts.Newspaper
         private Text newsText;
 
         private NewspaperInventoryData newspaperData;
+
+        private bool shouldRegenerateStock;
+        private string[] adIDs;
+        private string[] highSatisfactionIDs;
+        private string[] lowSatisfactionIDs;
+        private string[] highPricesIDs;
         public NewspaperMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -62,12 +68,64 @@ namespace Fishing.Scripts.Newspaper
             canvas.AddElement("NewspaperMenu", titleText, constantSectionTitleText, dateText, onSaleTitleText, specialsText,adText,newsText);
             canvas.AddElement("NewspaperMenu", newsDivider, titleDivider, border, backdrop,adDivider);
 
+            adIDs = Game1.currentLanguage.translations.Keys.Where(p => p.Contains("NewspaperAd_")).ToArray();
+            highSatisfactionIDs = Game1.currentLanguage.translations.Keys.Where(p => p.Contains("NewspaperNews_HighSatisfaction")).ToArray();
+            lowSatisfactionIDs = Game1.currentLanguage.translations.Keys.Where(p => p.Contains("NewspaperNews_LowSatisfaction")).ToArray();
+            highPricesIDs = Game1.currentLanguage.translations.Keys.Where(p => p.Contains("NewspaperNews_HighPrices")).ToArray();
+
             RegenerateStock();
+            GenerateAd();
+            GenerateNewsArticle();
+
+            SaveManager.OnSaveFileLoadedEvent += OnSaveLoaded;
+        }
+        private void OnSaveLoaded(Object o,SaveFileEventArgs e)
+        {
+            RegenerateStock();
+            GenerateAd();
+            GenerateNewsArticle();
         }
         private void RegenerateStock()
         {
             GenerateRegularStock();
             GenerateSpecialStock();
+            DayNightSystem.OnNewDayEvent += OnNewDay;
+        }
+        private void GenerateAd()
+        {
+            if(Game1.player.hasPurchasedAdUpgrade)
+            {
+                adText.text = Game1.GetLocalizedText(adIDs[ReferenceHolder.random.Next(0, adIDs.Length)]);
+            }
+            else
+            {
+                adText.text = Game1.GetLocalizedText("NewspaperAdNone");
+            }
+        }
+        private void GenerateNewsArticle()
+        {
+            if(Game1.player.restaurantManager.currentRestaurantMenu.menuItems.Any(p => p.price > Game1.player.restaurantManager.customerManager.maxPriceTolerance))
+            {
+                newsText.text = Game1.GetLocalizedText(highPricesIDs[ReferenceHolder.random.Next(0, highPricesIDs.Length)]);
+            }else if (DayNightSystem.allDaysSum <2)
+            {
+                newsText.text = Game1.GetLocalizedText("NewspaperNews_BrandNewRestaurant");
+            }
+            else if(Game1.player.restaurantManager.averageSatisfactionLast7Days.Sum()/ Game1.player.restaurantManager.averageSatisfactionLast7Days.Count() >= 75f)
+            {
+                Game1.GetLocalizedText(highSatisfactionIDs[ReferenceHolder.random.Next(0, highSatisfactionIDs.Length)]);
+            }
+            else if(Game1.player.restaurantManager.averageSatisfactionLast7Days.Sum() / Game1.player.restaurantManager.averageSatisfactionLast7Days.Count() < 75f)
+            {
+                Game1.GetLocalizedText(lowSatisfactionIDs[ReferenceHolder.random.Next(0, lowSatisfactionIDs.Length)]);
+            }
+            
+
+            
+        }
+        private void OnNewDay(Object o,EventArgs e)
+        {
+            shouldRegenerateStock = true;
         }
         private void GenerateRegularStock()
         {
@@ -125,7 +183,17 @@ namespace Fishing.Scripts.Newspaper
         }
         public override IActive SetActive(bool active)
         {
-            if (active) { RegenerateStock();dateText.text = DayNightSystem.GetCurrentDate().ToString("EUDY", default); }
+            if (active)
+            {
+                if (shouldRegenerateStock)
+                {
+                    shouldRegenerateStock = false;
+                    RegenerateStock();
+                    GenerateAd();
+                    GenerateNewsArticle();
+                    dateText.text = DayNightSystem.GetCurrentDate().ToString("EUDY", default);
+                }
+            }
             canvas.SetGroupElementsActive("NewspaperMenu",active);
             foreach (var item in constantStockButtons)
             {
