@@ -27,12 +27,14 @@ namespace Fishing.Scripts
         public EventHandler OnMoneyGivenToPlayerEvent { get; set; }
         public bool hasPurchasedAdUpgrade { get; set; }
         public float fishingRodCatchRadius { get; set; } = 1.5f;
+        public bool isTutorialEnabled { get; set; }
+        public EventHandler OnTutorialEnabledStateChangedEvent { get; set; }
         public Player()
         {
             inventory = new Inventory();
             restaurantManager = new RestaurantManager("default restaurant").SetOpeningHours(6).SetClosingHours(21);
         }
-
+        public void SetTutorialEnabled(bool tutorialEnabled) { isTutorialEnabled = tutorialEnabled; OnTutorialEnabledStateChangedEvent?.Invoke(this, EventArgs.Empty); }
         public float CalculateCurrentFishCatchTime(Vector2 minAndMax)
         {
             return (float)random.Next((int)minAndMax.X,(int)minAndMax.Y);
@@ -47,8 +49,8 @@ namespace Fishing.Scripts
         }
         public void OnFishCatch(Object sender,FishingMinigameEventArgs e)
         {
-            ((FishingScene)Game1.stateManager.GetActiveGameState()).boat.fishingState = FishingState.FishingResults;
-            ((FishingScene)Game1.stateManager.GetActiveGameState()).fishingResultsScreen.SetFish(e.fishID).SetActive(true);
+            Game1.stateManager.GetGameState<FishingScene>().boat.fishingState = FishingState.FishingResults;
+            Game1.stateManager.GetGameState<FishingScene>().fishingResultsScreen.SetFish(e.fishID).SetActive(true);
         }
         public void OnFishingFailed(Object o,EventArgs e)
         {

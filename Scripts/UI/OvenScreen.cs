@@ -8,6 +8,7 @@ using Core.UI;
 using Core.UI.Elements;
 using Fishing.Core.Components;
 using Fishing.Scripts.Crafting;
+using Fishing.Scripts.Minigames;
 using Fishing.Scripts.SaveSystem;
 using Microsoft.Xna.Framework;
 using System;
@@ -97,6 +98,7 @@ namespace Fishing.Scripts.UI
             darkBackground = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             openOvenButton = new Button(Helper.GetRectFromVector2(position, size), Color.Transparent, Color.Transparent, layer - .011f, "openOvenButton", false, "remove_item_from_oven");
             ovenLight = new Image(new Rect(oven.position - new Vector2(26,0),new Vector2(38,4), new Color(232,193,112), true, layer-.01f), isActive: false);
+            //tutorialText = new Text(new Vector2(0, this.position.Y + this.size.Y + 2), "", Color.White, Game1.Font_Big, layer: layer);
 
             startCookingButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnItemSelectionBarClicked;
@@ -248,7 +250,7 @@ namespace Fishing.Scripts.UI
             return items;
         }
         public float GetCurrentBakeTime() => bakeProgress.GetValue();
-        private void OnSaveFileLoaded(Object o,SaveFileEventArgs e)
+        private void OnSaveFileLoaded(Object o, SaveFileEventArgs e)
         {
             RemoveAllItemsfromTray(false);
             foreach (var item in e.saveFile.ovenContent)
@@ -259,6 +261,27 @@ namespace Fishing.Scripts.UI
             currentOvenState = e.saveFile.ovenState;
             bakeProgress.SetValue(e.saveFile.ovenTimeRemaining);
             SetActiveCurrentOvenState(isActive);
+        }
+        private void OnFryerStateChanged(Object o, EventArgs e)
+        {
+            string stringID = "";
+            switch (currentOvenState)
+            {
+                case OvenState.None:
+                    break;
+                case OvenState.Cooking:
+                    break;
+                case OvenState.WaitingToBeOpened:
+                    break;
+                case OvenState.Burning:
+                    break;
+                case OvenState.Opened:
+                    break;
+                default:
+                    break;
+            }
+            tutorialText.text = Game1.GetLocalizedText(stringID);
+            tutorialText.setPosition(new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength(stringID), 128), tutorialText.GetWorldPosition().Y));
         }
     }
 }

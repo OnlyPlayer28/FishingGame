@@ -40,54 +40,51 @@ namespace Fishing
         private SpriteBatch _spriteBatch;
         internal static ContentManager contentManager;
 
-
+        #region scenes
+        internal static SceneManagement stateManager;
         private MainMenuState mainMenuState;
         private FishingScene fishingState;
         private RestaurantScene restaurantScene;
-        internal static SceneManagement stateManager;
         private PauseScene pauseScene;
         private ShiftEndScene shiftEndScene;
         private GameOverScene gameOverScene;
+        #endregion scenes
 
         internal static CameraManager cameraManager;
         internal static Vector2 resolution = new Vector2(128*5, 128*5);
-
         public static float FPS { get; private set; }
-
         public static Player player { get; private set; }
 
         public static SpriteFont Font_Big;
         public static SpriteFont Font_Small;
-
-
         public static bool isFocused { get; private set; }
 
-
         public static List<IAddableToInventory> itemRegistry;
-
         public static SoundEffect testEffect { get; set; }
         public static string debugText = "";
 
-
         internal DayNightSystem dayNightSystem;
 
-        public static bool devMode = false;
+        public static bool devMode = true;
 
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
         internal static EventHandler exitGameEvent;
 
+        #region language references
         internal static LanguageFile currentLanguage { get; private set; }
         internal static int[] currentLanguageTextlength { get; private set; }
         public static List<string> allAvailableLanguages { get; private set; }
         public static List<string> allAvailableLanguagesAbr { get; private set; }
+        public static string languageAbrToSave { get; set; }
+        #endregion language references
         internal static List<BodyPart> bodyParts { get; private set; }
         internal static EmotionSpriteContainer[] faceExpressions { get; private set; }
         internal static Letter letterTemplate;
         internal static Canvas defaultCanvas;
 
         private const int gameStartHour = 4;
-        public static string languageAbrToSave { get;  set; }
+
         #region ItemLoading
         /// <summary>
         /// Returns a new instance of an inventory item.
@@ -150,6 +147,7 @@ namespace Fishing
                 LoadTextLengthForCurrentLanguage();
                 return;
             }
+            System.Diagnostics.Debug.WriteLine("Loaded text length for language: " + currentLanguage.language_abr);
             currentLanguageTextlength = textLengthTemp;
         }
         public static void LoadLanguage(string lang_abr)
@@ -199,7 +197,6 @@ namespace Fishing
             LoadAllAvailableLanguages();
             LoadLanguage(SaveManager.LoadUserSettings().language);
             languageAbrToSave = currentLanguage.language_abr;
-            LoadUserSettings();
 
             LoadItemsIntoItemRegistry();
 
@@ -216,6 +213,7 @@ namespace Fishing
             AudioManager.SetMusicEnabled(settings.musicToggle);
             AudioManager.SetMusicVolume(settings.musicVolume);
             AudioManager.SetSFXVolume(settings.SFXVolume);
+            player.SetTutorialEnabled(settings.isTutorialEnabled);
         }
         protected override void Initialize()
         {
@@ -269,8 +267,7 @@ namespace Fishing
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             gameOverScene = new GameOverScene("gameOverScene");
             stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene);
-            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene",false);
-            stateManager.OnSceneChangedEvent += OnSceneChanged;
+            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -290,14 +287,12 @@ namespace Fishing
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
+
+            LoadUserSettings();
         }
         private void OnSaveDataLoaded(Object o,SaveFileEventArgs e)
         {
 
-        }
-        private void OnSceneChanged(Object o,SceneEventArgs e)
-        {
-           // AudioManager.currentMusicStream.Metrics.Volume = stateManager.currentScene.name == "restaurantScene" ? AudioManager.backdropMusicVolume * AudioManager.musicVolume : AudioManager.musicVolume;
         }
         public void OnInput(Object o,KeyboardInputEventArgs e)
         {
@@ -327,7 +322,6 @@ namespace Fishing
                // SaveManager.LoadGame();
             }
         }
-        float testX = 0;
         protected override void Update(GameTime gameTime)
         {
             defaultCanvas.Update(gameTime);

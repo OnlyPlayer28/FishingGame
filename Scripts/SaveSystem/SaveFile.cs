@@ -12,6 +12,15 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.SaveSystem
 {
+    public class UserSettings
+    {
+        public float SFXVolume;
+        public float musicVolume;
+        public bool SFXToggle;
+        public bool musicToggle;
+        public string language;
+        public bool isTutorialEnabled;
+    }
     public class SaveFile
     {
         public required string gameVersion;

@@ -25,6 +25,7 @@ namespace Fishing.Scripts.UI
         private Button slicingMinigameButton;
         private Button craftingMinigameButton;
         private Text currentMenuText;
+        private Text tutorialText;
         private Image backdropDark;
         private Button getCraftingGuideButton;
         private CraftingGuideScreen craftingGuide;
@@ -46,11 +47,11 @@ namespace Fishing.Scripts.UI
             currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_Big,layer:layer-.0001f);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
             craftingGuide = new CraftingGuideScreen(position+new Vector2(10,10), 50, 5, layer-.001f, canvas, new List<Crafting.CraftingRecipe>(),6);
-
+            tutorialText = new Text(new Vector2(0,this.position.Y-7),Game1.GetLocalizedText("TutorialSlicingMinigame"),Color.White,Game1.Font_Big,layer:currentMenuText.layer);
 
             canvas.AddElement("CuttingBoardMenu", cuttingBoardSprite, backdropDark);
             canvas.AddElement("CuttingBoardMenu", slicingMinigameButton, craftingMinigameButton, getCraftingGuideButton);
-            canvas.AddElement("CuttingBoardMenu", currentMenuText);
+            canvas.AddElement("CuttingBoardMenu", currentMenuText,tutorialText);
 
             canvas.AddUIELement(craftingGuide);
 
@@ -63,6 +64,7 @@ namespace Fishing.Scripts.UI
         public override IActive SetActive(bool active)
         {
             canvas.SetGroupElementsActive("CuttingBoardMenu", active);
+            if(active)tutorialText.SetActive(Game1.player.isTutorialEnabled);
             craftingGuide.SetActive(false);
             craftingMinigame.SetActive(false);
             slicingMinigame.SetActive(active);
@@ -93,6 +95,7 @@ namespace Fishing.Scripts.UI
                 default:
                     break;
             }
+            tutorialText.text = currentMenu == CuttingBoardScreenMenu.SlicingMenu ? Game1.GetLocalizedText("TutorialSlicingMinigame") : Game1.GetLocalizedText("TutorialCraftingMinigame");
         } 
         private void ResetGuide(bool active, bool shouldChangeRecipes)
         {

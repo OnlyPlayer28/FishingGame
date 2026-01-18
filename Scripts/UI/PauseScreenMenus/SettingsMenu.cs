@@ -17,6 +17,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
     {
         private Toggle enableSFXToggle;
         private Toggle enableMusicToggle;
+        private Toggle enableTutorialToggle;
         private Text audioSettingsText;
         private Text audioTitle;
         private ProgressBar musicVolume;
@@ -29,14 +30,18 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
         private Text localizationWarningText;
         private ArrowButtons languageSelectArrows;
         private Text currentLanguage;
+        private Text otherSettingsTitle;
+        private Text otherSettingsText;
         private void InitializeElements()
         {
             enableSFXToggle = new Toggle(position + new Vector2(size.X - 8, 8), new Vector2(5, 5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false, "sfxToggle");
             enableMusicToggle = new Toggle(position + new Vector2(size.X - 8, 15), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false, "musicToggle");
+            enableTutorialToggle = new Toggle(position + new Vector2(size.X - 8, 69), new Vector2(5), layer - .0001f, ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, canvas, false, "tutorialToggle");
+
             audioSettingsText = new Text(position, Game1.GetLocalizedText("AudioSettingsDescription"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
             //
-            audioTitle = new Text(position + new Vector2((int)(size.X / 2 - 7), 0), Game1.GetLocalizedText("AudioSettingsTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
-            localizationTitle = new Text(position + new Vector2((int)(size.X / 2 - 15), 40), Game1.GetLocalizedText("LocalizationSettingsTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
+            audioTitle = new Text(position + new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength("AudioSettingsTitle"), this.size.X),0), Game1.GetLocalizedText("AudioSettingsTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
+            localizationTitle = new Text(position + new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength("LocalizationSettingsTitle"), this.size.X), 40), Game1.GetLocalizedText("LocalizationSettingsTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
             localizationSettingsText = new Text(position + new Vector2(0, 40), Game1.GetLocalizedText("LocalizationSettingsText"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
             languageSelectArrows = new ArrowButtons(position + new Vector2(40, 49), 30, new Sprite(Vector2.Zero, new Rectangle(24, 37, 3, 5), "Art/UI/UI", layer: layer - .0001f), false, canvas, "click", "languageSelect", ReferenceHolder.DarkBrown);
             localizationWarningText = new Text(new Vector2(this.position.X,languageSelectArrows.position.Y+4), Game1.GetLocalizedText("LanguageChangedWarning"), ReferenceHolder.Gold, Game1.Font_Small, layer: localizationSettingsText.layer);
@@ -50,13 +55,15 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             musicVolume = new ProgressBar( new Vector2(musicVolumeArrows.position.X+4, musicVolumeArrows.position.Y+1), new Vector2(15, 4), ReferenceHolder.Brown, ReferenceHolder.DarkBrown, ReferenceHolder.Gold, false, layer: layer - .0001f);
             musicVolume.SetMaxAndMinValues(0, 10);
             SFXVolume.SetMaxAndMinValues(0, 10);
+            otherSettingsTitle = new Text(this.position+new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength("OtherSettingsTitle"),this.size.X),60), Game1.GetLocalizedText("OtherSettingsTitle"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
+            otherSettingsText = new Text(new Vector2(this.position.X, otherSettingsTitle.GetWorldPosition().Y), Game1.GetLocalizedText("OtherSettingsText"), Color.Wheat, Game1.Font_Big, layer: layer - .0001f);
 
             OnArrowsClick(this, new ArrowButtonsEventArgs { name = languageSelectArrows.name, value = Game1.allAvailableLanguages.IndexOf(Game1.currentLanguage.language) });
         }
         private void AddElementsToCanvas()
         {
-            canvas.AddElement("SettingsMenu", localizationWarningText, audioSettingsText, audioTitle, localizationTitle, localizationSettingsText, currentLanguage);
-            canvas.AddElement("SettingsMenu", enableSFXToggle as IUIElement, enableMusicToggle, languageSelectArrows, musicVolume, SFXVolume, musicVolumeArrows, SFXVolumeArrows);
+            canvas.AddElement("SettingsMenu", localizationWarningText, audioSettingsText, audioTitle, localizationTitle, localizationSettingsText, currentLanguage,otherSettingsText,otherSettingsTitle);
+            canvas.AddElement("SettingsMenu", enableSFXToggle as IUIElement, enableMusicToggle, languageSelectArrows, musicVolume, SFXVolume, musicVolumeArrows, SFXVolumeArrows,enableTutorialToggle);
 
         }
         private void SetupEvents()
@@ -66,6 +73,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             SFXVolumeArrows.OnValueChangedEvent += OnArrowsClick;
             enableSFXToggle.OnToggleClickedEvent += OnToggleClick;
             enableMusicToggle.OnToggleClickedEvent += OnToggleClick;
+            enableTutorialToggle.OnToggleClickedEvent += OnToggleClick;
         }
         public SettingsMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu")
             : base(position, size, layer, canvas, name)
@@ -83,6 +91,7 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
             enableMusicToggle.SetValue(AudioManager.isMusicEnabled);
             SFXVolume.SetValue((int)(AudioManager.sfxVolume*10));
             musicVolume.SetValue((int)(AudioManager.musicVolume*10));
+            enableTutorialToggle.SetValue(Game1.player.isTutorialEnabled);
             return base.SetActive(active);
         }
         private void SetLanguageWarningActive()
@@ -127,6 +136,9 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
                     break;
                 case "musicToggle":
                     AudioManager.SetMusicEnabled(e.isToggled);
+                    break;
+                case "tutorialToggle":
+                    Game1.player.SetTutorialEnabled(e.isToggled);
                     break;
                 default:
                     break;

@@ -22,6 +22,7 @@ namespace Fishing.Scripts.UI
     {
         private Image backdrop;
         private Image backdropDark;
+        private Text tutorialText;
         public FryingMinigame minigame { get; private set; }
 
         public FryerScreen(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
@@ -31,9 +32,32 @@ namespace Fishing.Scripts.UI
             backdrop = new Image(new Rect(position, size, Helper.HexToRgb("#a8b5b2"), true, layer).SetFillColor(Helper.HexToRgb("#c7cfcc")),isActive=false);
             backdrop.SetActive(false);
             backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .8f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
+            tutorialText = new Text(new Vector2(0, this.position.Y+this.size.Y+2), "", Color.White, Game1.Font_Big, layer: layer);
 
-            canvas.AddUIELement(backdrop);
-            canvas.AddUIELement(backdropDark);
+            canvas.AddElement("FryerScreen", backdrop, backdropDark);
+            canvas.AddElement("FryerScreen", tutorialText);
+
+            minigame.OnFryerStateChangedEvent += OnFryerStateChanged;
+        }
+        private void OnFryerStateChanged(Object o,EventArgs e)
+        {
+            string stringID = "";
+            switch (minigame.fryingStage)
+            {
+                case FryingStage.None:
+                    stringID = "TutorialFryingMinigameAddItems";
+                    break;
+                case FryingStage.Frying:
+                    stringID ="TutorialFryingMinigameFrying";
+                    break;
+                case FryingStage.Burning:
+                    stringID = "TutorialFryingMinigameTakeItemsOut";
+                    break;
+                default:
+                    break;
+            }
+            tutorialText.text = Game1.GetLocalizedText(stringID);
+            tutorialText.setPosition(new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength(stringID),128), tutorialText.GetWorldPosition().Y));
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -43,8 +67,8 @@ namespace Fishing.Scripts.UI
         public override IActive SetActive(bool active)
         {
             minigame.SetActive(active);
-            backdrop.SetActive(active);
-            backdropDark.SetActive(active);
+            canvas.SetGroupElementsActive("FryerScreen", active);
+            if (active) tutorialText.SetActive(Game1.player.isTutorialEnabled);
             return base.SetActive(active);
         }
         public override void Draw(SpriteBatch spriteBatch)

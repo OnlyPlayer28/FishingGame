@@ -240,7 +240,13 @@ namespace Fishing.Scripts
             UpdateFishingState(gameTime);
             CheckBobberPositionAgainstSurfaceAndSeafloor();
         }
-
+        public void DrawText(SpriteBatch spriteBatch)
+        {
+            if (fishingState == FishingState.FishingMinigame)
+            {
+                minigame.DrawText(spriteBatch);
+            }
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
             /*line.position = boat.position;

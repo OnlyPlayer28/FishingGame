@@ -86,6 +86,12 @@ namespace Core.UI
             if (!elementGroups.ContainsKey(groupName)) { return; }
             elementGroups[groupName].ForEach(p=>p.SetActive(active));
         }
+        public void RemoveAllGroupElements(string groupName)
+        {
+            if (!elementGroups.ContainsKey(groupName)) { return; }
+            elementGroups[groupName].ForEach(p => RemoveElement(p));
+            elementGroups.Remove(groupName);
+        }
         public void LoadContent(ContentManager contentManager)
         {
             elements.ForEach(p=>p.LoadContent(contentManager));

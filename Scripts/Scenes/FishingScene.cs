@@ -228,6 +228,7 @@ namespace Fishing.Scripts.Scenes
         public override void DrawText(SpriteBatch spriteBatch)
         {
                 uiCanvas.DrawText(spriteBatch);
+            boat.DrawText(spriteBatch);
         }
     }
 }

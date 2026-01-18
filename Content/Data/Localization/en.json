@@ -120,6 +120,17 @@
 	"LanguageChangedWarning":"Changes will take effect after restarting the game.",
 	"GameOverTitle":"Game Over!",
 	"GameOverReasonLowCashBalance":"Game ended due to low cash balance",
-	"GameOverReasonLowSatisfaction":"Game ended due to low customer satisfaction"
+	"GameOverReasonLowSatisfaction":"Game ended due to low customer satisfaction",
+	"OtherSettingsTitle":"Other",
+	"OtherSettingsText":"\ntutorial",
+	"TutorialFishingMinigame":"Move cursor to keep it over the fish icon",
+	"TutorialSlicingMinigame":"Hold down LMB. Slide cursor in the direction of particles",
+	"TutorialCraftingMinigame":"Click on items to put them into recipe,then click the 'bowl'",
+	"TutorialFryingMinigameAddItems":"Click on item to start frying it",
+	"TutorialFryingMinigameFrying":"Wait for frying to end.Playing the minigame speeds it up.",
+	"TutorialFryingMinigameTakeItemsOut":"Click on basket to take out the item",
+	"TutorialOvenMinigameAddItems":"Click on item to add it to tray. Red button starts the oven",
+	"TutorialOvenMinigameWait":"Wait for the oven to finish",
+	"TutorialOvenMinigameTakeItemsOut":"Click on oven to take items out"
   }
 }

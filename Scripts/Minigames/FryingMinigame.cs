@@ -48,6 +48,7 @@ namespace Fishing.Scripts.Minigames
         #endregion UI
 
         #region Events
+        public EventHandler OnFryerStateChangedEvent { get; set; }
         public EventHandler OnFryingEndEvent { get; set; }
         public EventHandler OnBurningStartEvent { get; set; }
         public EventHandler OnFryingStartEvent { get; set; }
@@ -139,6 +140,7 @@ namespace Fishing.Scripts.Minigames
             fryingStage = FryingStage.Frying;
 
             OnFryingStartEvent?.Invoke(this, EventArgs.Empty);
+            OnFryerStateChangedEvent?.Invoke(this, EventArgs.Empty);
         }
         private void OnFryingEnd(Object o, EventArgs e)
         {
@@ -164,6 +166,8 @@ namespace Fishing.Scripts.Minigames
             fryingProgress.SetValue(timeUntilBurned);
             fryingStage = FryingStage.Burning;
             fryingProgress.SetFillColor(Helper.HexToRgb("#a53030"));
+
+            OnFryerStateChangedEvent?.Invoke(this, EventArgs.Empty);
         }
         private void StartTimingMinigame()
         {
@@ -192,6 +196,8 @@ namespace Fishing.Scripts.Minigames
         }
         public override IActive SetActive(bool active)
         {
+
+            OnFryerStateChangedEvent?.Invoke(this, EventArgs.Empty);
             fryingProgress.SetActive(active);
             mesh.SetActive(active);
             inventoryBar.SetActive(active);

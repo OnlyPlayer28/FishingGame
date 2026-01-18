@@ -230,5 +230,6 @@ namespace Core
         {
             return  blockPosition + new Vector2((blockSize.X-objectSize.X)/2,(blockSize.Y-objectSize.Y)/2);
         }
+        public static float GetCenteredPosAlongXAxis(float objectSize, float blockSize, float blockXPos=0) => blockXPos + ((blockSize - objectSize) / 2);
     }
 }

@@ -40,6 +40,7 @@ namespace Fishing.Scripts.Minigames
         private ProgressBar scoreBar;
         private Image backdrop;
         private Image fishShadow;
+        private Text tutorialText;
         #endregion UI
         public EventHandler<FishingMinigameEventArgs> OnFishCatchEvent { get; set; }
         public EventHandler OnFishingFailedEvent { get; set; }
@@ -74,14 +75,14 @@ namespace Fishing.Scripts.Minigames
             canvas = new Canvas("canvas", true);
             this.position = position;
 
+            tutorialText = new Text(new Vector2(4,100), Game1.GetLocalizedText("TutorialFishingMinigame"), Color.White, Game1.Font_Big, layer: Layer.Entity-.0001f, isActive: Game1.player.isTutorialEnabled);
             backdrop = new Image(new Rect(this.position, new Vector2(80), ReferenceHolder.DarkBrown, true, Layer.Entity-.0001f).SetFillColor(new Color(131, 204, 211)));
             fishShadow = new Image(new Sprite(this.position + new Vector2((int)(backdrop.objectToDraw.size.X / 2)-10, (int)(backdrop.objectToDraw.size.Y / 2)-5), new Rectangle(100, 24, 10, 5), "Art/UI/UI", layer:Layer.Entity-.01f).SetColor(new Color(32,46,55)));
             scoreBar = new ProgressBar(this.position + new Vector2(85, 0), new Vector2(7, 80), ReferenceHolder.Green, ReferenceHolder.DarkBrown, ReferenceHolder.Red, true,layer:.02f).SetMaxAndMinValues(0, maxPoints);
             scoreBar.SetValue(scoreBar.maxValue*.8f);
 
-            canvas.AddUIELement(backdrop);
-            canvas.AddUIELement(fishShadow);
-            canvas.AddUIELement(scoreBar);
+            canvas.AddElement("FishingMinigame", tutorialText);
+            canvas.AddElement("FishingMinigame", backdrop, fishShadow, scoreBar as IUIElement);
             
             currentSpeed = baseSpeed;
             random = new Random();
@@ -100,7 +101,7 @@ namespace Fishing.Scripts.Minigames
             OnFishCatchEvent += Game1.player.OnFishCatch;
             OnFishingFailedEvent += Game1.player.OnFishingFailed;
         }
-
+        public void Destroy() => canvas.RemoveAllGroupElements("FishingMinigame");
         public void Draw(SpriteBatch spriteBatch)
         {
             canvas.Draw(spriteBatch);
@@ -108,6 +109,10 @@ namespace Fishing.Scripts.Minigames
         public void LoadContent(ContentManager contentManager)
         {
             canvas.LoadContent(contentManager);
+        }
+        public void DrawText(SpriteBatch spriteBatch)
+        {
+            canvas.DrawText(spriteBatch);
         }
         private float GetRandomSpeed() => random.Next((int)baseSpeed+difficultyBaseSpeedModifier, (int)(baseSpeed +difficultyBaseSpeedModifier+4+(int)Math.Pow(difficulty*1.85,3)));
         private void CalculateNewPositionToSwimTowards()=> fishTargetDestination = Helper.GetRandomPos((int)position.X, (int)position.Y, (int)position.X + 80 - (int)fishShadow.size.X, (int)position.Y + 80 - (int)fishShadow.size.Y);
@@ -146,7 +151,7 @@ namespace Fishing.Scripts.Minigames
                     break;
                 case FishingMinigameState.CaughtFish:
                     pauseTimeOnFishingEnded -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-                    if (pauseTimeOnFishingEnded <= 0) { OnFishCatchEvent?.Invoke(this, new FishingMinigameEventArgs { fishID = fishID }); }
+                    if (pauseTimeOnFishingEnded <= 0) { Destroy(); OnFishCatchEvent?.Invoke(this, new FishingMinigameEventArgs { fishID = fishID }); }
 
                     break;
                 case FishingMinigameState.FailedFishing:

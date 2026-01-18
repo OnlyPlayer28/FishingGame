@@ -15,14 +15,6 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.SaveSystem
 {
-    public class UserSettings
-    {
-        public float SFXVolume;
-        public float musicVolume;
-        public bool SFXToggle;
-        public bool musicToggle;
-        public string language;
-    }
     public class SaveFileEventArgs : EventArgs
     {
         public SaveFile saveFile;
@@ -116,7 +108,8 @@ namespace Fishing.Scripts.SaveSystem
                 musicVolume = AudioManager.musicVolume,
                 SFXToggle = AudioManager.isSoundEnabled,
                 musicToggle = AudioManager.isMusicEnabled,
-                language = Game1.languageAbrToSave
+                language = Game1.languageAbrToSave,
+                isTutorialEnabled = Game1.player.isTutorialEnabled,
             },
                 path,false
             );
