@@ -25,7 +25,7 @@ namespace Fishing.Scripts.Scenes
         {
             canvas = new Canvas("canvas", false);
             continueButton = new Button(new Vector2(54,100),new Vector2(23,10),Layer.AlwaysOnTop,"continueButton",false,"click")
-                .SetButtonText("continue",Color.White,Game1.Font_Big).SetSimpleSprite(Color.Aqua,Color.Green);
+                .SetButtonText("continue",Color.White,Game1.Font_Big).SetSimpleSprite(ReferenceHolder.DarkBrown,ReferenceHolder.Brown);
             profitsText = new Text(new Vector2(26,12), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
             profitsTextData = new Text(new Vector2(85, 30), "", Color.Wheat, Game1.Font_Big, layer: Layer.AlwaysOnTop);
             canvas.AddTextElement(profitsText);

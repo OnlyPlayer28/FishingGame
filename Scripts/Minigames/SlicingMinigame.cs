@@ -29,6 +29,7 @@ namespace Fishing.Scripts.Minigames
         private Sprite currentIngredientBeingSliced;
         private List<CraftingRecipe> cuttableFoodRecipes;
 
+        private int cursorSize = 4; // overrides the cursor size to be larger.
         private int cuttingRectWidth = 2;
         private int currentCuttingRectangle = -1;
         private bool isCuttingVertically = true;
@@ -66,6 +67,7 @@ namespace Fishing.Scripts.Minigames
             SetupCuttingRectangles();
 
         }
+        private Rectangle GetMouseRectWithMargin() => new Rectangle(InputManager.GetMouseRect().X, InputManager.GetMouseRect().Y, cursorSize, cursorSize);
         private void OnMouseHold(Object o, MouseInputEventArgs e)
         {
             int lastRect = currentCuttingRectangle;
@@ -82,11 +84,11 @@ namespace Fishing.Scripts.Minigames
                 guidingParticles[currentCuttingRectangle] = null;
 
             }
-            if (cuttingRectangles != null && cuttingRectangles.Any(p => p != null && p.GetCollision().Intersects(InputManager.GetMouseRect())))
+            if (cuttingRectangles != null && cuttingRectangles.Any(p => p != null && p.GetCollision().Intersects(GetMouseRectWithMargin())))
             {
 
-                currentCuttingRectangle = cuttingRectangles.ToList().IndexOf(cuttingRectangles.Where(p => p != null && p.GetCollision().Intersects(InputManager.GetMouseRect())).First());
-                if (lastRect == -1 && !new Rectangle((int)cuttingRectangles[currentCuttingRectangle].position.X, (int)cuttingRectangles[currentCuttingRectangle].position.Y, cuttingRectWidth, cuttingRectWidth).Intersects(InputManager.GetMouseRect()))
+                currentCuttingRectangle = cuttingRectangles.ToList().IndexOf(cuttingRectangles.Where(p => p != null && p.GetCollision().Intersects(GetMouseRectWithMargin())).First());
+                if (lastRect == -1 && !new Rectangle((int)cuttingRectangles[currentCuttingRectangle].position.X, (int)cuttingRectangles[currentCuttingRectangle].position.Y, cuttingRectWidth, cuttingRectWidth).Intersects(GetMouseRectWithMargin()))
                 {
                     //Failed cutting ->  wrong starting position (wrong end)
                     currentCuttingRectangle = -1;
@@ -99,7 +101,7 @@ namespace Fishing.Scripts.Minigames
                 }
 
             }
-            else if (currentCuttingRectangle != -1 && (cuttingRectangles.All(p => p != null && !p.GetCollision().Intersects(InputManager.GetMouseRect()))))
+            else if (currentCuttingRectangle != -1 && (cuttingRectangles.All(p => p != null && !p.GetCollision().Intersects(GetMouseRectWithMargin()))))
             {
                 //Failed cutting-> missed the cutting boundary
                 AudioManager.PlayCue("cutting_failed");

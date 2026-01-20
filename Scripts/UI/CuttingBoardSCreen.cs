@@ -41,11 +41,11 @@ namespace Fishing.Scripts.UI
             craftingMinigame= new CraftingMinigame(position,size, layer, canvas, name);
 
             cuttingBoardSprite = new Image(new Rect(position, size, ReferenceHolder.DarkGray,ReferenceHolder.LightGray, layer), false,false);
-            slicingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+cuttingBoardSprite.size.X,position.Y+ (cuttingBoardSprite.size.Y / 2)-3), new Vector2(6)),Color.Red,Color.White, layer, "slicingMinigame", false, "click");
-            craftingMinigameButton = new Button(Helper.GetRectFromVector2(new Vector2(position.X+ cuttingBoardSprite.size.X, position.Y+(cuttingBoardSprite.size.Y / 2) +3), new Vector2(6)), Color.Red, Color.White, layer, "craftingMinigame", false, "click");
+            slicingMinigameButton = new Button(new Sprite(new Vector2(position.X + cuttingBoardSprite.size.X, position.Y + (cuttingBoardSprite.size.Y / 2) - 3), new Rectangle(122, 69, 6, 6), "ART/UI/UI", "slicingMinigame", layer: layer), false, "click");
+            craftingMinigameButton = new Button(new Sprite(new Vector2(position.X + cuttingBoardSprite.size.X,6+ position.Y + (cuttingBoardSprite.size.Y / 2) - 3), new Rectangle(122, 75, 6, 6), "ART/UI/UI", "craftingMinigame", layer: layer), false, "click");
             getCraftingGuideButton = new Button(new Sprite(this.position+new Vector2(this.size.X-6, 2), new Rectangle(5, 44, 4, 7), "Art/UI/UI", layer: layer-.0001f,name:"craftingGuide").SetScale(.5f),false,"click");
             currentMenuText = new Text(position + new Vector2(size.X / 4, 1), Game1.GetLocalizedText("CuttingBoardScreen_CuttingBoard"),Color.White,Game1.Font_Big,layer:layer-.0001f);
-            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .5f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
+            backdropDark = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black * .8f, true, Layer.Overlay - .0001f), isActive: false, ignoreMouseInput: true);
             craftingGuide = new CraftingGuideScreen(position+new Vector2(10,10), 50, 5, layer-.001f, canvas, new List<Crafting.CraftingRecipe>(),6);
             tutorialText = new Text(new Vector2(0,this.position.Y-7),Game1.GetLocalizedText("TutorialSlicingMinigame"),Color.White,Game1.Font_Big,layer:currentMenuText.layer);
 

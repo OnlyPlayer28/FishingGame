@@ -129,8 +129,10 @@
 	"TutorialFryingMinigameAddItems":"Click on item to start frying it",
 	"TutorialFryingMinigameFrying":"Wait for frying to end.Playing the minigame speeds it up.",
 	"TutorialFryingMinigameTakeItemsOut":"Click on basket to take out the item",
-	"TutorialOvenMinigameAddItems":"Click on item to add it to tray. Red button starts the oven",
+	"TutorialOvenMinigameAddItems":"Click item to add it to tray. Red button starts the oven",
 	"TutorialOvenMinigameWait":"Wait for the oven to finish",
-	"TutorialOvenMinigameTakeItemsOut":"Click on oven to take items out"
+	"TutorialOvenMinigameTakeItemsOut":"Click on oven to take items out",
+	"Yes":"Yes",
+	"No":"No"
   }
 }

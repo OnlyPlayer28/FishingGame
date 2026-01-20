@@ -104,7 +104,13 @@ namespace Core.Audio
         {
             if (!isMusicEnabled)
             {
-                currentMusicStream?.Stop();
+                try
+                {
+                    currentMusicStream?.Stop();
+                }catch 
+                {
+                    System.Diagnostics.Debug.WriteLine("That strange exception was thrown again :(");
+                }
             }
 
         }

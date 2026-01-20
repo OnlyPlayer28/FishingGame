@@ -23,5 +23,6 @@ namespace Core
         public static Color LightGray { get; private set; } = new Color(199, 207, 204);
         public static Color White { get; private set; } = new Color(235, 237, 233);
         public static Color DarkBlue { get; private set; } = new Color(23, 32, 56);
+        public static Color DarkGreen { get; private set; } = new Color(70, 130, 50);
     }
 }

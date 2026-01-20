@@ -69,6 +69,7 @@ namespace Fishing.Scripts.UI
         private List<Page> ovenUIPages;
         private Button openOvenButton;
         private Image darkBackground;
+        private Text tutorialText;
 
         private float ovenBakeTime=7f;
         private float timeUntilBurn = 4f;
@@ -95,10 +96,10 @@ namespace Fishing.Scripts.UI
             resetTrayItemsButton = new Button(new Sprite(position+ new Vector2(size.X-6, 1), new Rectangle(0, 44, 5, 5), "Art/UI/UI", "resetTrayButton", layer - .001f).SetColor(new Color(87,114,119)), false, "reset_craft");
             bakeProgress = new ProgressBar(position+new Vector2((size.X/2)-12,0), new Vector2(25, 5), ReferenceHolder.LightGray, ReferenceHolder.DarkGray, ReferenceHolder.Green, false, layer: layer - .0001f);
             bakeProgress.SetMaxAndMinValues(0, ovenBakeTime);
-            darkBackground = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.5f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
+            darkBackground = new Image(new Rect(Vector2.Zero, new Vector2(128), Color.Black*.8f, true, Layer.Overlay-.0001f),isActive:false,ignoreMouseInput:true);
             openOvenButton = new Button(Helper.GetRectFromVector2(position, size), Color.Transparent, Color.Transparent, layer - .011f, "openOvenButton", false, "remove_item_from_oven");
             ovenLight = new Image(new Rect(oven.position - new Vector2(26,0),new Vector2(38,4), new Color(232,193,112), true, layer-.01f), isActive: false);
-            //tutorialText = new Text(new Vector2(0, this.position.Y + this.size.Y + 2), "", Color.White, Game1.Font_Big, layer: layer);
+            tutorialText = new Text(new Vector2(0, itemSelectionBar.position.Y +15), "", Color.White, Game1.Font_Big, layer: layer);
 
             startCookingButton.OnButtonClickEvent += OnButtonClick;
             itemSelectionBar.OnSelectionMadeEvent += OnItemSelectionBarClicked;
@@ -108,6 +109,7 @@ namespace Fishing.Scripts.UI
 
             canvas.AddElement("None", startCookingButton, resetTrayItemsButton, openOvenButton);
             canvas.AddElement("None", cookingTray, itemSelectionBar as IUIElement, oven, bakeProgress, darkBackground, ovenLight);
+            canvas.AddElement("OvenTutorial", tutorialText);
 
             SetupPages();
         }
@@ -123,10 +125,13 @@ namespace Fishing.Scripts.UI
         public override IActive SetActive(bool active)
         {
             SetActiveCurrentOvenState(active);
+            canvas.SetGroupElementsActive("OvenTutorial",active? Game1.player.isTutorialEnabled:false);
             return base.SetActive(active);
         }
         private void SetActiveCurrentOvenState(bool active)
         {
+            if(active)
+                ChangeOvenTutorialStage();
             foreach (var item in ovenUIPages)
             {
                 item.SetActive(false);
@@ -262,23 +267,25 @@ namespace Fishing.Scripts.UI
             bakeProgress.SetValue(e.saveFile.ovenTimeRemaining);
             SetActiveCurrentOvenState(isActive);
         }
-        private void OnFryerStateChanged(Object o, EventArgs e)
+        private void ChangeOvenTutorialStage()
         {
             string stringID = "";
             switch (currentOvenState)
             {
                 case OvenState.None:
+                    stringID = "TutorialOvenMinigameAddItems";
                     break;
                 case OvenState.Cooking:
+                    stringID = "TutorialOvenMinigameWait";
                     break;
                 case OvenState.WaitingToBeOpened:
+                    stringID = "TutorialOvenMinigameTakeItemsOut";
                     break;
                 case OvenState.Burning:
-                    break;
                 case OvenState.Opened:
-                    break;
                 default:
-                    break;
+                    tutorialText.text = "";
+                    return;
             }
             tutorialText.text = Game1.GetLocalizedText(stringID);
             tutorialText.setPosition(new Vector2(Helper.GetCenteredPosAlongXAxis(Game1.GetLocalizedTextLength(stringID), 128), tutorialText.GetWorldPosition().Y));

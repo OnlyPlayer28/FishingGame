@@ -70,7 +70,7 @@ namespace Fishing.Scripts.Minigames
             fryingProgress.SetValue(fryingTime);
             progressBarRelativePos = new Vector2((fryingProgress.position.X-mesh.position.X), fryingProgress.position.Y - (mesh.position.Y));
             timingMinigameBackdrop = new Image(new Line(fryingProgress.position, fryingProgress.size+new Vector2(0,-2), new Color(129,151,150), layer: layer - .00001f), true, false);
-            timingMinigameHitArea = new Image(new Line(fryingProgress.position+new Vector2(0,0), new Vector2(5,fryingProgress.size.Y-2), new Color(223, 132, 165), layer: layer - .0001f), true, false);
+            timingMinigameHitArea = new Image(new Line(fryingProgress.position+new Vector2(0,0), new Vector2(5,fryingProgress.size.Y-2), ReferenceHolder.Gold, layer: layer - .0001f), true, false);
             minigameCursor = new Image(new Line(timingMinigameHitArea.position+new Vector2(20,0), new Vector2(1, timingMinigameHitArea.size.Y), Color.Red, timingMinigameHitArea.layer - .0001f), false, false);
 
             canvas.AddElement("None", inventoryBar as IUIElement, mesh, fryingProgress, timingMinigameBackdrop, timingMinigameHitArea, minigameCursor);

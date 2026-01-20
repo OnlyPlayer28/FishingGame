@@ -37,8 +37,8 @@ namespace Fishing.Scripts.UI.PauseScreenMenus
 
 
             confirmationText = new Text(position+new Vector2(2,5), Game1.GetLocalizedText("ConfirmationWindowText",actionToPerform), Color.White, Game1.Font_Big,layer:layer-.001f);
-            cancelButton = new Button(Helper.GetRectFromVector2(position + new Vector2(20,size.Y-10), new Vector2(10, 6)), Color.Black, Color.Red, layer - .001f, "cancel", true, "");
-            confirmationButton = new Button(Helper.GetRectFromVector2(cancelButton.position+new Vector2(20,0),new Vector2(10,6)),Color.Black,Color.Green,layer - .001f,"confirm",true,"");
+            cancelButton = new Button(Helper.GetRectFromVector2(position + new Vector2(20,size.Y-10), new Vector2(Game1.GetLocalizedTextLength("No")+4, 6)), ReferenceHolder.DarkRed, ReferenceHolder.Red, layer - .001f, "cancel", true, "").SetButtonText(Game1.GetLocalizedText("No"),Color.White,Game1.Font_Big).ModifyButonTextPosition(new Vector2(0, -2));
+            confirmationButton = new Button(Helper.GetRectFromVector2(cancelButton.position+new Vector2(20,0),new Vector2(Game1.GetLocalizedTextLength("Yes")+4,6)),ReferenceHolder.DarkGreen,ReferenceHolder.Green,layer - .001f,"confirm",true,"").SetButtonText(Game1.GetLocalizedText("Yes"), Color.White, Game1.Font_Big).ModifyButonTextPosition(new Vector2(0,-2));
 
             canvas.AddElement("None", backdrop, backdropDark);
             canvas.AddElement("None", cancelButton, confirmationButton);
