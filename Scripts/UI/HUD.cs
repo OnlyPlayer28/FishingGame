@@ -16,6 +16,16 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.UI
 {
+    public enum DaysOfTheWeek
+    {
+        Monday = 1,
+        Tuesday = 2,
+        Wednesday = 3,
+        Thursday = 4,
+        Friday = 5,
+        Saturday = 6,
+        Sunday = 7
+    }
     public  class HUD : IMenu
     {
         public Image moneyAndDayUI { get; set; }
@@ -25,6 +35,7 @@ namespace Fishing.Scripts.UI
         private NotificationPanel notificationPanel;
         private bool wasHoveringOverEnvelope = false;
         public static bool yes;
+        private string currentDay;
         public HUD(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -45,6 +56,7 @@ namespace Fishing.Scripts.UI
             notificationCenterButton.OnButtonClickEvent += OnButtonCLick;
             NotificationManager.OnNotificationCreatedEvent += OnNotificationReceived;
             InputManager.OnMouseClickEvent += OnMouseButtonPressed;
+            DayNightSystem.OnHourPassEvent += OnHourPassed;
         }
         private void OnNotificationReceived(Object sender, EventArgs e)
         {
@@ -71,7 +83,10 @@ namespace Fishing.Scripts.UI
             moneyAndDayUI.LoadContent(contentManager);
             notificationPanel.LoadContent(contentManager);
         }
-
+        private void OnHourPassed(Object o,DateEventArgs e)
+        {
+            currentDay = Game1.GetLocalizedText(Enum.ToObject(typeof(DaysOfTheWeek),e.date.day).ToString());
+        }
         public override HUD SetActive(bool active)
         {
             isActive = active;
@@ -89,7 +104,7 @@ namespace Fishing.Scripts.UI
         }
         public override void Update(GameTime gameTime)
         {
-            dateText.text = DayNightSystem.GetCurrentDate().ToString("EUDHR",CultureInfo.InvariantCulture);
+            dateText.text = DayNightSystem.GetCurrentTime()+ " "+ Game1.GetLocalizedText(Enum.ToObject(typeof(DaysOfTheWeek), DayNightSystem.currentDay).ToString()); ;
             moneyText.text = Game1.player.money.ToString("D5");
 
             notificationPanel.Update(gameTime);

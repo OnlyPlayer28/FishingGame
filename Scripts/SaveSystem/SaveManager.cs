@@ -24,6 +24,7 @@ namespace Fishing.Scripts.SaveSystem
         public static EventHandler<SaveFileEventArgs> OnSaveFileLoadedEvent { get; set; }
         public static EventHandler OnSaveFileCreatedEvent { get; set; }
         public static EventHandler OnSaveFileDeletedEvent { get; set; }
+        public static DateTime lastTimeSaveWasLoaded { get; private set; }
         static SaveManager()
         {
             OnSaveFileLoadedEvent += LoadSaveDataIntoGame;
@@ -91,7 +92,12 @@ namespace Fishing.Scripts.SaveSystem
                 hasAdUpgradeBeenPurchased = Game1.player.hasPurchasedAdUpgrade,
                 minTimeBetweenCustumers = Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers,
                 fishingRodCatchRadius = Game1.player.fishingRodCatchRadius,
-                isServingCustomersToggleToggled = Game1.stateManager.GetGameState<PauseScene>().GetServingCustomersToggleState()
+                isServingCustomersToggleToggled = Game1.stateManager.GetGameState<PauseScene>().GetServingCustomersToggleState(),
+                totalFishCaught = Game1.player.totalFishCaught,
+                totalMealsServed = Game1.player.totalMealsServed,
+                totalMoneyEarned = Game1.player.totalMoneyEarned,
+                totalMoneySpentOnNewspapaerPurchases = Game1.player.totalMoneySpentOnNewspapaerPurchases,
+                totalSquidCaught = Game1.player.totalSquidCaught,
             };
             
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
@@ -122,6 +128,7 @@ namespace Fishing.Scripts.SaveSystem
         public static void LoadGame(string saveName)
         {
             string savePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FishingGame", "Saves",saveName+ ".json");
+            lastTimeSaveWasLoaded = DateTime.Now;
             try
             {
                 OnSaveFileLoadedEvent?.Invoke(default, new SaveFileEventArgs { saveFile = FileWriter.ReadJson<SaveFile>(savePath, false) });
@@ -175,6 +182,11 @@ namespace Fishing.Scripts.SaveSystem
             Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile.averageSatisfactionLast7Days;
             Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers = e.saveFile.minTimeBetweenCustumers;
             Game1.player.fishingRodCatchRadius = e.saveFile.fishingRodCatchRadius;
+            Game1.player.totalSquidCaught = e.saveFile.totalSquidCaught;
+            Game1.player.totalFishCaught = e.saveFile.totalFishCaught;
+            Game1.player.totalMealsServed = e.saveFile.totalMealsServed;
+            Game1.player.totalMoneyEarned = e.saveFile.totalMoneyEarned;
+            Game1.player.totalMoneySpentOnNewspapaerPurchases = e.saveFile.totalMoneySpentOnNewspapaerPurchases;
 
             //peakHour = Game1.player.restaurantManager.peakHour,
             //peakHourMultiplier = Game1.player.restaurantManager.peakHourMultiplier,

@@ -62,8 +62,8 @@ namespace Fishing.Scripts.Scenes
         private string[] restaurantTracks;
         public HUD hud { get; set; }
 
-        private int postmanArrivalHour = 4;
-        private int postamnDepartureHour = 7;
+        private int postmanArrivalHour = 6;
+        private int postamnDepartureHour = 9;
 
         #region Initialization
         private void InitializeSprites()

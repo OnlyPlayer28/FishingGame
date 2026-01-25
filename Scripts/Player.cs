@@ -2,6 +2,7 @@
 using Core.InventoryManagement;
 using Fishing.Scripts.Minigames;
 using Fishing.Scripts.Restaurant;
+using Fishing.Scripts.SaveSystem;
 using Fishing.Scripts.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,8 +16,6 @@ namespace Fishing.Scripts
 {
     public class Player
     {
-        public int fishingLevel { get; set; } = 0;
-
         public float fishHookReactionTime { get; private set; } = 1.5f;
         Random random = new Random();
 
@@ -29,6 +28,20 @@ namespace Fishing.Scripts
         public float fishingRodCatchRadius { get; set; } = 1.5f;
         public bool isTutorialEnabled { get; set; }
         public EventHandler OnTutorialEnabledStateChangedEvent { get; set; }
+
+        #region achievmentTracking
+        private int _totalMealsServed;
+        private int _totalMoneyEarned;
+        private int _totalFishCaught;
+        private int _totalMoneySpentOnNewspapaerPurchases;
+        private int _totalSquidCaught;
+        public int totalMealsServed { get { return _totalMealsServed; } set { _totalMealsServed = value; CheckForAchievmentProgress(); } }
+        public int totalMoneyEarned { get { return _totalMoneyEarned; } set { _totalMoneyEarned = value; CheckForAchievmentProgress(); } }
+        public int totalFishCaught { get { return _totalFishCaught; } set { _totalFishCaught = value; CheckForAchievmentProgress(); } }
+        public int totalMoneySpentOnNewspapaerPurchases { get { return _totalMoneySpentOnNewspapaerPurchases; } set { _totalMoneySpentOnNewspapaerPurchases = value; CheckForAchievmentProgress(); } }
+        public int totalSquidCaught { get { return _totalSquidCaught; } set { _totalSquidCaught = value; CheckForAchievmentProgress(); } }
+        #endregion achievmentTracking
+
         public Player()
         {
             inventory = new Inventory();
@@ -40,6 +53,8 @@ namespace Fishing.Scripts
             return (float)random.Next((int)minAndMax.X,(int)minAndMax.Y);
         }
         public void GiveMoney(int amount){
+            if(amount >0)
+                totalMoneyEarned += amount;
             money += amount;
             OnMoneyGivenToPlayerEvent?.Invoke(this, EventArgs.Empty);
         }
@@ -49,6 +64,8 @@ namespace Fishing.Scripts
         }
         public void OnFishCatch(Object sender,FishingMinigameEventArgs e)
         {
+            totalFishCaught++;
+            if(e.fishID == 2|| e.fishID == 3) { totalSquidCaught++; }
             Game1.stateManager.GetGameState<FishingScene>().boat.fishingState = FishingState.FishingResults;
             Game1.stateManager.GetGameState<FishingScene>().fishingResultsScreen.SetFish(e.fishID).SetActive(true);
         }
@@ -67,6 +84,12 @@ namespace Fishing.Scripts
         public void Draw(SpriteBatch spriteBatch)
         {
             restaurantManager.Draw(spriteBatch);
+        }
+
+        private void CheckForAchievmentProgress()
+        {
+            bool playSoundOnUnlocking = true;
+            if( (SaveManager.lastTimeSaveWasLoaded - DateTime.Now) <= new TimeSpan(0, 0, 2)) { playSoundOnUnlocking = false; }
         }
     }
 }

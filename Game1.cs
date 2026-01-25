@@ -48,6 +48,7 @@ namespace Fishing
         private PauseScene pauseScene;
         private ShiftEndScene shiftEndScene;
         private GameOverScene gameOverScene;
+        private SplashScreenScene splashScreenScene;
         #endregion scenes
 
         internal static CameraManager cameraManager;
@@ -65,7 +66,7 @@ namespace Fishing
 
         internal DayNightSystem dayNightSystem;
 
-        public static bool devMode = true;
+        public static bool devMode = false;
 
         internal static EventHandler disableHUDGloballyEvent;
         internal static EventHandler enableHUDGloballyEvent;
@@ -83,7 +84,7 @@ namespace Fishing
         internal static Letter letterTemplate;
         internal static Canvas defaultCanvas;
 
-        private const int gameStartHour = 4;
+        private const int gameStartHour = 12;
 
         #region ItemLoading
         /// <summary>
@@ -256,7 +257,7 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(10, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState),typeof(GameOverScene) });
+            dayNightSystem = new DayNightSystem(2, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState),typeof(GameOverScene) });
 
             letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
@@ -266,8 +267,9 @@ namespace Fishing
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             gameOverScene = new GameOverScene("gameOverScene");
-            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene);
-            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene",false);
+            splashScreenScene = new SplashScreenScene("splashScreenScene");
+            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene,splashScreenScene);
+            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene", false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -281,8 +283,11 @@ namespace Fishing
                 {
                     player.inventory.AddItem(i, 1);
                 }
-                //player.inventory.AddItem(0, 10);
                 player.GiveMoney(1000);
+            }
+            else
+            {
+                player.GiveMoney(250);
             }
 
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
@@ -347,7 +352,7 @@ namespace Fishing
         };
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(/*ClearOptions.Target,*/ Color.CornflowerBlue/*, 1, 0*/);
+            GraphicsDevice.Clear(/*ClearOptions.Target,*/ Color.Yellow/*, 1, 0*/);
             //========== World rendering ==========
             _spriteBatch.Begin(SpriteSortMode.BackToFront, samplerState: SamplerState.PointWrap,transformMatrix: CameraManager.GetCurrentMatrix(),depthStencilState:depthStencilState, blendState: BlendState.AlphaBlend);
             stateManager.Draw(_spriteBatch);

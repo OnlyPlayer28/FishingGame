@@ -83,7 +83,8 @@ namespace Fishing.Scripts.Restaurant.Customers
         }
         private void OnCustomerLeave(Object o,CustomerReportEventArgs e)
         {
-            //TODO: dleete customer after all of their effects ended??
+            Game1.player.totalMealsServed += e.satisfaction == 0 ? 0 : 1;
+
             currentCustomer = null;
             canSpawnNewCustomers = Game1.player.restaurantManager.isOpen? true: false;
 
@@ -111,8 +112,11 @@ namespace Fishing.Scripts.Restaurant.Customers
 
         private void OnSaveLoaded(Object o,SaveFileEventArgs e)
         {
-            currentCustomer.RemoveCustomerUI();
-            currentCustomer = null;
+            if (currentCustomer != null)
+            {
+                currentCustomer.RemoveCustomerUI();
+            }
+                currentCustomer = null;
             canSpawnNewCustomers = Game1.player.restaurantManager.isOpen ? true : false;
         }
     }

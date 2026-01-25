@@ -157,6 +157,7 @@ namespace Fishing.Scripts.Newspaper
             IAddableToInventory item = Game1.GetItem(Convert.ToInt16(e.buttonRef.name));
             if(Game1.player.money>= (item as ISellable).price)
             {
+                Game1.player.totalMoneySpentOnNewspapaerPurchases += (item as ISellable).price;
                 Game1.player.inventory.AddItem(item.ID, 1);
                 Game1.player.GiveMoney(-(item as ISellable).price);
                 AudioManager.PlayCue("cash_register");

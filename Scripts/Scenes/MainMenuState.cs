@@ -23,6 +23,7 @@ namespace Fishing.Scripts.Scenes
 {
     internal class MainMenuState : IScene
     {
+        //add homegrown reference
         private Canvas uiCanvas;
         private Button playButton;
         private Button settingsButton;

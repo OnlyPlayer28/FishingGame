@@ -193,7 +193,6 @@ namespace Fishing.Scripts.Restaurant
         }
         private void CheckForLowSatisfaction()
         {
-            //TODO: add notifications if satisfaction is getting low.
             if(numberOfCustomersToday != 0) { averageSatisfactionLast7Days.Add(averageSatisfactionToday); }
 
             if(averageSatisfactionLast7Days.Count > 7) { averageSatisfactionLast7Days.Remove(averageSatisfactionLast7Days.First()); }
@@ -217,7 +216,6 @@ namespace Fishing.Scripts.Restaurant
             {
                 //End game :(
                 lowCashBalanceEndGame = true;
-                System.Diagnostics.Debug.WriteLine("EEEEEEEEEEEEEEEEND: " + lowCashBalanceEndGame);
                 Game1.stateManager.SetActive(true, "gameOverScene");
                 return;
             }

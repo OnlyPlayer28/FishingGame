@@ -70,5 +70,10 @@ namespace Fishing.Scripts.SaveSystem
         public required float minTimeBetweenCustumers;
         public required float fishingRodCatchRadius;
         public required bool isServingCustomersToggleToggled;
+        public required int totalMealsServed;
+        public required int totalMoneyEarned;
+        public required int totalFishCaught;
+        public required int totalMoneySpentOnNewspapaerPurchases;
+        public required int totalSquidCaught;
     }
 }

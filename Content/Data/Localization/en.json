@@ -133,6 +133,13 @@
 	"TutorialOvenMinigameWait":"Wait for the oven to finish",
 	"TutorialOvenMinigameTakeItemsOut":"Click on oven to take items out",
 	"Yes":"Yes",
-	"No":"No"
+	"No":"No",
+	"Monday":"Mon.",
+	"Tuesday": "Tues.",
+	"Wednesday":"Wed.",
+	"Thursday":"Thurs.",
+	"Friday":"Fri.",
+	"Saturday":"Sat.",
+	"Sunday":"Sun."
   }
 }

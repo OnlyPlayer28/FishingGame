@@ -239,10 +239,9 @@ namespace Fishing.Scripts.UI
             }
             base.Update(gameTime);
         }
-
         public int[] GetCurrentItemsInOven()
         {
-            int[] items = new int[3];
+            int[] items = new int[] { -1, -1, -1 };
             int x = 0;
             foreach (var item in ovenInventory.inventory)
             {
@@ -260,6 +259,7 @@ namespace Fishing.Scripts.UI
             RemoveAllItemsfromTray(false);
             foreach (var item in e.saveFile.ovenContent)
             {
+                if(item == -1) { continue; }
                 ovenInventory.AddItem(item, 1);
                 AddItemToTray(Game1.GetItem(item).sprite);
             }

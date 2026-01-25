@@ -132,18 +132,18 @@ namespace Fishing.Scripts
         }
         public static void SetTime(int hour,int minutes)
         {
-            if(currentHour != hour) { System.Diagnostics.Debug.WriteLine("INVOOOOOOOOOOOKEDDDDDDDDDDDDDDDDDDDDDDDDDD"); OnHourPassEvent?.Invoke(new Object(), new DateEventArgs { date = new DateHolder(currentDay, currentWeek, currentMonth,currentYear, hour, minutes) }); }
+            if(currentHour != hour) { OnHourPassEvent?.Invoke(new Object(), new DateEventArgs { date = new DateHolder(currentDay, currentWeek, currentMonth,currentYear, hour, minutes) }); }
             currentHour = hour;
             currentMinutes = minutes;
             
         }
-
+        public static string GetCurrentTime() => $"{currentHour.ToString("D2")}:{Math.Round((float)(currentMinutes / 10), MidpointRounding.ToZero)}0";
         public void HandleChanges()
         {
             if (currentHour >= 24) { currentDay++;allDaysSum++; currentHour = 0; OnNewDayEvent?.Invoke(this, new DateEventArgs { date = GetCurrentDate() }); }
-            if (currentDay > oneWeekLength) { currentWeek++; currentDay = 0; }
-            if(currentWeek*oneWeekLength>oneMonthLength) { currentMonth++;currentWeek = 0; }
-            if(currentMonth>oneYearLength) { currentYear++; currentMonth = 0; }
+            if (currentDay > oneWeekLength) { currentWeek++; currentDay = 1; }
+            if(currentWeek*oneWeekLength>oneMonthLength) { currentMonth++;currentWeek = 1; }
+            if(currentMonth>oneYearLength) { currentYear++; currentMonth = 1; }
         }
         public  void Update(GameTime gameTime)
         {
