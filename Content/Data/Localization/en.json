@@ -140,6 +140,14 @@
 	"Thursday":"Thurs.",
 	"Friday":"Fri.",
 	"Saturday":"Sat.",
-	"Sunday":"Sun."
+	"Sunday":"Sun.",
+	"BigSpender":"Big Spender",
+	"BigSpenderDescription":"spend more than 1000g on newspaper purchases",
+	"FishyBusiness":"Fishy Business",
+	"FishyBusinessDescription":"catch a total of 40 fish",
+	"MasterAngler":"Master Angler",
+	"MasterAnglerDescription":"catch a total of 5 squids",
+	"IDontNeedTips":"I don't need tips",
+	"IDontNeedTipsDescription":"Have 500g saved in the tipping jar"
   }
 }

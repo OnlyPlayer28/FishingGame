@@ -11,7 +11,11 @@ using System.Threading.Tasks;
 
 namespace Core.Particles
 {
-
+    enum ParticleSpawnMode
+    {
+        Random,
+        Burst
+    }
     class ParticleEmmiter :IComponent
     {
         private List<Particle> particles;
@@ -23,18 +27,28 @@ namespace Core.Particles
         private float spawnfrequency=1f;
         private float timer = 0;
         private ContentManager content;
-        public ParticleEmmiter(Particle particleTemplate,Rectangle spawningArea,ContentManager content, float spawnfrequency = 1f)
+        private ParticleSpawnMode spawnMode;
+        private int particlesPerBurst;
+        private bool isLooping;
+        private bool playOnce;
+        public ParticleEmmiter(Particle particleTemplate,Rectangle spawningArea,ContentManager content, float spawnfrequency = 1f,ParticleSpawnMode particleSpawnMode = ParticleSpawnMode.Random,int particlesPerBurst = 10,bool isLooping = true)
         {
             particles = new List<Particle>();
             this.particleTemplate = particleTemplate;
-            minSpawningPoint = new Point(spawningArea.X, spawningArea.Y);
-            maxSpawningPoint = new Point(spawningArea.X + spawningArea.Width, spawningArea.Y + spawningArea.Height);
+            SetSpawningArea(spawningArea);
             this.spawnfrequency = spawnfrequency;
-
-            this.timer = this.spawnfrequency;
+            this.isLooping = isLooping;
+            this.particlesPerBurst = particlesPerBurst;
+            this.spawnMode = particleSpawnMode;
+            this.timer = 0;
             this.content = content;
         }
-
+        public ParticleEmmiter SetSpawningArea(Rectangle spawningArea)
+        {
+            minSpawningPoint = new Point(spawningArea.X, spawningArea.Y);
+            maxSpawningPoint = new Point(spawningArea.X + spawningArea.Width, spawningArea.Y + spawningArea.Height);
+            return this;
+        }
         public void Start()
         {
             isEmmitting = true;
@@ -42,6 +56,11 @@ namespace Core.Particles
         public void Stop()
         {
             isEmmitting = false;
+        }
+        public void PlayOnce()
+        {
+            isEmmitting = true;
+            playOnce = true;
         }
         private void OnParticleDeath(Object o,EventArgs e)
         {
@@ -58,7 +77,16 @@ namespace Core.Particles
         }
         private void SpawnParticle()
         {
-            AddParticleToList(Helper.GetRandomPos(minSpawningPoint.X, minSpawningPoint.Y, maxSpawningPoint.X, maxSpawningPoint.Y));
+            if (spawnMode == ParticleSpawnMode.Random)
+            {
+                AddParticleToList(Helper.GetRandomPos(minSpawningPoint.X, minSpawningPoint.Y, maxSpawningPoint.X, maxSpawningPoint.Y));
+            }else if(spawnMode == ParticleSpawnMode.Burst)
+            {
+                for (int i = 0; i < particlesPerBurst; i++)
+                {
+                    AddParticleToList(Helper.GetRandomPos(minSpawningPoint.X, minSpawningPoint.Y, maxSpawningPoint.X, maxSpawningPoint.Y));
+                }
+            }
         }
 
         public void LoadContent(ContentManager contentManager)
@@ -71,7 +99,7 @@ namespace Core.Particles
             particles.ToList().ForEach(p => p.Update(gameTime));
             if (!isEmmitting){ return; }
             timer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if(timer <= 0) { timer = spawnfrequency; SpawnParticle();  }
+            if(timer <= 0) { timer = spawnfrequency; SpawnParticle();if (playOnce) { playOnce = false; isEmmitting = false; } if (!isLooping) { Stop(); } }
         }
 
         public void Draw(SpriteBatch spriteBatch)

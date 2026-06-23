@@ -99,6 +99,28 @@ namespace Core.Components
             this.color = Color.White;
             this.spriteRect = new Rectangle();
         }
+        /// <summary>
+        /// construcor for particles
+        /// </summary>
+        /// <param name="texture"></param>
+        /// <param name="name"></param>
+        /// <param name="layer"></param>
+        /// <param name="animations"></param>
+        public Sprite(Texture2D texture, string name = "", float layer = 0, params Animation[] animations)
+        {
+            this.name = name;
+            this.position = Vector2.Zero;
+            this.texture = LineTool.pointTexture;
+            this.tilemapLocationRect = new Rectangle(0, 0, this.texture.Width, this.texture.Height);
+            this.layer = layer;
+            this.size = new Vector2(this.tilemapLocationRect.Width, this.tilemapLocationRect.Height);//
+            if (animations != null)
+                this.animations = animations.ToList();
+            else
+                this.animations = new List<Animation>();
+            this.color = Color.White;
+            this.spriteRect = new Rectangle();
+        }
         public Sprite(Sprite sprite)
         {
             name = sprite.name;
@@ -155,6 +177,11 @@ namespace Core.Components
                 LoadContent(content);
             }
 
+            return this;
+        }
+        public Sprite SetRandomRotation()
+        {
+            this.rotation = MathHelper.ToRadians( ReferenceHolder.random.Next(1, 360));
             return this;
         }
         public Sprite SetColor(Color color)

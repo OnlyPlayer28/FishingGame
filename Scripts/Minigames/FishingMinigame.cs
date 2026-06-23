@@ -57,10 +57,15 @@ namespace Fishing.Scripts.Minigames
         private int difficultyBaseSpeedModifier;
         private float difficulty;
         private float baseSpeed = 20f;
+
+        private List<Sprite> waterTrails = new List<Sprite>();
+        private const float waterTrailGenerationInterval = .1f;
+        private  Color waterTrailColor = Color.LightBlue;
         #endregion Settings
         #region Timers
         private float spawnTimer;
         private float noiseTimer = 0;
+        private float waterTrailTimer = waterTrailGenerationInterval;
         #endregion Timers
         #region Variables
         public Vector2 position { get; private set; }
@@ -101,9 +106,10 @@ namespace Fishing.Scripts.Minigames
             OnFishCatchEvent += Game1.player.OnFishCatch;
             OnFishingFailedEvent += Game1.player.OnFishingFailed;
         }
-        public void Destroy() => canvas.RemoveAllGroupElements("FishingMinigame");
+        public void Destroy() {canvas.RemoveAllGroupElements("FishingMinigame"); waterTrails.RemoveAll(p=>p is not null);}
         public void Draw(SpriteBatch spriteBatch)
         {
+            waterTrails.ForEach(p => p.Draw(spriteBatch));
             canvas.Draw(spriteBatch);
         }
         public void LoadContent(ContentManager contentManager)
@@ -139,7 +145,7 @@ namespace Fishing.Scripts.Minigames
         }
         public void Update(GameTime gameTime)
         {
-
+            waterTrails.ForEach(p => p.Update(gameTime));
             switch (minigameState)
             {
                 case FishingMinigameState.NoPunishment:
@@ -206,6 +212,20 @@ namespace Fishing.Scripts.Minigames
                         AudioManager.PlayCue("fishingFailed");
                         minigameState = FishingMinigameState.FailedFishing;
                     }
+                    waterTrailTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (waterTrailTimer <= 0)
+                    {
+                        waterTrailTimer = waterTrailGenerationInterval;
+                        Sprite waterTrail = new Sprite(fishShadow.position, new Rectangle(57, 96, 9, 9), "Art/UI/UI", "f", fishShadow.layer+.0001f).SetColor(waterTrailColor);
+                        waterTrail.AddEffect(new Fade(2.5f, waterTrail, goBackToOriginalState: false));
+                        waterTrail.AddEffect(new ScaleUp(2, 3, waterTrail, goBackToOriginalState: false));
+
+                        waterTrail.LoadContent(Game1.contentManager);
+                        waterTrails.Add(waterTrail);
+
+                        waterTrails.RemoveAll(p => p.effects.Count == 0);
+                    }
+
                     break;
             }
             if(minigameState != FishingMinigameState.CaughtFish||minigameState !=FishingMinigameState.FailedFishing)

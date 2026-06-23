@@ -92,6 +92,8 @@ namespace Core.UI
             elementGroups[groupName].ForEach(p => RemoveElement(p));
             elementGroups.Remove(groupName);
         }
+        public bool IsElementInGroup(Object o, string groupName) => elementGroups[groupName].Contains(o);
+        public List<IActive> GetGroupElements(string groupName) => elementGroups[groupName].ToList();
         public void LoadContent(ContentManager contentManager)
         {
             elements.ForEach(p=>p.LoadContent(contentManager));

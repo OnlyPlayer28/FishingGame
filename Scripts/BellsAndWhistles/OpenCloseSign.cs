@@ -64,15 +64,20 @@ namespace Fishing.Scripts.BellsAndWhistles
         }
 
         public void Update(GameTime gameTime)
-        {
-           /* if (Game1.player.restaurantManager.isOpen) { drawTurnedOffNeon = false; }
-            else { drawTurnedOffNeon = true;return; }*/
-                
-            flickerTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if(flickerTimer <= 0)
+        { 
+
+            if (Game1.player.restaurantManager.isOpen) {
+
+                flickerTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (flickerTimer <= 0)
+                {
+                    if (flickerTimer >= -flickerDuration) { drawTurnedOffNeon = true; }
+                    else { drawTurnedOffNeon = false; flickerTimer = GenerateTimeUntilNextFlicker(); }
+                }
+            }
+            else
             {
-                if(flickerTimer>= -flickerDuration) { drawTurnedOffNeon = true; }
-                else { drawTurnedOffNeon = false;flickerTimer = GenerateTimeUntilNextFlicker(); }
+                drawTurnedOffNeon = true;
             }
         }
     }

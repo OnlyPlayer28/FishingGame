@@ -51,6 +51,7 @@ namespace Fishing.Scripts.Scenes
         private ParticleEmmiter waterBubbles;
 
         private BackgroundObjectEmitter backgroundObjectEmitter;
+
         public FishingScene(string name, bool isActive = false, bool isDrawing = false)
             : base(name, isActive, isDrawing)
         {
@@ -193,7 +194,6 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.LoadContent(contentManager);
             backgroundObjectsHolder.ToList().ForEach(p => p.LoadContent(contentManager));
         }
-
         public override void Update(GameTime gameTime)
         {
             skybox.color = AmbienceManager.currentSkyboxColor;
@@ -223,6 +223,7 @@ namespace Fishing.Scripts.Scenes
                 timer = minTimeBetweenRandomBackgroundObjectGeneration;
                 GenerateBackgroundObject();
             }
+
         }
 
         public override void DrawText(SpriteBatch spriteBatch)

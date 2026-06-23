@@ -9,6 +9,7 @@ namespace Core.UI
 {
     public interface IHoverable
     {
+        public bool isBeingHoveredOver { get; set; }
         public  void OnMouseOver(Object sender, EventArgs e);
     }
 }

@@ -19,6 +19,7 @@ namespace Core.Components
 
         public  virtual bool isActive { get; set; }
         public  virtual float layer { get; set; }
+        public virtual bool isBeingHoveredOver { get; set;  }
         public ICLickable(Vector2 position, Vector2 size, bool isActive)
         {
             this.position = position;

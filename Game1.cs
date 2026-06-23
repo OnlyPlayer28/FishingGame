@@ -257,19 +257,19 @@ namespace Fishing
             stateManager = new SceneManagement(gameWindowSize:resolution);
             player = new Player();
 
-            dayNightSystem = new DayNightSystem(2, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState),typeof(GameOverScene) });
+            dayNightSystem = new DayNightSystem(15, scenesToPauseTimeIn: new Type[] { typeof(MainMenuState),typeof(GameOverScene) });
 
             letterTemplate = new Letter(new Vector2(3,15), new Vector2(122, 83), Layer.UI-.01f, new Canvas("", false), "", "", "");
 
+            splashScreenScene = new SplashScreenScene("splashScreenScene");
             pauseScene = new PauseScene("pauseScene");
             fishingState = new FishingScene("fishingScene");
             mainMenuState = new MainMenuState("mainMenuScene");
             restaurantScene = new RestaurantScene("restaurantScene");
             shiftEndScene = new ShiftEndScene("shiftEndScene");
             gameOverScene = new GameOverScene("gameOverScene");
-            splashScreenScene = new SplashScreenScene("splashScreenScene");
-            stateManager.AddScenes(mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene,splashScreenScene);
-            stateManager.SetActive(true, devMode ? "restaurantScene" : "mainMenuScene", false);
+            stateManager.AddScenes(splashScreenScene,mainMenuState, fishingState, restaurantScene, pauseScene, shiftEndScene,gameOverScene);
+            stateManager.SetActive(true, devMode ? "fishingScene" : "mainMenuScene", false);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             stateManager.LoadContent(contentManager);
@@ -293,6 +293,7 @@ namespace Fishing
             bodyParts= FileWriter.ReadJson<List<BodyPart>>(Content.RootDirectory + "/Data/Settings/body_parts.json");
             faceExpressions = FileWriter.ReadJson<EmotionSpriteContainer[]>(Content.RootDirectory + "/Data/Settings/face_expressions.json");
 
+
             LoadUserSettings();
         }
         private void OnSaveDataLoaded(Object o,SaveFileEventArgs e)
@@ -303,6 +304,10 @@ namespace Fishing
         {
             if (e.keys.Contains(ControlsManager.GetInputKey("PAUSE")))
             {
+                if(stateManager.GetActiveGameState().name == "mainMenuScene"|| stateManager.GetActiveGameState().name == "gameOverScene" || stateManager.GetActiveGameState().name == "shiftEndScene")
+                {
+                    return;
+                }
                 stateManager.SetActiveAndPause(!stateManager.GetGameState("pauseScene").isActive, "pauseScene");
             }
             else if (devMode&& e.keys.First() == Keys.L)

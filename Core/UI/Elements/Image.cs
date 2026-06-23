@@ -12,6 +12,7 @@ namespace Core.UI.Elements
         public bool isActive { get; set; }
         public string name { get; set; }
         public bool ignoreMouseInput { get; set; }
+        public  bool isBeingHoveredOver { get; set; }
         public Vector2 size 
         {
             get { return objectToDraw.size; }

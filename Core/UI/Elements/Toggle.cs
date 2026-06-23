@@ -20,6 +20,7 @@ namespace Core.UI.Elements
     }
     class Toggle : IUIElement
     {
+        public bool isBeingHoveredOver { get; set; }
         public Vector2 position { get; set ; }
         public Vector2 size { get; set ; }
         public bool ignoreMouseInput { get; set; }

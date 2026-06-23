@@ -84,12 +84,11 @@ namespace Core.SceneManagement
                 fadeTimer.Start();
                 fadeRect.isActive = true;
 
+                fadeRect.transparency = 1;
+                fadeRect.AddEffect(new Fade(fadeHalfTime, fadeRect, goBackToOriginalState: false, startDelay: fadeHalfTime * 2, setActiveDelegate: fadeRect.SetActive));
                 fadeRect.transparency = 0;
                 fadeRect.AddEffect(new FadeIn(fadeHalfTime, fadeRect, goBackToOriginalState: false));
-                fadeRect.transparency = 1;
-                fadeRect.AddEffect(new Fade(fadeHalfTime, fadeRect, goBackToOriginalState: false,startDelay:fadeHalfTime*2,setActiveDelegate:fadeRect.SetActive));
-                fadeRect.transparency = 0;
-                
+
             }
             else 
             {
@@ -107,6 +106,7 @@ namespace Core.SceneManagement
         }
         private void OnFadeTimerEnd(Object o,ElapsedEventArgs e)
         {
+            fadeTimer.Elapsed -= OnFadeTimerEnd;
             SwitchSceneActiveStates(sceneToSetAfterFade, activeStateToSetAfterFade);
         }
         /// <summary>

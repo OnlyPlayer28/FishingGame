@@ -24,7 +24,7 @@ namespace Fishing.Scripts.SaveSystem
         public static EventHandler<SaveFileEventArgs> OnSaveFileLoadedEvent { get; set; }
         public static EventHandler OnSaveFileCreatedEvent { get; set; }
         public static EventHandler OnSaveFileDeletedEvent { get; set; }
-        public static DateTime lastTimeSaveWasLoaded { get; private set; }
+        public static DateTime? lastTimeSaveWasLoaded { get; private set; } = null;
         static SaveManager()
         {
             OnSaveFileLoadedEvent += LoadSaveDataIntoGame;
@@ -99,7 +99,7 @@ namespace Fishing.Scripts.SaveSystem
                 totalMoneySpentOnNewspapaerPurchases = Game1.player.totalMoneySpentOnNewspapaerPurchases,
                 totalSquidCaught = Game1.player.totalSquidCaught,
             };
-            
+
             FileWriter.WriteJson(saveFile, savePath, false, System.IO.FileAttributes.Normal,formatting:Newtonsoft.Json.Formatting.None);
             OnSaveFileCreatedEvent?.Invoke(default, EventArgs.Empty);
         }
@@ -181,6 +181,7 @@ namespace Fishing.Scripts.SaveSystem
             Game1.player.restaurantManager.restaurantState = e.saveFile.restaurantState;
             Game1.player.restaurantManager.averageSatisfactionLast7Days = e.saveFile.averageSatisfactionLast7Days;
             Game1.player.restaurantManager.customerManager.minTimeBetweenCustumers = e.saveFile.minTimeBetweenCustumers;
+            Game1.player.DeleteOldAchievmentData();
             Game1.player.fishingRodCatchRadius = e.saveFile.fishingRodCatchRadius;
             Game1.player.totalSquidCaught = e.saveFile.totalSquidCaught;
             Game1.player.totalFishCaught = e.saveFile.totalFishCaught;

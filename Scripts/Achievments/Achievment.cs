@@ -7,11 +7,12 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts.Achievments
 {
-    internal struct Achievment
+    public interface IAchievment
     {
-        private Rectangle iconBound;
-        private string iconPath;
-        private string achievmentName;
-        private string achievmentDescription;
+        public  Rectangle iconBound { get; set; }
+        public   string iconPath { get; set; }
+        public   string achievmentName { get; set; }
+        public   string achievmentDescription { get; set; }
+        public   bool isHidden { get; set; }
     }
 }

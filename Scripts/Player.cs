@@ -1,5 +1,7 @@
-﻿using Core.Cameras;
+﻿using Core.Audio;
+using Core.Cameras;
 using Core.InventoryManagement;
+using Fishing.Scripts.Achievments;
 using Fishing.Scripts.Minigames;
 using Fishing.Scripts.Restaurant;
 using Fishing.Scripts.SaveSystem;
@@ -14,6 +16,10 @@ using System.Threading.Tasks;
 
 namespace Fishing.Scripts
 {
+    public class AchievmentEventArgs : EventArgs
+    {
+        public IAchievment achievment;
+    }
     public class Player
     {
         public float fishHookReactionTime { get; private set; } = 1.5f;
@@ -29,6 +35,14 @@ namespace Fishing.Scripts
         public bool isTutorialEnabled { get; set; }
         public EventHandler OnTutorialEnabledStateChangedEvent { get; set; }
 
+        public Dictionary<Type,Tuple<IAchievment,bool>> achievments { get;private set;} = new Dictionary<Type, Tuple<IAchievment,bool>>()
+        {
+            {typeof(BigSpender),new Tuple<IAchievment, bool>( new BigSpender(),false) },
+            { typeof(FishyBusiness),new Tuple < IAchievment, bool >(new FishyBusiness(), false)},
+            { typeof(MasterAngler),new Tuple < IAchievment, bool >(new MasterAngler(), false)},
+            { typeof(IDontNeedTips),new Tuple < IAchievment, bool >(new IDontNeedTips(), false)}
+        };
+
         #region achievmentTracking
         private int _totalMealsServed;
         private int _totalMoneyEarned;
@@ -42,6 +56,7 @@ namespace Fishing.Scripts
         public int totalSquidCaught { get { return _totalSquidCaught; } set { _totalSquidCaught = value; CheckForAchievmentProgress(); } }
         #endregion achievmentTracking
 
+        public EventHandler<AchievmentEventArgs> OnAchievmentUpdatedEvent { get; set; }
         public Player()
         {
             inventory = new Inventory();
@@ -85,11 +100,32 @@ namespace Fishing.Scripts
         {
             restaurantManager.Draw(spriteBatch);
         }
+        public void DeleteOldAchievmentData()
+        {
+            foreach (var item in achievments.Keys.ToArray())
+            {
+                achievments[item] = new Tuple<IAchievment, bool>(achievments[item].Item1,false);
+            }
+            OnAchievmentUpdatedEvent?.Invoke(this, new AchievmentEventArgs { achievment = null });
+        }
+        private void UnlockAchievment<T>(bool playSound) where T : IAchievment
+        {
 
-        private void CheckForAchievmentProgress()
+            achievments[typeof(T)] = new Tuple<IAchievment, bool>(achievments[typeof(T)].Item1, true);
+            if (playSound)
+                AudioManager.PlayCue("achievment");
+
+            OnAchievmentUpdatedEvent?.Invoke(this, new AchievmentEventArgs { achievment = achievments.Values.First(p => p.Item1.GetType().Name == typeof(T).Name).Item1});
+        }
+        public void CheckForAchievmentProgress()
         {
             bool playSoundOnUnlocking = true;
-            if( (SaveManager.lastTimeSaveWasLoaded - DateTime.Now) <= new TimeSpan(0, 0, 2)) { playSoundOnUnlocking = false; }
+            if(SaveManager.lastTimeSaveWasLoaded!= null&&(DateTime.Now-SaveManager.lastTimeSaveWasLoaded) <= new TimeSpan(0, 0, 2)) { playSoundOnUnlocking = false; }
+            if(achievments[typeof(BigSpender)].Item2==false&& totalMoneySpentOnNewspapaerPurchases >= 1000) { UnlockAchievment<BigSpender>(playSoundOnUnlocking); }
+            if(achievments[typeof(FishyBusiness)].Item2 == false && totalFishCaught >= 40) { UnlockAchievment<FishyBusiness>(playSoundOnUnlocking); }
+            if (achievments[typeof(MasterAngler)].Item2 == false && totalSquidCaught >= 5) { UnlockAchievment<MasterAngler>(playSoundOnUnlocking); }
+            if (achievments[typeof(IDontNeedTips)].Item2 == false && Game1.player.restaurantManager.GetMoneyAmountInTippingJar() >= 500) { UnlockAchievment<IDontNeedTips>(playSoundOnUnlocking); }
+
         }
     }
 }

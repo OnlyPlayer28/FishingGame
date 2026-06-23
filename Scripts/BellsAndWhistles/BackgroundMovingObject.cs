@@ -67,6 +67,13 @@ namespace Fishing.Scripts.BellsAndWhistles
             this.minAndMaxYSpawnPos = minAndMaxYSpawnPos;
             this.timer = this.soundGeneratingInterval;
             soundTimer = this.soundGeneratingInterval;
+            if (this.movementDirection == Direction.Random)
+            {
+                if (ReferenceHolder.random.NextDouble() >= .5)
+                    this.movementDirection = Direction.Left;
+                else
+                    this.movementDirection = Direction.Right;
+            }
             movementBoundary = this.movementDirection == Direction.Left ? -(int)this.movingSprite.size.X : (int)this.movingSprite.size.X + (int)(Game1.resolution.X / CameraManager.GetCurrentCamera().zoom);
         }
 
@@ -76,7 +83,13 @@ namespace Fishing.Scripts.BellsAndWhistles
             this.movementDirection = movementDirection;
             this.soundToMake = soundToMake;
             this.soundGeneratingInterval = soundGeneratingInterval;
-
+            if (this.movementDirection == Direction.Random) 
+            {
+                if(ReferenceHolder.random.NextDouble()>=.5)
+                    this.movementDirection = Direction.Left;
+                else
+                    this.movementDirection = Direction.Right;
+            }
             movementBoundary = this.movementDirection == Direction.Left ? -(int)this.movingSprite.size.X : (int)this.movingSprite.size.X + (int)(Game1.resolution.X / CameraManager.GetCurrentCamera().zoom);
             timer = this.soundGeneratingInterval;
             soundTimer = this.soundGeneratingInterval;

@@ -29,6 +29,7 @@ namespace Fishing.Scripts.Scenes
     internal class RestaurantScene : IScene
     {
         private Sprite backdrop;
+        private Sprite tree;
         private Sprite counter;
         private Sprite window;
         private Sprite skybox;
@@ -39,9 +40,12 @@ namespace Fishing.Scripts.Scenes
         private Sprite displayCounterWindow;
         private Image[] displayCounterSlots;
         private Sprite mailman;
+        private Sprite[] clouds;
         private Rect ovenLight;
         private OpenCloseSign openSign;
         private ParticleEmmiter fryerParticles;
+        private ParticleEmmiter leafParticles;
+        private Image tippingJarMoney;
         public Canvas uiCanvas { get; private set; }
         private Button goToOceanButton;
         private Button inventoryButton;
@@ -65,9 +69,14 @@ namespace Fishing.Scripts.Scenes
         private int postmanArrivalHour = 6;
         private int postamnDepartureHour = 9;
 
+        private int minCloudYPos = 18;
+        private int maxCloudYPos = 10;
+        private float cloudMoveSpeed = 2f;
+
         #region Initialization
         private void InitializeSprites()
         {
+            tree = new Sprite(new Vector2(100, 13), new Rectangle(118, 0, 10, 27), "Art/Backdrops/Windows", layer: Layer.Backdrop - .00001625f);
             cactus = new Plant(new Vector2(16, 71), Layer.Overlay, PlantType.Cactus);
             tallPlant = new Plant(new Vector2(19, 31), Layer.Backdrop-.0000201f, PlantType.PottedPlantTall);
             backdrop = new Sprite(Vector2.Zero, new Vector2(128, 74), Vector2.Zero, "Art/Backdrops/restaurant", layer: Layer.Backdrop - .00002f);
@@ -81,10 +90,15 @@ namespace Fishing.Scripts.Scenes
             displayCounterSlots = new Image[1];
             openSign = new OpenCloseSign(new Vector2(44, 27));
             ovenLight = new Rect(new Vector2(31,103), new Vector2(29, 3), new Color(232,193,112), true, Layer.Overlay - .0001f);
-            Particle particle = new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Overlay - .0001f).SetColor(new Color(232,193,112)));
-            particle.sprite.AddEffect(new Move(new Vector2(0 ,- 1), .12f, particle.sprite, 40, goBackToOriginalState: false));
-            particle.sprite.AddEffect(new Fade(.06f, particle.sprite, .06f, goBackToOriginalState: false));
+            Particle particle = new Particle(new Sprite(LineTool.pointTexture, layer: Layer.Overlay - .0001f).SetColor(new Color(232,193,112)));
+            particle.AddEffect(new Move(new Vector2(0 ,- 1), .12f, particle.sprite, 40, goBackToOriginalState: false));
+            particle.AddEffect(new Fade(.06f, particle.sprite, .06f, goBackToOriginalState: false));
             fryerParticles = new ParticleEmmiter(particle, new Rectangle(73, 76, 7, 9), Game1.contentManager, .1f);
+
+            Particle leafParticle = new Particle(new Sprite(Vector2.Zero, new Rectangle(20, 68, 3, 4), "Art/Props/enviroment",layer: Layer.Backdrop - .0000162f));
+            leafParticle.AddEffect(new Move(new Vector2(-.25f,.1f), 20, leafParticle.sprite, 10, 0, false, false));
+            leafParticle.sprite.SetRandomRotation();
+            leafParticles = new ParticleEmmiter(leafParticle, new Rectangle(110, 8, 12, 30), Game1.contentManager, 1, ParticleSpawnMode.Random);
         }
         private void InitializeUI()
         {
@@ -104,6 +118,7 @@ namespace Fishing.Scripts.Scenes
             cashRegister = new Button(new Sprite(new Vector2(3, 70), new Rectangle(87, 72, 12, 11), "Art/UI/UI", "cashRegisterButton", Layer.Overlay), true, "cash_register")
                 .SetOnButtonCLickAction(() => { PauseAndOpenMenu(); });
             tippingJar = new Button(new Sprite(new Vector2(117 + 4, 76 + 4), new Rectangle(20, 54, 8, 9), "Art/UI/UI", "tippingJar", Layer.Overlay).SetOrigin(Origin.Center), true);
+            tippingJarMoney = new Image(new Sprite(tippingJar.position-(tippingJar.size/2) + new Vector2(1,4.5f), new Rectangle(42, 96, 6, 4), "Art/UI/UI", layer: tippingJar.layer - .000001f), true, false);
         }
 
         private void SetupEvents()
@@ -118,16 +133,17 @@ namespace Fishing.Scripts.Scenes
             fryerScreen.minigame.OnFryingStartEvent += OnFryingStart;
             displayCounterScreen.OnDisplayCounterUpdateEvent += OnDisplayCounterUpdate;
             ovenScreen.OnOvenLightChangeEvent += OnOvenLightChange;
-            tippingJar.onButtonClickAction = ()=>Game1.player.restaurantManager.EmptyTippingJar();
+            tippingJar.onButtonClickAction = () => { Game1.player.restaurantManager.EmptyTippingJar(); tippingJarMoney.SetActive(false); };
             SaveManager.OnSaveFileLoadedEvent += OnSaveLoaded;
         }
         private void AddElementsToCanvas()
         {
             uiCanvas.AddElement("None", goToOceanButton, inventoryButton, cuttingBoardButton, displayCounterButton, fryerButton, cashRegister, ovenButton, tippingJar);
-            uiCanvas.AddElement("None", hud as IUIElement, new Image(displayCounterWindow, true, true));
+            uiCanvas.AddElement("None", hud as IUIElement, new Image(displayCounterWindow, true, true),tippingJarMoney);
         }
         private void AddElementsToComponents()
         {
+            components.Add(tree);
             components.Add(counter);
             components.Add(backdrop);
             components.Add(window);
@@ -147,6 +163,8 @@ namespace Fishing.Scripts.Scenes
             openableMenus.Add(newspaperMenu);
             components.Add(ovenLight);
             components.Add(mailman);
+            components.Add(leafParticles);
+            //leafParticles.Start();
         }
         private void InitializeMenus()
         {
@@ -174,11 +192,25 @@ namespace Fishing.Scripts.Scenes
             SetupEvents();
             LoadContent(Game1.contentManager);
             OnOvenLightChange(this, new OvenEventArgs { isLightTurnedOn = false });
+            GenerateClouds(5);
             DayNightSystem.OnHourPassEvent += OnHourPass;
         }
         private void OnSaveLoaded(Object o,SaveFileEventArgs e)
         {
             ShowPostman(ShouldPostmanBeActive());
+        }
+        private void GenerateClouds(int cloudCount)
+        {
+            Rectangle[] cloudBounds = new Rectangle[] { new Rectangle(27,68, 11, 6), new Rectangle(38, 68, 10, 5), new Rectangle(20, 72, 7, 5) };
+
+            clouds = new Sprite[cloudCount];
+            for (int i = 0; i < cloudCount; i++)
+            {
+                clouds[i] = new Sprite(new Vector2(-20 + ((i * 20) + ReferenceHolder.random.Next(-3, 4)), ReferenceHolder.random.Next(maxCloudYPos, minCloudYPos)), cloudBounds[ReferenceHolder.random.Next(0, 3)], "Art/Props/enviroment", "cloud", Layer.Backdrop - .0000162f);
+                clouds[i].LoadContent(Game1.contentManager);
+                clouds[i].SetTransparency(.95f);
+                components.Add(clouds[i]);
+            }
         }
         public override void LoadContent(ContentManager contentManager)
         {
@@ -196,6 +228,7 @@ namespace Fishing.Scripts.Scenes
                 ShowPostman(ShouldPostmanBeActive());
             }
             uiCanvas.SetActive(active);
+            if (active) { tippingJarMoney.SetActive(Game1.player.restaurantManager.GetMoneyAmountInTippingJar() >0);}
             if (active) { AudioManager.PlaySong(restaurantTracks[ReferenceHolder.random.Next(0, restaurantTracks.Length)], Game1.stateManager.currentScene.name,true); }
             
             return base.SetActive(active);
@@ -257,7 +290,7 @@ namespace Fishing.Scripts.Scenes
         private void OnTip(Object o,EventArgs e)
         {
             tippingJar.buttonSprite.AddEffect(new Scale(1.3f, .15f, tippingJar.buttonSprite));
-
+            tippingJarMoney.SetActive(true);
         }
         private void OnHourPass(Object o, DateEventArgs e)
         {
@@ -325,6 +358,15 @@ namespace Fishing.Scripts.Scenes
             uiCanvas.Update(gameTime);
             components.ForEach(p => p.Update(gameTime));
             skybox.color = AmbienceManager.currentSkyboxColor;
+            foreach (var item in clouds)
+            {
+                item.color = AmbienceManager.currentCloudsColor;
+                item.position += new Vector2(cloudMoveSpeed, 0) * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (item.position.X + item.size.X > 110 + item.size.X)
+                {
+                    item.position = new Vector2(15-item.size.X, ReferenceHolder.random.Next(maxCloudYPos, minCloudYPos));
+                }
+            }
         }
 
         public override void DrawText(SpriteBatch spriteBatch)

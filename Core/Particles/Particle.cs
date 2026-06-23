@@ -35,9 +35,9 @@ namespace Core.Particles
         {
             sprite.Draw(spriteBatch);
         }
-        public void AddEffect()
+        public void AddEffect(IEffect effect)
         {
-
+            sprite.AddEffect((IEffect) effect);
         }
         public void LoadContent(ContentManager contentManager)
         {

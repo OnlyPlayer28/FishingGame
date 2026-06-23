@@ -13,6 +13,7 @@ namespace Fishing.Core.UI.Elements
 {
     internal class ScrollPanel : IUIElement
     {
+        public  bool isBeingHoveredOver { get; set; }
         public Vector2 size { get ; set ; }
         public bool ignoreMouseInput { get ; set ; }
         public bool isActive { get; set; }

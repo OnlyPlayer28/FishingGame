@@ -24,11 +24,14 @@ namespace Core.UI.Elements
         public string name { get; set; }
         public Text buttonText { get; set; }
         public override float layer { get; set; }
+        public bool isBeingHoveredOver { get;set;  }
 
         public Rect buttonSpriteSimple { get; set; }
 
         public Action onButtonClickAction { get; set; }
         public EventHandler<ButtonEventArgs> OnButtonClickEvent { get; set; }
+        public EventHandler<ButtonEventArgs> OnButtonMouseEnter { get; set; }
+        public EventHandler<ButtonEventArgs> OnButtonMouseLeave{ get; set; }
 
         public Sprite buttonSprite { get; set; }
 
@@ -74,6 +77,10 @@ namespace Core.UI.Elements
         {
 
             return base.SetActive(active);
+        }
+        public void OverrideAndSetNewOriginalColor(Color color)
+        {
+            originalColor = color;
         }
         public Button SetOrigin(Origin origin)
         {
@@ -199,14 +206,21 @@ namespace Core.UI.Elements
             if (!isActive) { return; }
             if (buttonSprite == null)
             {
-                
+
                 buttonSpriteSimple?.SetOverlayColor(originalColor);
             }
             else
             {
                 buttonSprite.color = originalColor;
-            };
-
+            }
+            if (isBeingHoveredOver)
+            {
+                if(!InputManager.GetMouseRect().Intersects(Helper.GetRectFromVector2(this.position, this.size)))
+                {
+                    OnButtonMouseLeave?.Invoke(this, new ButtonEventArgs { buttonRef = this });
+                    isBeingHoveredOver = false;
+                }
+            }
             buttonSprite?.Update(gameTime);
             buttonSpriteSimple?.Update(gameTime);
         }
@@ -258,11 +272,15 @@ namespace Core.UI.Elements
         }
         public override void SetPositionAndBoundingBox()
         {
+            //is thios even being used??
             throw new NotImplementedException();
         }
         public override void OnMouseOver(object sender, EventArgs e)
         {
             if(!isActive) { return; }
+            if(!isBeingHoveredOver)
+                OnButtonMouseEnter?.Invoke(this, new ButtonEventArgs { buttonRef = this });
+            isBeingHoveredOver = true;
             if (buttonSprite == null) 
             {
                 buttonSpriteSimple?.SetOverlayColor(highlightColor);

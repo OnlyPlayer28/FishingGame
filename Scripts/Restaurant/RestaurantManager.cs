@@ -142,6 +142,10 @@ namespace Fishing.Scripts.Restaurant
         {
             moneyInTippingJar += amount;
             tipsToday += amount;
+            if (moneyInTippingJar >= 500)
+            {
+                Game1.player.CheckForAchievmentProgress();
+            }
             OnTipGivenEvent?.Invoke(this, EventArgs.Empty);
         }
         public int GetMoneyAmountInTippingJar() => moneyInTippingJar;

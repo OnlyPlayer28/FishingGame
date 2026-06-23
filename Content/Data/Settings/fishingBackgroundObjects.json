@@ -12,7 +12,7 @@
       ],
       "animationFPS": 4
     },
-    "movementDirection": "Right",
+    "movementDirection": "Random",
     "soundToMake": "seagull_chirp",
     "soundGeneratingInterval": 1,
 	"soundGeneratingIntervalVariance": 0,
@@ -33,7 +33,7 @@
       ],
       "animationFPS": 4
     },
-    "movementDirection": "Right",
+    "movementDirection": "Random",
     "soundToMake": "seagull_chirp",
     "soundGeneratingInterval": 1.5,
 	"soundGeneratingIntervalVariance": 0.5,

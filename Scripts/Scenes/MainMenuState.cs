@@ -23,7 +23,6 @@ namespace Fishing.Scripts.Scenes
 {
     internal class MainMenuState : IScene
     {
-        //add homegrown reference
         private Canvas uiCanvas;
         private Button playButton;
         private Button settingsButton;
@@ -43,6 +42,8 @@ namespace Fishing.Scripts.Scenes
         private float cloudMoveSpeed = 5f;
         private int minCloudYPos = 20;
         private int maxCloudYPos = 0;
+
+        private ParticleEmmiter cloudDestroyedPartcileEmmiter;
         public MainMenuState(string name, bool isActive = false, bool isDrawing = false) 
             : base(name, isActive, isDrawing)
         {
@@ -56,10 +57,16 @@ namespace Fishing.Scripts.Scenes
             exitButton.SetButtonText(Game1.GetLocalizedText("MainMenuExit"), Color.White, Game1.Font_Big);
             backgroundSprite = new Sprite(Vector2.Zero, new Vector2(128), Vector2.Zero, "Art/Backdrops/Ocean", "oceanBackground", layer: Layer.Backdrop);
 
-            Particle particle = new Particle(new Sprite(Vector2.Zero, LineTool.pointTexture, layer: Layer.Entity).SetColor(new Color(164, 221, 219)).SetTransparency(.8f));
+            Particle particle = new Particle(new Sprite(LineTool.pointTexture, layer: Layer.Entity).SetColor(new Color(164, 221, 219)).SetTransparency(.8f));
             particle.sprite.AddEffect(new Move(new Vector2(0, -1), 20f, particle.sprite, goBackToOriginalState: false, speed: 3f));
             particle.sprite.AddEffect(new Fade(10, particle.sprite, 10, goBackToOriginalState: false));
             waterBubbles = new ParticleEmmiter(particle, new Rectangle(0, 111, 128, 1), Game1.contentManager, .8f);
+
+            Particle cloudParticle = new Particle(new Sprite(LineTool.pointTexture, layer: Layer.Entity));
+            cloudParticle.AddEffect(new Move(Vector2.Zero, 1, cloudParticle.sprite, 15, goBackToOriginalState: false, randomDirection: true));
+            cloudParticle.AddEffect(new Fade(1, cloudParticle.sprite, goBackToOriginalState:false));
+
+            cloudDestroyedPartcileEmmiter = new ParticleEmmiter(cloudParticle, new Rectangle(20, 20, 1, 1), Game1.contentManager,0 ,ParticleSpawnMode.Burst,  20,false);
 
             uiCanvas.AddElement("MenuBackdrop", new Image(new Rect(Vector2.One, new Vector2(80,126), ReferenceHolder.DarkBrown, ReferenceHolder.Brown,Layer.UI+.001f),isActive:false));
             settingsMenu = new SettingsMenu(new Vector2(2),new Vector2(64),Layer.UI,uiCanvas);
@@ -75,6 +82,7 @@ namespace Fishing.Scripts.Scenes
 
             uiCanvas.AddElement("MainPage", playButton, exitButton, settingsButton,savesButton);
             components.Add(waterBubbles);
+            components.Add(cloudDestroyedPartcileEmmiter);
 
             playButton.OnButtonClickEvent += OnButtonClick;
             exitButton.OnButtonClickEvent += OnButtonClick;
@@ -93,8 +101,8 @@ namespace Fishing.Scripts.Scenes
         }
         public override IScene SetActive(bool active)
         {
-            if (active) { AudioManager.PlaySong("ocean_waves", Game1.stateManager.currentScene.name, true); ; }
-            uiCanvas.SetActive(true);
+            if (active) { AudioManager.PlaySong("ocean_waves", Game1.stateManager.GetGameState<MainMenuState>().name, true); ; }
+            uiCanvas.SetActive(active);
             return base.SetActive(active);
         }
         public override IScene SetDrawing(bool drawing)
@@ -104,6 +112,16 @@ namespace Fishing.Scripts.Scenes
         }
         private void OnMouseButtonClicked(Object o,MouseInputEventArgs e)
         {
+            if (e.mouseButton == MouseButton.Left)
+            {
+                if (clouds.Any(p => InputManager.GetMouseRect().Intersects(p.GetCollisionRect())))
+                {
+                    Sprite cloudClicked = clouds.Where(p => InputManager.GetMouseRect().Intersects(p.GetCollisionRect())).FirstOrDefault();
+                    cloudDestroyedPartcileEmmiter.SetSpawningArea(Helper.GetRectFromVector2(cloudClicked.position+(cloudClicked.size/2), Vector2.One));
+                    cloudDestroyedPartcileEmmiter.Start();
+                    components.Remove(cloudClicked);
+                }
+            }
             if(e.mouseButton == MouseButton.Right)
             {
                 MenuOpened(false);

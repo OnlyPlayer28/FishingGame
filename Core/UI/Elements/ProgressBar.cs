@@ -25,6 +25,7 @@ namespace Core.UI.Elements
     }
     internal class ProgressBar : IUIElement
     {
+        public bool isBeingHoveredOver { get; set; }
         public Vector2 position { get ; set; }
         public Vector2 size { get; set ; }
         public bool isActive { get; set; }
@@ -124,6 +125,7 @@ namespace Core.UI.Elements
         }
         public void SetFillColor(Color color)
         {
+            fillRectangle.SetColor(color);
             fillRectangle.SetFillColor(color);
         }
         public void LoadContent(ContentManager contentManager)

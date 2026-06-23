@@ -140,6 +140,37 @@ namespace Core.Effects
             return new Scale(this.maxScale,this.length, affectableByEffects, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
         }
     }
+    public class ScaleUp : IEffect
+    {
+        private float maxScale;
+        private float increment;
+        public ScaleUp(float maxScale, float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null)
+            : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
+        {
+            this.maxScale = maxScale;
+            increment = (maxScale - base.itemAffectedByEffectRef.scale) / (base.length);
+        }
+
+        internal override void OnLoop(object o, EventArgs e)
+        {
+            itemAffectedByEffectRef.scale = originalItemState.scale;
+        }
+        internal override void OnDestroy(object o, EventArgs e)
+        {
+            itemAffectedByEffectRef.scale = originalItemState.scale;
+            base.OnDestroy(o, e);
+        }
+
+        public override void Update(GameTime gameTime)
+        {
+            itemAffectedByEffectRef.scale += increment * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            base.Update(gameTime);
+        }
+        public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
+        {
+            return new Scale(this.maxScale, this.length, affectableByEffects, this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+        }
+    }
     public class Timer : IEffect
     {
         public Timer(float length, AffectableByEffects itemAffectableByEffectRef, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
@@ -156,12 +187,16 @@ namespace Core.Effects
     {
         private Vector2 direction;
         private float speed;
-        public Move(Vector2 direction,float length, AffectableByEffects itemAffectableByEffectRef,float speed =1f, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null) 
+        private bool randomDirection;
+        public Move(Vector2 direction,float length, AffectableByEffects itemAffectableByEffectRef,float speed =1f, float startDelay = 0, bool isLooping = false, bool goBackToOriginalState = true, Func<bool, IActive> setActiveDelegate = null,bool randomDirection = false) 
             : base(length, itemAffectableByEffectRef, startDelay, isLooping, goBackToOriginalState, setActiveDelegate)
         {
             this.direction = direction;
             this.speed = speed;
+            this.randomDirection = randomDirection;
+            if(this.randomDirection ) {this.direction = GenerateRandomDirection(); }
         }
+        private Vector2 GenerateRandomDirection() => Vector2.Normalize(new Vector2(ReferenceHolder.random.Next(-1, 2) * (float)ReferenceHolder.random.NextDouble(), ReferenceHolder.random.Next(-1, 2)*(float)ReferenceHolder.random.NextDouble()));
         internal override void OnDestroy(object o, EventArgs e)
         {
            // itemAffectedByEffectRef.position
@@ -170,6 +205,7 @@ namespace Core.Effects
         internal override void OnLoop(object o, EventArgs e)
         {
             itemAffectedByEffectRef.position = originalItemState.position;
+            direction = GenerateRandomDirection();
             base.OnLoop(o, e);
         }
         public override void Update(GameTime gameTime)
@@ -180,7 +216,7 @@ namespace Core.Effects
 
         public override IEffect CloneWithNewBaseObject(AffectableByEffects affectableByEffects)
         {
-            return new Move(this.direction, this.length, affectableByEffects, speed,this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate);
+            return new Move(this.direction, this.length, affectableByEffects, speed,this.startDelay, this.isLooping, this.goBackToOriginalState, this.setActiveDelegate,randomDirection);
         }
     }
     /*public class BlendColors : IEffect

@@ -40,6 +40,9 @@ namespace Fishing.Scripts.Newspaper
         private string[] highSatisfactionIDs;
         private string[] lowSatisfactionIDs;
         private string[] highPricesIDs;
+
+        private float[] discounts = new[] { .5f,.6f,.7f };
+        private float currentDiscount;
         public NewspaperMenu(Vector2 position, Vector2 size, float layer, Canvas canvas, string name = "defaultMenu") 
             : base(position, size, layer, canvas, name)
         {
@@ -87,8 +90,11 @@ namespace Fishing.Scripts.Newspaper
         }
         private void RegenerateStock()
         {
+            currentDiscount = 1 - discounts[ReferenceHolder.random.Next(0, discounts.Length)];
+            onSaleTitleText.text = Game1.GetLocalizedText("NewspaperSale",("-")+((int)((1-currentDiscount)*100)).ToString());
             GenerateRegularStock();
             GenerateSpecialStock();
+            GenerateOnSaleStock();
             DayNightSystem.OnNewDayEvent += OnNewDay;
         }
         private void GenerateAd()
@@ -143,11 +149,20 @@ namespace Fishing.Scripts.Newspaper
                 SetupButton(specialStockButtons[i], generatedStock[i]);
             }
         }
-        private void SetupButton(Button button,int ID)
+
+        private void GenerateOnSaleStock()
+        {
+            int[] generatedStock = newspaperData.GetRandomStock(2, StockType.Special, ReferenceHolder.random);
+            for (int i = 0; i < generatedStock.Length; i++)
+            {
+                SetupButton(onSaleStockButtons[i], generatedStock[i],true);
+            }
+        }
+        private void SetupButton(Button button,int ID,bool isDiscounted = false)
         {
             button.SetButtonIcon(Game1.GetItem(ID).sprite, Game1.contentManager,Vector2.One,true);
             button.name = ID.ToString();
-            button.SetButtonText((Game1.GetItem(ID) as ISellable).price.ToString() + "g", Color.Black, Game1.Font_Small);
+            button.SetButtonText(isDiscounted?((int)((Game1.GetItem(ID) as ISellable).price*currentDiscount)).ToString()+"g":(Game1.GetItem(ID) as ISellable).price.ToString() + "g", Color.Black, Game1.Font_Small);
             button.ModifyButonTextPosition(button.size-new Vector2(5,8));
             button.LoadContent(Game1.contentManager);
         }
@@ -155,11 +170,12 @@ namespace Fishing.Scripts.Newspaper
         {
             if(e.buttonRef.name == "") { return; }
             IAddableToInventory item = Game1.GetItem(Convert.ToInt16(e.buttonRef.name));
-            if(Game1.player.money>= (item as ISellable).price)
+            int price = onSaleStockButtons.Contains(e.buttonRef) ?  (int)((item as ISellable).price * currentDiscount): (item as ISellable).price;
+            if (Game1.player.money>= price)
             {
-                Game1.player.totalMoneySpentOnNewspapaerPurchases += (item as ISellable).price;
+                Game1.player.totalMoneySpentOnNewspapaerPurchases += price;
                 Game1.player.inventory.AddItem(item.ID, 1);
-                Game1.player.GiveMoney(-(item as ISellable).price);
+                Game1.player.GiveMoney(-price);
                 AudioManager.PlayCue("cash_register");
             }
             else

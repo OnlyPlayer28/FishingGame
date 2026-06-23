@@ -204,7 +204,10 @@ namespace Core.Audio
                         currentMusicStream = null;
                     }
                         currentMusicStream = StreamLoader.GetStreamedSound(song.path, looping);
-                        currentMusicStream.SetStreamPosition(song.secondsPlayed);
+                    if (song.secondsPlayed >1)
+                    {
+                        currentMusicStream?.SetStreamPosition(song.secondsPlayed);
+                    }
               
                 }
                 else
